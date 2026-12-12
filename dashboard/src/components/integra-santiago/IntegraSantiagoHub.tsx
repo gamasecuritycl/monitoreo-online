@@ -1,0 +1,1746 @@
+'use client'
+
+import React, { useEffect, useMemo, useState } from 'react'
+import {
+  AlertTriangle,
+  Building2,
+  Camera,
+  CheckCircle2,
+  ClipboardCheck,
+  Copy,
+  Download,
+  Edit3,
+  ExternalLink,
+  FileSpreadsheet,
+  FileText,
+  Filter,
+  MapPin,
+  Package,
+  Phone,
+  Plus,
+  Shield,
+  Signal,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react'
+import { INITIAL_INTEGRA_GARDENS } from '@/lib/integra-santiago/gardensData'
+import { generateIntegraActaPdf } from '@/lib/integra-santiago/generateActaPdf'
+import {
+  exportGardensToExcel,
+  exportSiliaInventoryToExcel,
+} from '@/lib/integra-santiago/exportExcel'
+import {
+  deleteCloudSiliaItem,
+  loadCloudIntegraState,
+  saveCloudGarden,
+  saveCloudSiliaItem,
+} from '@/lib/integra-santiago/supabaseSync'
+import type {
+  ActaRecord,
+  GardenPriority,
+  GardenStatus,
+  IntegraGarden,
+  SiliaInventoryItem,
+  SiliaItemStatus,
+  SiliaModalidad,
+  SimType,
+  ZoneEntry,
+} from '@/lib/integra-santiago/types'
+import SignaturePad from './SignaturePad'
+import './integraSantiago.css'
+
+const STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v2'
+const LEGACY_STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v1'
+const STORAGE_SILIA_KEY = 'gama_integra_santiago_silia_v1'
+
+const EMPTY_ACTA: ActaRecord = {
+  fechaInstalacion: new Date().toISOString().slice(0, 10),
+  tecnicos: '',
+  panelSerial: '',
+  camara1Serial: '',
+  camara2Serial: '',
+  sd1Info: 'MicroSD 64GB Industrial (>=30d)',
+  sd2Info: 'MicroSD 64GB Industrial (>=30d)',
+  receptorNombre: '',
+  receptorCargo: 'Directora Jardín Infantil',
+  receptorRut: '',
+  observaciones:
+    'Sistema instalado en caja informática, probado en línea con Central 24/7 vía 4G y recibido conforme.',
+  requiereAdicionales: false,
+  detalleAdicionales: '',
+  firmaDataUrl: '',
+  fotos: [],
+}
+
+const SILIA_SKU_PRESETS = [
+  { sku: 'VT2000K', desc: 'Kit Smart Alarm Vetti (Panel + 1 PIR + 1 Mag + 1 Ctrl + Sirena + Bat 12V)' },
+  { sku: 'VT2020A', desc: 'Sensor de Presencia PIR PET Inmune a Mascotas' },
+  { sku: 'VT2022A', desc: 'Sensor Magnético de Apertura PLUS' },
+  { sku: 'VT2016A', desc: 'Control Remoto 4 Botones con Pánico' },
+  { sku: 'VT2019C', desc: 'Repetidor RF Bidireccional' },
+  { sku: 'SIM-MULTI', desc: 'SIM Multicarrier Silia (US$ 2,30/mes)' },
+  { sku: 'CAM-IP-OUT', desc: 'Cámara IP Exterior 1080p + MicroSD' },
+]
+
+function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const maxW = 900
+        const scale = Math.min(1, maxW / img.width)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(img.width * scale)
+        canvas.height = Math.round(img.height * scale)
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          resolve(String(reader.result || ''))
+          return
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL('image/jpeg', 0.72))
+      }
+      img.onerror = reject
+      img.src = String(reader.result || '')
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+}
+
+export default function IntegraSantiagoHub() {
+  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte'>('jardines')
+  const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
+  const [siliaItems, setSiliaItems] = useState<SiliaInventoryItem[]>([])
+  const [hydrated, setHydrated] = useState(false)
+
+  // Filters
+  const [search, setSearch] = useState('')
+  const [comunaFilter, setComunaFilter] = useState('TODAS')
+  const [cuadrillaFilter, setCuadrillaFilter] = useState<'TODAS' | 'Cuadrilla 1' | 'Cuadrilla 2'>('TODAS')
+  const [statusFilter, setStatusFilter] = useState<'TODOS' | GardenStatus>('TODOS')
+  const [priorityFilter, setPriorityFilter] = useState<'TODAS' | GardenPriority>('TODAS')
+
+  // Selected Garden Modal
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [drawerTab, setDrawerTab] = useState<'ficha' | 'acta'>('ficha')
+  const [draftGarden, setDraftGarden] = useState<IntegraGarden | null>(null)
+
+  // Silia CRUD Form
+  const [siliaSearch, setSiliaSearch] = useState('')
+  const [siliaStatusFilter, setSiliaStatusFilter] = useState<'TODOS' | SiliaItemStatus>('TODOS')
+  const [editingSiliaId, setEditingSiliaId] = useState<string | null>(null)
+  const [siliaForm, setSiliaForm] = useState<Omit<SiliaInventoryItem, 'id'>>({
+    lote: 'LOTE-01',
+    sku: 'VT2000K',
+    descripcion: SILIA_SKU_PRESETS[0].desc,
+    serial: '',
+    modalidad: 'comodato_12m',
+    estado: 'bodega_providencia',
+    cuadrilla: '',
+    jardinId: '',
+    jardinNombre: '',
+    fechaEntrega: new Date().toISOString().slice(0, 10),
+    observaciones: '',
+  })
+
+  const [copiedReport, setCopiedReport] = useState(false)
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+  const [cloudOnline, setCloudOnline] = useState<boolean>(false)
+  const [syncingCloud, setSyncingCloud] = useState<boolean>(false)
+
+  const syncFromCloud = async (silent = false) => {
+    setSyncingCloud(true)
+    const res = await loadCloudIntegraState()
+    setCloudOnline(res.online)
+    if (res.online) {
+      setGardens(res.gardens)
+      setSiliaItems(res.siliaItems)
+      if (!silent) showToast('Sincronizado con la nube (Supabase).')
+    } else if (!silent) {
+      showToast('Sin conexión a nube — trabajando en modo local.')
+    }
+    setSyncingCloud(false)
+  }
+
+  const showToast = (msg: string) => {
+    setToast(msg)
+    setTimeout(() => setToast(null), 3200)
+  }
+
+  useEffect(() => {
+    try {
+      const savedG = localStorage.getItem(STORAGE_GARDENS_KEY)
+      if (savedG) {
+        const parsed = JSON.parse(savedG) as IntegraGarden[]
+        if (Array.isArray(parsed) && parsed.length === 102) {
+          setGardens(
+            parsed.map((g, idx) => ({
+              ...INITIAL_INTEGRA_GARDENS[idx],
+              ...g,
+              centroGestor: g.centroGestor || INITIAL_INTEGRA_GARDENS[idx]?.centroGestor || '',
+              planCuadranteFono: g.planCuadranteFono || '',
+            }))
+          )
+        }
+      } else {
+        const legacyG = localStorage.getItem(LEGACY_STORAGE_GARDENS_KEY)
+        if (legacyG) {
+          const parsedLegacy = JSON.parse(legacyG) as IntegraGarden[]
+          if (Array.isArray(parsedLegacy) && parsedLegacy.length === 102) {
+            const byId = new Map(parsedLegacy.map((x) => [x.id, x]))
+            setGardens(
+              INITIAL_INTEGRA_GARDENS.map((fresh) => {
+                const old = byId.get(fresh.id)
+                if (!old) return fresh
+                return {
+                  ...old,
+                  centroGestor: old.centroGestor || fresh.centroGestor,
+                  prioridad: fresh.prioridad === 'zona_roja' ? 'zona_roja' : old.prioridad,
+                  cuadrillaAsignada: fresh.cuadrillaAsignada,
+                  planCuadranteFono: old.planCuadranteFono || '',
+                }
+              })
+            )
+          }
+        }
+      }
+      const savedS = localStorage.getItem(STORAGE_SILIA_KEY)
+      if (savedS) {
+        const parsedS = JSON.parse(savedS) as SiliaInventoryItem[]
+        if (Array.isArray(parsedS)) setSiliaItems(parsedS)
+      }
+    } catch {
+      // Fallback to defaults
+    } finally {
+      setHydrated(true)
+      void syncFromCloud(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (selectedId) return
+    const timer = setInterval(() => {
+      void syncFromCloud(true)
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [selectedId])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_GARDENS_KEY, JSON.stringify(gardens))
+    } catch {
+      // Ignore quota
+    }
+  }, [gardens, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_SILIA_KEY, JSON.stringify(siliaItems))
+    } catch {
+      // Ignore quota
+    }
+  }, [siliaItems, hydrated])
+
+  const comunas = useMemo(
+    () => Array.from(new Set(gardens.map((g) => g.comuna))).sort(),
+    [gardens]
+  )
+
+  const stats = useMemo(() => {
+    const instalados = gardens.filter((g) => g.estado === 'instalado').length
+    const enProceso = gardens.filter((g) => g.estado === 'en_proceso').length
+    const pendientes = gardens.filter((g) => g.estado === 'pendiente').length
+    const zonaRoja = gardens.filter((g) => g.prioridad === 'zona_roja').length
+    const zonaRojaOk = gardens.filter(
+      (g) => g.prioridad === 'zona_roja' && g.estado === 'instalado'
+    ).length
+    const multicarrier = gardens.filter((g) => g.simTipo === 'multicarrier_silia_230').length
+    return { instalados, enProceso, pendientes, zonaRoja, zonaRojaOk, multicarrier }
+  }, [gardens])
+
+  const filteredGardens = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return gardens.filter((g) => {
+      if (comunaFilter !== 'TODAS' && g.comuna !== comunaFilter) return false
+      if (cuadrillaFilter !== 'TODAS' && !g.cuadrillaAsignada.startsWith(cuadrillaFilter)) return false
+      if (statusFilter !== 'TODOS' && g.estado !== statusFilter) return false
+      if (priorityFilter !== 'TODAS' && g.prioridad !== priorityFilter) return false
+      if (!q) return true
+      return (
+        g.nombre.toLowerCase().includes(q) ||
+        g.comuna.toLowerCase().includes(q) ||
+        g.direccion.toLowerCase().includes(q) ||
+        g.id.toLowerCase().includes(q) ||
+        (g.centroGestor || '').toLowerCase().includes(q) ||
+        g.numeroAbonado.toLowerCase().includes(q) ||
+        g.cuadrillaAsignada.toLowerCase().includes(q) ||
+        g.planCuadrante.toLowerCase().includes(q)
+      )
+    })
+  }, [gardens, search, comunaFilter, cuadrillaFilter, statusFilter, priorityFilter])
+
+  const openGarden = (g: IntegraGarden, tab: 'ficha' | 'acta' = 'ficha') => {
+    setSelectedId(g.id)
+    setDrawerTab(tab)
+    setDraftGarden({
+      ...g,
+      zonas: g.zonas.map((z) => ({ ...z })),
+      contactos: g.contactos.map((c) => ({ ...c })),
+      acta: g.acta ? { ...g.acta, fotos: [...g.acta.fotos] } : { ...EMPTY_ACTA },
+    })
+  }
+
+  const saveDraftGarden = (markInstalled = false) => {
+    if (!draftGarden) return
+    const updated: IntegraGarden = {
+      ...draftGarden,
+      estado: markInstalled ? 'instalado' : draftGarden.estado,
+      updatedAt: new Date().toISOString(),
+    }
+    setGardens((prev) => prev.map((g) => (g.id === updated.id ? updated : g)))
+    setDraftGarden(updated)
+    void saveCloudGarden(updated).then((ok) => setCloudOnline(ok))
+
+    const panelSn = updated.acta?.panelSerial?.trim()
+    if (markInstalled && panelSn) {
+      setSiliaItems((prev) => {
+        const exists = prev.find((i) => i.serial.toLowerCase() === panelSn.toLowerCase())
+        if (exists) {
+          const updatedSilia: SiliaInventoryItem = {
+            ...exists,
+            estado: 'instalado',
+            jardinId: updated.id,
+            jardinNombre: updated.nombre,
+          }
+          void saveCloudSiliaItem(updatedSilia)
+          return prev.map((i) => (i.id === exists.id ? updatedSilia : i))
+        }
+        const createdSilia: SiliaInventoryItem = {
+          id: `SIL-${Date.now()}`,
+          lote: 'AUTO-ACTA',
+          sku: 'VT2000K',
+          descripcion: SILIA_SKU_PRESETS[0].desc,
+          serial: panelSn,
+          modalidad: 'comodato_12m',
+          estado: 'instalado',
+          cuadrilla: updated.cuadrillaAsignada || updated.acta?.tecnicos || '',
+          jardinId: updated.id,
+          jardinNombre: updated.nombre,
+          fechaEntrega: updated.acta?.fechaInstalacion || new Date().toISOString().slice(0, 10),
+          observaciones: 'Vinculado automáticamente desde Acta Digital',
+        }
+        void saveCloudSiliaItem(createdSilia)
+        return [createdSilia, ...prev]
+      })
+    }
+
+    showToast(
+      markInstalled
+        ? `Jardín #${updated.numero} (${updated.nombre}) marcado INSTALADO.`
+        : `Cambios guardados en Jardín #${updated.numero}.`
+    )
+  }
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!draftGarden || !e.target.files?.length) return
+    const files = Array.from(e.target.files).slice(0, 3)
+    const compressed: string[] = []
+    for (const f of files) {
+      try {
+        compressed.push(await compressImageToDataUrl(f))
+      } catch {
+        // Skip failed image
+      }
+    }
+    setDraftGarden({
+      ...draftGarden,
+      acta: {
+        ...(draftGarden.acta || EMPTY_ACTA),
+        fotos: [...(draftGarden.acta?.fotos || []), ...compressed].slice(0, 4),
+      },
+    })
+  }
+
+  const handleSaveSiliaItem = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!siliaForm.serial.trim()) {
+      showToast('Ingresa el N° de Serie (SN) del equipo.')
+      return
+    }
+    const matchedGarden = gardens.find((g) => g.id === siliaForm.jardinId)
+    const payload: Omit<SiliaInventoryItem, 'id'> = {
+      ...siliaForm,
+      jardinNombre: matchedGarden ? `${matchedGarden.nombre} (${matchedGarden.comuna})` : '',
+    }
+    if (editingSiliaId) {
+      const updatedItem: SiliaInventoryItem = { ...payload, id: editingSiliaId }
+      setSiliaItems((prev) =>
+        prev.map((item) => (item.id === editingSiliaId ? updatedItem : item))
+      )
+      void saveCloudSiliaItem(updatedItem).then((ok) => setCloudOnline(ok))
+      setEditingSiliaId(null)
+      showToast('Equipo Silia actualizado.')
+    } else {
+      const newItem: SiliaInventoryItem = { ...payload, id: `SIL-${Date.now()}` }
+      setSiliaItems((prev) => [newItem, ...prev])
+      void saveCloudSiliaItem(newItem).then((ok) => setCloudOnline(ok))
+      showToast('Equipo agregado a Planilla Silia.')
+    }
+    setSiliaForm((prev) => ({ ...prev, serial: '', observaciones: '' }))
+  }
+
+  const handleEditSilia = (item: SiliaInventoryItem) => {
+    setEditingSiliaId(item.id)
+    setSiliaForm({
+      lote: item.lote,
+      sku: item.sku,
+      descripcion: item.descripcion,
+      serial: item.serial,
+      modalidad: item.modalidad,
+      estado: item.estado,
+      cuadrilla: item.cuadrilla,
+      jardinId: item.jardinId,
+      jardinNombre: item.jardinNombre,
+      fechaEntrega: item.fechaEntrega,
+      observaciones: item.observaciones,
+    })
+  }
+
+  const handleDeleteSilia = (id: string) => {
+    setSiliaItems((prev) => prev.filter((i) => i.id !== id))
+    void deleteCloudSiliaItem(id).then((ok) => setCloudOnline(ok))
+    showToast('Registro eliminado de Planilla Silia.')
+  }
+
+  const filteredSilia = useMemo(() => {
+    const q = siliaSearch.trim().toLowerCase()
+    return siliaItems.filter((i) => {
+      if (siliaStatusFilter !== 'TODOS' && i.estado !== siliaStatusFilter) return false
+      if (!q) return true
+      return (
+        i.serial.toLowerCase().includes(q) ||
+        i.sku.toLowerCase().includes(q) ||
+        i.lote.toLowerCase().includes(q) ||
+        i.jardinNombre.toLowerCase().includes(q) ||
+        i.cuadrilla.toLowerCase().includes(q)
+      )
+    })
+  }, [siliaItems, siliaSearch, siliaStatusFilter])
+
+  const dailyReportText = useMemo(() => {
+    const today = new Date().toISOString().slice(0, 10)
+    const todayInstalled = gardens.filter(
+      (g) => g.estado === 'instalado' && g.acta?.fechaInstalacion === today
+    )
+    const pct = ((stats.instalados / 102) * 100).toFixed(1)
+    return [
+      `Hola Natasha, comparto reporte diario de avance — Licitación Alarmas Integra RM Norponiente (ID 707429-39-LP26):`,
+      ``,
+      `• Fecha: ${today}`,
+      `• Instalados hoy: ${todayInstalled.length} jardín(es)`,
+      `• Avance acumulado: ${stats.instalados} de 102 jardines (${pct}%)`,
+      `• En proceso: ${stats.enProceso} | Pendientes: ${stats.pendientes}`,
+      `• Prioritarios Zona Roja: ${stats.zonaRojaOk} de ${stats.zonaRoja} completados`,
+      ``,
+      ...(todayInstalled.length > 0
+        ? [
+            `Jardines completados hoy (con Acta Digital firmada y enlace 24/7 activo):`,
+            ...todayInstalled.map(
+              (g) => `  - #${g.numero} ${g.nombre} (${g.comuna}) · Receptor: ${g.acta?.receptorNombre || 'Conforme'}`
+            ),
+            ``,
+          ]
+        : []),
+      `Atentamente,`,
+      `Tomás Toro-Moreno — Inversiones Gama SpA (Gama Seguridad)`,
+    ].join('\n')
+  }, [gardens, stats])
+
+  const handleExportJson = () => {
+    const blob = new Blob(
+      [JSON.stringify({ exportedAt: new Date().toISOString(), gardens, siliaItems }, null, 2)],
+      { type: 'application/json' }
+    )
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `RESPALDO_INTEGRA_SANTIAGO_${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    showToast('Respaldo JSON descargado.')
+  }
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'))
+        if (Array.isArray(parsed.gardens) && parsed.gardens.length === 102) setGardens(parsed.gardens)
+        if (Array.isArray(parsed.siliaItems)) setSiliaItems(parsed.siliaItems)
+        showToast('Respaldo JSON restaurado correctamente.')
+      } catch {
+        showToast('Error: archivo JSON inválido.')
+      }
+    }
+    reader.readAsText(file)
+  }
+
+  return (
+    <div className="is-root">
+      {toast && <div className="is-toast">{toast}</div>}
+
+      {/* Header */}
+      <header className="is-header">
+        <div className="is-container">
+          <div className="is-header-row">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <Shield size={24} color="#60a5fa" />
+                <h1 className="is-title">GAMA SEGURIDAD · Integra Santiago (102 Jardines)</h1>
+                <button
+                  type="button"
+                  onClick={() => void syncFromCloud(false)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '4px 10px',
+                    borderRadius: '999px',
+                    border: '1px solid rgba(255,255,255,0.25)',
+                    background: cloudOnline ? 'rgba(16,185,129,0.22)' : 'rgba(245,158,11,0.22)',
+                    color: cloudOnline ? '#a7f3d0' : '#fde68a',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Signal size={13} />
+                  {syncingCloud ? 'Sincronizando...' : cloudOnline ? 'Nube Activa' : 'Modo Local'}
+                </button>
+              </div>
+              <p className="is-subtitle">
+                Base: General Holley 2326, Providencia · ID 707429-39-LP26 · Actas Digitales, CRUD Silia y Despacho Jurisdiccional
+              </p>
+            </div>
+            <div className="is-desktop-only" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+              <button onClick={() => exportGardensToExcel(gardens)} className="is-btn is-btn-green">
+                <FileSpreadsheet size={18} />
+                Excel 102 Jardines
+              </button>
+              <button onClick={() => exportSiliaInventoryToExcel(siliaItems)} className="is-btn is-btn-outline-white">
+                <Package size={18} />
+                Excel Planilla Silia
+              </button>
+            </div>
+          </div>
+
+          <div className="is-desktop-tabs">
+            <button
+              onClick={() => setActiveTab('jardines')}
+              className={`is-tab ${activeTab === 'jardines' ? 'active' : ''}`}
+            >
+              <Building2 size={18} />
+              102 Jardines + Actas Draw ({stats.instalados}/102)
+            </button>
+            <button
+              onClick={() => setActiveTab('silia')}
+              className={`is-tab ${activeTab === 'silia' ? 'active' : ''}`}
+            >
+              <Package size={18} />
+              CRUD Planilla Silia ({siliaItems.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('reporte')}
+              className={`is-tab ${activeTab === 'reporte' ? 'active' : ''}`}
+            >
+              <ClipboardCheck size={18} />
+              Reporte Diario Natasha + Respaldo
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="is-container">
+        {/* KPI Strip */}
+        <div className="is-kpi-grid">
+          <div className="is-kpi green">
+            <div className="is-kpi-label">Instalados</div>
+            <div className="is-kpi-val" style={{ color: '#047857' }}>
+              {stats.instalados} <span style={{ fontSize: '18px', color: '#64748b' }}>/ 102</span>
+            </div>
+          </div>
+          <div className="is-kpi amber hide-mobile">
+            <div className="is-kpi-label">En Proceso</div>
+            <div className="is-kpi-val" style={{ color: '#b45309' }}>{stats.enProceso}</div>
+          </div>
+          <div className="is-kpi hide-mobile">
+            <div className="is-kpi-label">Pendientes</div>
+            <div className="is-kpi-val">{stats.pendientes}</div>
+          </div>
+          <div className="is-kpi rose">
+            <div className="is-kpi-label">Zona Roja</div>
+            <div className="is-kpi-val" style={{ color: '#be123c' }}>
+              {stats.zonaRojaOk}/{stats.zonaRoja}
+            </div>
+          </div>
+          <div className="is-kpi sky hide-mobile">
+            <div className="is-kpi-label">SIM Multicarrier</div>
+            <div className="is-kpi-val" style={{ color: '#0369a1' }}>{stats.multicarrier}</div>
+          </div>
+        </div>
+
+        {/* TAB 1: 102 GARDENS */}
+        {activeTab === 'jardines' && (
+          <div>
+            <div className="is-filters-bar">
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar jardín, comuna o dirección..."
+                  className="is-input"
+                  style={{ flex: 1 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowMobileFilters((v) => !v)}
+                  className="is-btn is-btn-light is-mobile-only"
+                >
+                  <Filter size={18} />
+                  Filtros
+                </button>
+              </div>
+              <div className={`is-filters-grid ${showMobileFilters ? '' : 'is-desktop-only'}`}>
+                <select
+                  value={cuadrillaFilter}
+                  onChange={(e) =>
+                    setCuadrillaFilter(e.target.value as 'TODAS' | 'Cuadrilla 1' | 'Cuadrilla 2')
+                  }
+                  className="is-select"
+                >
+                  <option value="TODAS">Todas las cuadrillas</option>
+                  <option value="Cuadrilla 1">Cuadrilla 1</option>
+                  <option value="Cuadrilla 2">Cuadrilla 2</option>
+                </select>
+                <select
+                  value={comunaFilter}
+                  onChange={(e) => setComunaFilter(e.target.value)}
+                  className="is-select"
+                >
+                  <option value="TODAS">Todas las comunas (31)</option>
+                  {comunas.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as 'TODOS' | GardenStatus)}
+                  className="is-select"
+                >
+                  <option value="TODOS">Todos los estados</option>
+                  <option value="pendiente">Pendiente</option>
+                  <option value="en_proceso">En Proceso</option>
+                  <option value="instalado">Instalado</option>
+                </select>
+                <select
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value as 'TODAS' | GardenPriority)}
+                  className="is-select"
+                >
+                  <option value="TODAS">Todas las prioridades</option>
+                  <option value="zona_roja">Zona Roja (33)</option>
+                  <option value="estandar">Estándar</option>
+                  <option value="vacaciones_post13">Vacaciones Post-13</option>
+                </select>
+              </div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#475569' }}>
+                Mostrando {filteredGardens.length} de 102 jardines · Busca por nombre, comuna, Día (ej. &quot;Día 1&quot;), Centro Gestor o Abonado
+              </div>
+            </div>
+
+            <div className="is-cards-grid">
+              {filteredGardens.map((g) => (
+                <div key={g.id} className="is-card">
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
+                      <div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#1d4ed8' }}>
+                          #{g.numero} · {g.id}
+                          {g.centroGestor ? ` · CG ${g.centroGestor}` : ''}
+                          {g.numeroAbonado ? ` · Abonado ${g.numeroAbonado}` : ''}
+                        </div>
+                        <h3 className="is-card-title">{g.nombre}</h3>
+                        {g.cuadrillaAsignada && (
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#047857', marginTop: '2px' }}>
+                            {g.cuadrillaAsignada}
+                          </div>
+                        )}
+                      </div>
+                      <span
+                        className={`is-badge ${
+                          g.estado === 'instalado'
+                            ? 'is-badge-instalado'
+                            : g.estado === 'en_proceso'
+                            ? 'is-badge-proceso'
+                            : 'is-badge-pendiente'
+                        }`}
+                      >
+                        {g.estado.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+                      <span className="is-badge is-badge-comuna">{g.comuna}</span>
+                      {g.prioridad === 'zona_roja' && (
+                        <span className="is-badge is-badge-roja">
+                          <AlertTriangle size={13} /> ZONA ROJA
+                        </span>
+                      )}
+                      {g.prioridad === 'vacaciones_post13' && (
+                        <span className="is-badge is-badge-post13">POST-13 VACACIONES</span>
+                      )}
+                      {g.simTipo === 'multicarrier_silia_230' && (
+                        <span className="is-badge is-badge-sim">
+                          <Signal size={13} /> SIM Multicarrier
+                        </span>
+                      )}
+                    </div>
+
+                    <p style={{ marginTop: '10px', fontSize: '15px', color: '#334155', fontWeight: 500 }}>
+                      {g.direccion}
+                    </p>
+
+                    <div className="is-dispatch-box">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Phone size={15} color="#059669" />
+                        <span>
+                          {g.seguridadCiudadanaNombre}:{' '}
+                          <a href={`tel:${g.seguridadCiudadanaFono.replace(/\s+/g, '')}`} className="is-tel-link">
+                            {g.seguridadCiudadanaFono}
+                          </a>
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Shield size={15} color="#1d4ed8" />
+                        <span>
+                          {g.comisariaJurisdiccional}
+                          {g.planCuadrante ? ` · ${g.planCuadrante}` : ''}
+                          {g.planCuadranteFono ? (
+                            <>
+                              {' '}
+                              <a href={`tel:${g.planCuadranteFono.replace(/\s+/g, '')}`} className="is-tel-link">
+                                {g.planCuadranteFono}
+                              </a>
+                            </>
+                          ) : null}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="is-card-actions">
+                    <a
+                      href={g.googleMapsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="is-btn is-btn-light"
+                    >
+                      <MapPin size={17} color="#e11d48" />
+                      Maps
+                      <ExternalLink size={14} />
+                    </a>
+                    <button onClick={() => openGarden(g, 'ficha')} className="is-btn is-btn-light">
+                      <Edit3 size={17} color="#1d4ed8" />
+                      Ficha
+                    </button>
+                    <button
+                      onClick={() => openGarden(g, 'acta')}
+                      className="is-btn is-btn-green is-btn-primary-full"
+                    >
+                      <FileText size={17} />
+                      {g.acta?.firmaDataUrl ? 'Ver / PDF Acta' : 'Firmar Acta'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: SILIA INVENTORY CRUD */}
+        {activeTab === 'silia' && (
+          <div>
+            <form onSubmit={handleSaveSiliaItem} className="is-panel">
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '14px' }}>
+                <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#0b2545' }}>
+                  {editingSiliaId ? 'Editar Equipo — Planilla Silia' : 'Ingresar Equipo a Planilla Silia (CRUD)'}
+                </h2>
+                {editingSiliaId && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingSiliaId(null)}
+                    className="is-btn is-btn-light"
+                  >
+                    Cancelar edición
+                  </button>
+                )}
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                  gap: '14px',
+                }}
+              >
+                <div>
+                  <label className="is-label">Lote Silia</label>
+                  <input
+                    value={siliaForm.lote}
+                    onChange={(e) => setSiliaForm({ ...siliaForm, lote: e.target.value })}
+                    className="is-input"
+                  />
+                </div>
+                <div>
+                  <label className="is-label">SKU / Tipo</label>
+                  <select
+                    value={siliaForm.sku}
+                    onChange={(e) => {
+                      const preset = SILIA_SKU_PRESETS.find((p) => p.sku === e.target.value)
+                      setSiliaForm({
+                        ...siliaForm,
+                        sku: e.target.value,
+                        descripcion: preset ? preset.desc : siliaForm.descripcion,
+                      })
+                    }}
+                    className="is-select"
+                  >
+                    {SILIA_SKU_PRESETS.map((p) => (
+                      <option key={p.sku} value={p.sku}>
+                        {p.sku} — {p.desc.slice(0, 34)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="is-label">N° de Serie (SN) *</label>
+                  <input
+                    value={siliaForm.serial}
+                    onChange={(e) => setSiliaForm({ ...siliaForm, serial: e.target.value })}
+                    placeholder="Ej. VT2000-26120001"
+                    className="is-input"
+                  />
+                </div>
+                <div>
+                  <label className="is-label">Modalidad</label>
+                  <select
+                    value={siliaForm.modalidad}
+                    onChange={(e) =>
+                      setSiliaForm({ ...siliaForm, modalidad: e.target.value as SiliaModalidad })
+                    }
+                    className="is-select"
+                  >
+                    <option value="comodato_12m">Comodato 12 meses (Silia)</option>
+                    <option value="consignacion">Consignación / Reserva</option>
+                    <option value="compra_directa">Compra Directa</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="is-label">Estado Actual</label>
+                  <select
+                    value={siliaForm.estado}
+                    onChange={(e) =>
+                      setSiliaForm({ ...siliaForm, estado: e.target.value as SiliaItemStatus })
+                    }
+                    className="is-select"
+                  >
+                    <option value="bodega_providencia">Bodega Providencia (Gral. Holley)</option>
+                    <option value="en_cuadrilla">En Cuadrilla</option>
+                    <option value="instalado">Instalado en Jardín</option>
+                    <option value="reserva_24h">Stock Reserva 24h</option>
+                    <option value="garantia">En Garantía / Recambio</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="is-label">Cuadrilla Responsable</label>
+                  <input
+                    value={siliaForm.cuadrilla}
+                    onChange={(e) => setSiliaForm({ ...siliaForm, cuadrilla: e.target.value })}
+                    placeholder="Ej. Tomás / Andrés / Silia"
+                    className="is-input"
+                  />
+                </div>
+                <div>
+                  <label className="is-label">Asignar a Jardín</label>
+                  <select
+                    value={siliaForm.jardinId}
+                    onChange={(e) => setSiliaForm({ ...siliaForm, jardinId: e.target.value })}
+                    className="is-select"
+                  >
+                    <option value="">— Sin asignar (en bodega) —</option>
+                    {gardens.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        #{g.numero} {g.nombre} ({g.comuna})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+                  <button type="submit" className="is-btn is-btn-blue" style={{ width: '100%' }}>
+                    <Plus size={18} />
+                    {editingSiliaId ? 'Actualizar Registro' : 'Agregar a Planilla Silia'}
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div className="is-panel">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '16px', alignItems: 'center' }}>
+                <input
+                  value={siliaSearch}
+                  onChange={(e) => setSiliaSearch(e.target.value)}
+                  placeholder="Buscar por serial, SKU, lote o jardín..."
+                  className="is-input"
+                  style={{ maxWidth: '340px' }}
+                />
+                <select
+                  value={siliaStatusFilter}
+                  onChange={(e) => setSiliaStatusFilter(e.target.value as 'TODOS' | SiliaItemStatus)}
+                  className="is-select"
+                  style={{ maxWidth: '240px' }}
+                >
+                  <option value="TODOS">Todos los estados</option>
+                  <option value="bodega_providencia">Bodega Providencia</option>
+                  <option value="en_cuadrilla">En Cuadrilla</option>
+                  <option value="instalado">Instalado</option>
+                  <option value="reserva_24h">Reserva 24h</option>
+                  <option value="garantia">Garantía</option>
+                </select>
+                <span style={{ fontSize: '14px', color: '#475569', fontWeight: 600 }}>
+                  Mostrando {filteredSilia.length} de {siliaItems.length} equipos
+                </span>
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table className="is-table">
+                  <thead>
+                    <tr>
+                      <th>Lote</th>
+                      <th>SKU</th>
+                      <th>Serial (SN)</th>
+                      <th>Modalidad</th>
+                      <th>Estado</th>
+                      <th>Jardín / Cuadrilla</th>
+                      <th style={{ textAlign: 'right' }}>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredSilia.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} style={{ textAlign: 'center', padding: '28px', color: '#64748b' }}>
+                          Aún no hay equipos cargados en la Planilla Silia. Agrégalos arriba o firma un Acta Digital para vincular automáticamente el Panel SN.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredSilia.map((item) => (
+                        <tr key={item.id}>
+                          <td style={{ fontWeight: 700 }}>{item.lote}</td>
+                          <td style={{ fontFamily: 'monospace', fontWeight: 700, color: '#1d4ed8' }}>{item.sku}</td>
+                          <td style={{ fontFamily: 'monospace', fontWeight: 800 }}>{item.serial}</td>
+                          <td>{item.modalidad}</td>
+                          <td>
+                            <span className="is-badge is-badge-instalado">
+                              {item.estado.replace('_', ' ')}
+                            </span>
+                          </td>
+                          <td>{item.jardinNombre || item.cuadrilla || '—'}</td>
+                          <td style={{ textAlign: 'right' }}>
+                            <button
+                              onClick={() => handleEditSilia(item)}
+                              className="is-btn is-btn-light"
+                              style={{ marginRight: '6px' }}
+                            >
+                              <Edit3 size={15} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteSilia(item.id)}
+                              className="is-btn is-btn-light"
+                              style={{ color: '#be123c' }}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: DAILY REPORT + BACKUP */}
+        {activeTab === 'reporte' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+            <div className="is-panel">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
+                  Reporte Diario Ejecutivo (para Natasha)
+                </h2>
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(dailyReportText)
+                    setCopiedReport(true)
+                    setTimeout(() => setCopiedReport(false), 2000)
+                  }}
+                  className="is-btn is-btn-green"
+                >
+                  <Copy size={16} />
+                  {copiedReport ? '¡Copiado!' : 'Copiar Reporte'}
+                </button>
+              </div>
+              <textarea
+                readOnly
+                rows={13}
+                value={dailyReportText}
+                className="is-textarea"
+                style={{ fontFamily: 'monospace', fontSize: '14px' }}
+              />
+            </div>
+
+            <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
+                Respaldo y Traspaso entre Equipos (Tomás / Myrna / Andrés)
+              </h2>
+              <p style={{ fontSize: '15px', color: '#475569' }}>
+                Todos los cambios se guardan al instante en este navegador. Usa estos botones para respaldar todo el avance o pasarlo a otro dispositivo en 1 clic.
+              </p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                <button onClick={handleExportJson} className="is-btn is-btn-blue">
+                  <Download size={18} />
+                  Descargar Respaldo JSON
+                </button>
+                <label className="is-btn is-btn-light" style={{ cursor: 'pointer' }}>
+                  <Upload size={18} />
+                  Importar Respaldo JSON
+                  <input type="file" accept="application/json" onChange={handleImportJson} style={{ display: 'none' }} />
+                </label>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* GARDEN FICHA + DIGITAL ACTA MODAL */}
+      {selectedId && draftGarden && (
+        <div className="is-modal-backdrop">
+          <div className="is-modal">
+            <div className="is-modal-header">
+              <div>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#93c5fd' }}>
+                  JARDÍN #{draftGarden.numero} ({draftGarden.id}) · {draftGarden.comuna}
+                </div>
+                <h2 style={{ fontSize: '21px', fontWeight: 800, color: '#ffffff' }}>{draftGarden.nombre}</h2>
+              </div>
+              <button
+                onClick={() => {
+                  setSelectedId(null)
+                  setDraftGarden(null)
+                }}
+                className="is-btn is-btn-outline-white"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="is-modal-subtabs">
+              <button
+                onClick={() => setDrawerTab('ficha')}
+                className={`is-btn ${drawerTab === 'ficha' ? 'is-btn-blue' : 'is-btn-light'}`}
+              >
+                1. Ficha y Zonas
+              </button>
+              <button
+                onClick={() => setDrawerTab('acta')}
+                className={`is-btn ${drawerTab === 'acta' ? 'is-btn-green' : 'is-btn-light'}`}
+              >
+                2. Acta + Firma Draw
+              </button>
+            </div>
+
+            <div className="is-modal-body">
+              {drawerTab === 'ficha' ? (
+                <>
+                  <div className="is-form-grid-2">
+                    <div>
+                      <label className="is-label">N° Abonado (Manual · Scorpion)</label>
+                      <input
+                        value={draftGarden.numeroAbonado}
+                        onChange={(e) => setDraftGarden({ ...draftGarden, numeroAbonado: e.target.value })}
+                        placeholder="Ej. 4501"
+                        inputMode="numeric"
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Centro Gestor Integra</label>
+                      <input
+                        value={draftGarden.centroGestor || ''}
+                        onChange={(e) => setDraftGarden({ ...draftGarden, centroGestor: e.target.value })}
+                        placeholder="Ej. E143003000"
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Prioridad</label>
+                      <select
+                        value={draftGarden.prioridad}
+                        onChange={(e) =>
+                          setDraftGarden({ ...draftGarden, prioridad: e.target.value as GardenPriority })
+                        }
+                        className="is-select"
+                      >
+                        <option value="estandar">Estándar</option>
+                        <option value="zona_roja">Zona Roja (Prioridad Máxima)</option>
+                        <option value="vacaciones_post13">Vacaciones Post-13 (Cuadrilla Integra)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="is-label">Estado</label>
+                      <select
+                        value={draftGarden.estado}
+                        onChange={(e) =>
+                          setDraftGarden({ ...draftGarden, estado: e.target.value as GardenStatus })
+                        }
+                        className="is-select"
+                      >
+                        <option value="pendiente">Pendiente</option>
+                        <option value="en_proceso">En Proceso</option>
+                        <option value="instalado">Instalado</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="is-section-box">
+                    <div className="is-form-grid-2">
+                      <div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <label className="is-label">Enlace Google Maps (Verídico)</label>
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: '#047857' }}>
+                            <input
+                              type="checkbox"
+                              checked={draftGarden.mapsConfirmado}
+                              onChange={(e) =>
+                                setDraftGarden({ ...draftGarden, mapsConfirmado: e.target.checked })
+                              }
+                            />
+                            Confirmado
+                          </label>
+                        </div>
+                        <input
+                          value={draftGarden.googleMapsUrl}
+                          onChange={(e) => setDraftGarden({ ...draftGarden, googleMapsUrl: e.target.value })}
+                          className="is-input"
+                        />
+                      </div>
+                      <div className="is-form-grid-2">
+                        <div>
+                          <label className="is-label">Tipo SIM 4G</label>
+                          <select
+                            value={draftGarden.simTipo}
+                            onChange={(e) =>
+                              setDraftGarden({ ...draftGarden, simTipo: e.target.value as SimType })
+                            }
+                            className="is-select"
+                          >
+                            <option value="propia_1100">SIM Gama ($1.100+IVA)</option>
+                            <option value="multicarrier_silia_230">Multicarrier Silia (US$ 2,30)</option>
+                            <option value="sin_asignar">Sin asignar</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="is-label">ICCID / Fono SIM</label>
+                          <input
+                            value={draftGarden.simIccid}
+                            onChange={(e) => setDraftGarden({ ...draftGarden, simIccid: e.target.value })}
+                            placeholder="ICCID"
+                            className="is-input"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="is-section-box">
+                    <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0b2545' }}>
+                      Paz Ciudadana, Plan Cuadrante ({draftGarden.comuna}) y Teléfonos del Jardín
+                    </h3>
+                    <div className="is-form-grid-2">
+                      <div>
+                        <label className="is-label">Paz Ciudadana / Seguridad Municipal</label>
+                        <input
+                          value={draftGarden.seguridadCiudadanaNombre}
+                          onChange={(e) =>
+                            setDraftGarden({ ...draftGarden, seguridadCiudadanaNombre: e.target.value })
+                          }
+                          className="is-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="is-label">Fono Paz Ciudadana</label>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            value={draftGarden.seguridadCiudadanaFono}
+                            onChange={(e) =>
+                              setDraftGarden({ ...draftGarden, seguridadCiudadanaFono: e.target.value })
+                            }
+                            inputMode="tel"
+                            className="is-input"
+                          />
+                          {draftGarden.seguridadCiudadanaFono && (
+                            <a
+                              href={`tel:${draftGarden.seguridadCiudadanaFono.replace(/\s+/g, '')}`}
+                              className="is-btn is-btn-green"
+                              title="Llamar Paz Ciudadana"
+                            >
+                              <Phone size={17} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="is-label">Comisaría / Tenencia / Retén</label>
+                        <input
+                          value={draftGarden.comisariaJurisdiccional}
+                          onChange={(e) =>
+                            setDraftGarden({ ...draftGarden, comisariaJurisdiccional: e.target.value })
+                          }
+                          className="is-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="is-label">N° de Cuadrante (Plan Cuadrante)</label>
+                        <input
+                          value={draftGarden.planCuadrante}
+                          onChange={(e) => setDraftGarden({ ...draftGarden, planCuadrante: e.target.value })}
+                          placeholder="Ej. Cuadrante 42"
+                          className="is-input"
+                        />
+                      </div>
+                      <div>
+                        <label className="is-label">Fono Directo Cuadrante</label>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <input
+                            value={draftGarden.planCuadranteFono || ''}
+                            onChange={(e) =>
+                              setDraftGarden({ ...draftGarden, planCuadranteFono: e.target.value })
+                            }
+                            placeholder="+56 9 ..."
+                            inputMode="tel"
+                            className="is-input"
+                          />
+                          {draftGarden.planCuadranteFono && (
+                            <a
+                              href={`tel:${draftGarden.planCuadranteFono.replace(/\s+/g, '')}`}
+                              className="is-btn is-btn-blue"
+                              title="Llamar Cuadrante"
+                            >
+                              <Phone size={17} />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="is-label">
+                          Palabra Verificación <span style={{ color: '#059669' }}>(No excluyente)</span>
+                        </label>
+                        <input
+                          value={draftGarden.palabraVerificacion}
+                          onChange={(e) =>
+                            setDraftGarden({ ...draftGarden, palabraVerificacion: e.target.value })
+                          }
+                          placeholder="Opcional"
+                          className="is-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <label className="is-label" style={{ marginBottom: 0 }}>
+                          Teléfonos con Cargo del Jardín (Protocolo de Llamados)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraftGarden({
+                              ...draftGarden,
+                              contactos: [
+                                ...draftGarden.contactos,
+                                { nombre: '', cargo: '', telefono: '' },
+                              ],
+                            })
+                          }
+                          className="is-btn is-btn-blue"
+                        >
+                          <Plus size={16} /> Agregar Contacto
+                        </button>
+                      </div>
+                      {draftGarden.contactos.map((c, idx) => (
+                        <div key={idx} className="is-contact-card">
+                          <div className="is-contact-row">
+                            <input
+                              value={c.nombre}
+                              onChange={(e) => {
+                                const next = [...draftGarden.contactos]
+                                next[idx] = { ...next[idx], nombre: e.target.value }
+                                setDraftGarden({ ...draftGarden, contactos: next })
+                              }}
+                              placeholder="Nombre completo"
+                              className="is-input"
+                            />
+                            <input
+                              value={c.cargo}
+                              onChange={(e) => {
+                                const next = [...draftGarden.contactos]
+                                next[idx] = { ...next[idx], cargo: e.target.value }
+                                setDraftGarden({ ...draftGarden, contactos: next })
+                              }}
+                              placeholder="Cargo (ej. Directora, Subrogante)"
+                              className="is-input"
+                            />
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <input
+                                value={c.telefono}
+                                onChange={(e) => {
+                                  const next = [...draftGarden.contactos]
+                                  next[idx] = { ...next[idx], telefono: e.target.value }
+                                  setDraftGarden({ ...draftGarden, contactos: next })
+                                }}
+                                placeholder="+56 9 ..."
+                                inputMode="tel"
+                                className="is-input"
+                              />
+                              {c.telefono && (
+                                <a
+                                  href={`tel:${c.telefono.replace(/\s+/g, '')}`}
+                                  className="is-btn is-btn-green"
+                                  title="Llamar"
+                                >
+                                  <Phone size={17} />
+                                </a>
+                              )}
+                              {draftGarden.contactos.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDraftGarden({
+                                      ...draftGarden,
+                                      contactos: draftGarden.contactos.filter((_, i) => i !== idx),
+                                    })
+                                  }
+                                  className="is-btn is-btn-light"
+                                  style={{ color: '#be123c' }}
+                                  title="Eliminar contacto"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="is-section-box">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#047857' }}>
+                        Registro de Zonas del Jardín (Monitoreo 24/7)
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            zonas: [
+                              ...draftGarden.zonas,
+                              {
+                                zona: draftGarden.zonas.length + 1,
+                                tipo: 'Presencia',
+                                ubicacion: '',
+                                serial: '',
+                              },
+                            ],
+                          })
+                        }
+                        className="is-btn is-btn-green"
+                      >
+                        <Plus size={16} /> Agregar Zona
+                      </button>
+                    </div>
+                    {draftGarden.zonas.map((z, idx) => (
+                      <div key={idx} className="is-zone-row">
+                        <div style={{ fontWeight: 800, color: '#1d4ed8' }}>Zona {z.zona}</div>
+                        <select
+                          value={z.tipo}
+                          onChange={(e) => {
+                            const next = [...draftGarden.zonas]
+                            next[idx] = { ...next[idx], tipo: e.target.value as ZoneEntry['tipo'] }
+                            setDraftGarden({ ...draftGarden, zonas: next })
+                          }}
+                          className="is-select"
+                        >
+                          <option value="Apertura">Apertura</option>
+                          <option value="Presencia">Presencia</option>
+                          <option value="Panico">Pánico</option>
+                          <option value="Repetidor">Repetidor</option>
+                          <option value="Otro">Otro</option>
+                        </select>
+                        <input
+                          value={z.ubicacion}
+                          onChange={(e) => {
+                            const next = [...draftGarden.zonas]
+                            next[idx] = { ...next[idx], ubicacion: e.target.value }
+                            setDraftGarden({ ...draftGarden, zonas: next })
+                          }}
+                          placeholder="Ubicación exacta"
+                          className="is-input is-zone-ubic"
+                        />
+                        <input
+                          value={z.serial || ''}
+                          onChange={(e) => {
+                            const next = [...draftGarden.zonas]
+                            next[idx] = { ...next[idx], serial: e.target.value }
+                            setDraftGarden({ ...draftGarden, zonas: next })
+                          }}
+                          placeholder="Serial SN"
+                          className="is-input"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDraftGarden({
+                              ...draftGarden,
+                              zonas: draftGarden.zonas.filter((_, i) => i !== idx),
+                            })
+                          }
+                          className="is-btn is-btn-light"
+                          style={{ color: '#be123c' }}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+                    <div>
+                      <label className="is-label">Fecha Instalación</label>
+                      <input
+                        type="date"
+                        value={draftGarden.acta?.fechaInstalacion || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), fechaInstalacion: e.target.value },
+                          })
+                        }
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Técnicos / Cuadrilla</label>
+                      <input
+                        value={draftGarden.acta?.tecnicos || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), tecnicos: e.target.value },
+                          })
+                        }
+                        placeholder="Ej. Tomás Toro / Andrés"
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label" style={{ color: '#047857' }}>
+                        MAC Panel Vetti *
+                      </label>
+                      <input
+                        value={draftGarden.acta?.panelSerial || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), panelSerial: e.target.value },
+                          })
+                        }
+                        placeholder="Ej. AA:BB:CC:DD:EE:FF (vincula a Silia)"
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Cámara Exterior 1 (SN)</label>
+                      <input
+                        value={draftGarden.acta?.camara1Serial || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), camara1Serial: e.target.value },
+                          })
+                        }
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Cámara Exterior 2 (SN)</label>
+                      <input
+                        value={draftGarden.acta?.camara2Serial || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), camara2Serial: e.target.value },
+                          })
+                        }
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Fotos de Respaldo</label>
+                      <label className="is-btn is-btn-light" style={{ width: '100%', cursor: 'pointer' }}>
+                        <Camera size={16} color="#1d4ed8" />
+                        Tomar / Subir fotos ({draftGarden.acta?.fotos?.length || 0}/4)
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture="environment"
+                          multiple
+                          onChange={handlePhotoUpload}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {draftGarden.acta?.fotos && draftGarden.acta.fotos.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                      {draftGarden.acta.fotos.map((src, i) => (
+                        <div key={i} style={{ position: 'relative' }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={src}
+                            alt={`Foto ${i + 1}`}
+                            style={{ height: '84px', width: '120px', objectFit: 'cover', borderRadius: '10px', border: '1px solid #cbd5e1' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftGarden({
+                                ...draftGarden,
+                                acta: {
+                                  ...(draftGarden.acta || EMPTY_ACTA),
+                                  fotos: (draftGarden.acta?.fotos || []).filter((_, idx) => idx !== i),
+                                },
+                              })
+                            }
+                            style={{
+                              position: 'absolute',
+                              top: '-6px',
+                              right: '-6px',
+                              background: '#e11d48',
+                              color: '#fff',
+                              border: 'none',
+                              borderRadius: '999px',
+                              padding: '3px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+                    <div>
+                      <label className="is-label">Nombre Receptor (Directora / Apertura) *</label>
+                      <input
+                        value={draftGarden.acta?.receptorNombre || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), receptorNombre: e.target.value },
+                          })
+                        }
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">Cargo</label>
+                      <input
+                        value={draftGarden.acta?.receptorCargo || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), receptorCargo: e.target.value },
+                          })
+                        }
+                        className="is-input"
+                      />
+                    </div>
+                    <div>
+                      <label className="is-label">RUT (Opcional)</label>
+                      <input
+                        value={draftGarden.acta?.receptorRut || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), receptorRut: e.target.value },
+                          })
+                        }
+                        className="is-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="is-label">Observaciones de Entrega</label>
+                    <textarea
+                      rows={2}
+                      value={draftGarden.acta?.observaciones || ''}
+                      onChange={(e) =>
+                        setDraftGarden({
+                          ...draftGarden,
+                          acta: { ...(draftGarden.acta || EMPTY_ACTA), observaciones: e.target.value },
+                        })
+                      }
+                      className="is-textarea"
+                    />
+                  </div>
+
+                  <div
+                    style={{
+                      background: '#fffbeb',
+                      border: '1.5px solid #f59e0b',
+                      borderRadius: '12px',
+                      padding: '14px',
+                    }}
+                  >
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 700, color: '#92400e' }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(draftGarden.acta?.requiereAdicionales)}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: {
+                              ...(draftGarden.acta || EMPTY_ACTA),
+                              requiereAdicionales: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      Directora solicitó elementos adicionales (derivar a Contraparte Regional Natasha)
+                    </label>
+                    {draftGarden.acta?.requiereAdicionales && (
+                      <input
+                        value={draftGarden.acta?.detalleAdicionales || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: {
+                              ...(draftGarden.acta || EMPTY_ACTA),
+                              detalleAdicionales: e.target.value,
+                            },
+                          })
+                        }
+                        placeholder="Detalle de sensores adicionales solicitados para validación regional..."
+                        className="is-input"
+                        style={{ marginTop: '10px' }}
+                      />
+                    )}
+                  </div>
+
+                  <SignaturePad
+                    value={draftGarden.acta?.firmaDataUrl || ''}
+                    onChange={(dataUrl) =>
+                      setDraftGarden({
+                        ...draftGarden,
+                        acta: { ...(draftGarden.acta || EMPTY_ACTA), firmaDataUrl: dataUrl },
+                      })
+                    }
+                  />
+                </>
+              )}
+            </div>
+
+            <div className="is-modal-footer">
+              <div className="is-modal-footer-group" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => generateIntegraActaPdf(draftGarden)}
+                  className="is-btn is-btn-blue"
+                >
+                  <Download size={17} />
+                  PDF Acta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => saveDraftGarden(false)}
+                  className="is-btn is-btn-light"
+                >
+                  Guardar Borrador
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => saveDraftGarden(true)}
+                className="is-btn is-btn-green"
+              >
+                <CheckCircle2 size={17} />
+                Guardar y Marcar INSTALADO
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sticky Mobile Bottom App Navigation */}
+      <nav className="is-bottom-nav" aria-label="Navegación móvil">
+        <button
+          onClick={() => setActiveTab('jardines')}
+          className={`is-bottom-btn ${activeTab === 'jardines' ? 'active' : ''}`}
+        >
+          <Building2 size={20} />
+          Jardines ({stats.instalados})
+        </button>
+        <button
+          onClick={() => setActiveTab('silia')}
+          className={`is-bottom-btn ${activeTab === 'silia' ? 'active' : ''}`}
+        >
+          <Package size={20} />
+          Silia ({siliaItems.length})
+        </button>
+        <button
+          onClick={() => setActiveTab('reporte')}
+          className={`is-bottom-btn ${activeTab === 'reporte' ? 'active' : ''}`}
+        >
+          <ClipboardCheck size={20} />
+          Reporte
+        </button>
+      </nav>
+    </div>
+  )
+}

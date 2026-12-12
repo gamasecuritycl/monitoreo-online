@@ -1,0 +1,92 @@
+export type GardenStatus = 'pendiente' | 'en_proceso' | 'instalado'
+export type GardenPriority = 'zona_roja' | 'estandar' | 'vacaciones_post13'
+export type SimType = 'propia_1100' | 'multicarrier_silia_230' | 'sin_asignar'
+
+export interface ZoneEntry {
+  zona: number
+  tipo: 'Apertura' | 'Presencia' | 'Panico' | 'Tamper' | 'Repetidor' | 'Otro'
+  ubicacion: string
+  serial?: string
+}
+
+export interface ContactEntry {
+  nombre: string
+  cargo: string
+  telefono: string
+}
+
+export interface ActaRecord {
+  fechaInstalacion: string
+  tecnicos: string
+  panelSerial: string
+  camara1Serial: string
+  camara2Serial: string
+  sd1Info: string
+  sd2Info: string
+  receptorNombre: string
+  receptorCargo: string
+  receptorRut: string
+  observaciones: string
+  requiereAdicionales: boolean
+  detalleAdicionales: string
+  firmaDataUrl: string // Base64 PNG from Draw canvas
+  fotos: string[] // Base64 compressed thumbnails
+}
+
+export interface IntegraGarden {
+  id: string // e.g. 'IS-001'
+  numero: number // 1..102
+  nombre: string
+  comuna: string
+  direccion: string
+  // Sin m² (decisión operacional interna)
+  googleMapsUrl: string
+  mapsConfirmado: boolean
+  numeroAbonado: string // Rango Scorpion (asignación manual)
+  centroGestor: string // Código Centro Gestor Integra (ej. E143003000)
+  prioridad: GardenPriority
+  estado: GardenStatus
+  cuadrillaAsignada: string
+  // SIM / Conectividad
+  simTipo: SimType
+  simIccid: string
+  // Zonas del jardín
+  zonas: ZoneEntry[]
+  // Protocolo de llamados y seguridad jurisdiccional
+  contactos: ContactEntry[]
+  palabraVerificacion: string // Opcional / NO excluyente
+  seguridadCiudadanaNombre: string
+  seguridadCiudadanaFono: string
+  comisariaJurisdiccional: string
+  comisariaFono: string
+  planCuadrante: string
+  planCuadranteFono?: string
+  // Acta Digital firmada
+  acta?: ActaRecord
+  updatedAt?: string
+}
+
+export type SiliaItemStatus =
+  | 'bodega_providencia'
+  | 'en_cuadrilla'
+  | 'instalado'
+  | 'reserva_24h'
+  | 'garantia'
+
+export type SiliaModalidad = 'comodato_12m' | 'consignacion' | 'compra_directa'
+
+export interface SiliaInventoryItem {
+  id: string
+  lote: string
+  sku: string
+  descripcion: string
+  serial: string
+  modalidad: SiliaModalidad
+  estado: SiliaItemStatus
+  cuadrilla: string
+  jardinId: string // '' if not installed
+  jardinNombre: string
+  fechaEntrega: string
+  observaciones: string
+}
+

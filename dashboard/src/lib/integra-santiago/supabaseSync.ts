@@ -1,0 +1,124 @@
+import { supabase } from '@/lib/supabase'
+import { INITIAL_INTEGRA_GARDENS } from './gardensData'
+import type { IntegraGarden, SiliaInventoryItem } from './types'
+
+const GARDENS_TABLE = 'integra_santiago_gardens'
+const SILIA_TABLE = 'integra_santiago_silia'
+
+export interface CloudSyncResult {
+  online: boolean
+  gardens: IntegraGarden[]
+  siliaItems: SiliaInventoryItem[]
+  error?: string
+}
+
+export async function loadCloudIntegraState(): Promise<CloudSyncResult> {
+  try {
+    const [gardensRes, siliaRes] = await Promise.all([
+      supabase.from(GARDENS_TABLE).select('id, numero, data, updated_at').order('numero', { ascending: true }),
+      supabase.from(SILIA_TABLE).select('id, data, updated_at').order('updated_at', { ascending: false }),
+    ])
+
+    if (gardensRes.error) {
+      return {
+        online: false,
+        gardens: INITIAL_INTEGRA_GARDENS,
+        siliaItems: [],
+        error: gardensRes.error.message,
+      }
+    }
+
+    let gardens: IntegraGarden[] = []
+    if (!gardensRes.data || gardensRes.data.length === 0) {
+      // Seed initial 102 gardens on first cloud run
+      const seedRows = INITIAL_INTEGRA_GARDENS.map((g) => ({
+        id: g.id,
+        numero: g.numero,
+        data: g,
+        updated_at: new Date().toISOString(),
+      }))
+      const { error: seedErr } = await supabase.from(GARDENS_TABLE).upsert(seedRows, { onConflict: 'id' })
+      if (seedErr) {
+        return {
+          online: false,
+          gardens: INITIAL_INTEGRA_GARDENS,
+          siliaItems: [],
+          error: seedErr.message,
+        }
+      }
+      gardens = INITIAL_INTEGRA_GARDENS
+    } else {
+      const byId = new Map<string, IntegraGarden>()
+      for (const row of gardensRes.data) {
+        if (row?.data) byId.set(row.id, row.data as IntegraGarden)
+      }
+      // Merge with INITIAL_INTEGRA_GARDENS to ensure all 102 exist and have latest schema fields
+      gardens = INITIAL_INTEGRA_GARDENS.map((base) => {
+        const cloud = byId.get(base.id)
+        if (!cloud) return base
+        return {
+          ...base,
+          ...cloud,
+          centroGestor: cloud.centroGestor || base.centroGestor || '',
+          planCuadranteFono: cloud.planCuadranteFono || '',
+        }
+      })
+    }
+
+    const siliaItems: SiliaInventoryItem[] = !siliaRes.error && Array.isArray(siliaRes.data)
+      ? siliaRes.data.map((r) => r.data as SiliaInventoryItem).filter(Boolean)
+      : []
+
+    return { online: true, gardens, siliaItems }
+  } catch (err) {
+    return {
+      online: false,
+      gardens: INITIAL_INTEGRA_GARDENS,
+      siliaItems: [],
+      error: err instanceof Error ? err.message : 'Error de red',
+    }
+  }
+}
+
+export async function saveCloudGarden(garden: IntegraGarden): Promise<boolean> {
+  try {
+    const { error } = await supabase.from(GARDENS_TABLE).upsert(
+      {
+        id: garden.id,
+        numero: garden.numero,
+        data: garden,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    )
+    return !error
+  } catch {
+    return false
+  }
+}
+
+export async function saveCloudSiliaItem(item: SiliaInventoryItem): Promise<boolean> {
+  try {
+    const { error } = await supabase.from(SILIA_TABLE).upsert(
+      {
+        id: item.id,
+        data: item,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    )
+    return !error
+  } catch {
+    return false
+  }
+}
+
+export async function deleteCloudSiliaItem(id: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.from(SILIA_TABLE).delete().eq('id', id)
+    return !error
+  } catch {
+    return false
+  }
+}
+
