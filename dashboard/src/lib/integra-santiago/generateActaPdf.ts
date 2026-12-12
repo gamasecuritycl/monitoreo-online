@@ -1,4 +1,4 @@
-dame import { jsPDF } from 'jspdf'
+import { jsPDF } from 'jspdf'
 import type { IntegraGarden } from './types'
 
 export function generateIntegraActaPdf(garden: IntegraGarden): void {
