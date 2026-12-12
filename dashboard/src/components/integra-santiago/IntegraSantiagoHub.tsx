@@ -14,6 +14,8 @@ import {
   FileSpreadsheet,
   FileText,
   Filter,
+  Lock,
+  LogOut,
   MapPin,
   Package,
   Phone,
@@ -22,6 +24,7 @@ import {
   Signal,
   Trash2,
   Upload,
+  UserCheck,
   X,
 } from 'lucide-react'
 import { INITIAL_INTEGRA_GARDENS } from '@/lib/integra-santiago/gardensData'
@@ -53,6 +56,8 @@ import './integraSantiago.css'
 const STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v2'
 const LEGACY_STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v1'
 const STORAGE_SILIA_KEY = 'gama_integra_santiago_silia_v1'
+const AUTH_SESSION_KEY = 'gama_integra_santiago_role_v1'
+const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_INTEGRA_ADMIN_PASS || 'GamaAdmin2027'
 
 const EMPTY_ACTA: ActaRecord = {
   fechaInstalacion: new Date().toISOString().slice(0, 10),
@@ -111,6 +116,11 @@ function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export default function IntegraSantiagoHub() {
+  const [userRole, setUserRole] = useState<'admin' | 'cuadrilla' | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+  const [adminInput, setAdminInput] = useState('')
+  const [authError, setAuthError] = useState('')
+
   const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte'>('jardines')
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
   const [siliaItems, setSiliaItems] = useState<SiliaInventoryItem[]>([])
@@ -173,6 +183,10 @@ export default function IntegraSantiagoHub() {
 
   useEffect(() => {
     try {
+      const savedRole = sessionStorage.getItem(AUTH_SESSION_KEY)
+      if (savedRole === 'admin' || savedRole === 'cuadrilla') {
+        setUserRole(savedRole)
+      }
       const savedG = localStorage.getItem(STORAGE_GARDENS_KEY)
       if (savedG) {
         const parsed = JSON.parse(savedG) as IntegraGarden[]
@@ -217,9 +231,37 @@ export default function IntegraSantiagoHub() {
       // Fallback to defaults
     } finally {
       setHydrated(true)
+      setAuthReady(true)
       void syncFromCloud(true)
     }
   }, [])
+
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (adminInput.trim() === ADMIN_PASSCODE) {
+      sessionStorage.setItem(AUTH_SESSION_KEY, 'admin')
+      setUserRole('admin')
+      setAdminInput('')
+      setAuthError('')
+    } else {
+      setAuthError('Clave de administrador incorrecta.')
+    }
+  }
+
+  const handleGuestLogin = () => {
+    sessionStorage.setItem(AUTH_SESSION_KEY, 'cuadrilla')
+    setUserRole('cuadrilla')
+    setActiveTab('jardines')
+    setAuthError('')
+  }
+
+  const handleLogout = () => {
+    sessionStorage.removeItem(AUTH_SESSION_KEY)
+    setUserRole(null)
+    setSelectedId(null)
+    setDraftGarden(null)
+    setActiveTab('jardines')
+  }
 
   useEffect(() => {
     if (selectedId) return
@@ -493,6 +535,128 @@ export default function IntegraSantiagoHub() {
     reader.readAsText(file)
   }
 
+  if (!authReady) {
+    return (
+      <div className="is-root" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+        <div style={{ fontWeight: 700, color: '#0b2545', fontSize: '18px' }}>Cargando Gama Seguridad...</div>
+      </div>
+    )
+  }
+
+  if (!userRole) {
+    return (
+      <div
+        className="is-root"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100dvh',
+          padding: '20px',
+          background: 'linear-gradient(155deg, #0b2545 0%, #163a6b 55%, #0f172a 100%)',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '430px',
+            background: '#ffffff',
+            borderRadius: '20px',
+            padding: '26px',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.35)',
+          }}
+        >
+          <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+            <div
+              style={{
+                width: '54px',
+                height: '54px',
+                borderRadius: '14px',
+                background: '#0b2545',
+                color: '#60a5fa',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '10px',
+              }}
+            >
+              <Shield size={30} />
+            </div>
+            <h1 style={{ fontSize: '21px', fontWeight: 800, color: '#0b2545' }}>
+              GAMA SEGURIDAD
+            </h1>
+            <p style={{ fontSize: '14px', color: '#475569', marginTop: '4px' }}>
+              Plataforma Terreno · Integra Santiago (102 Jardines)
+            </p>
+          </div>
+
+          <div
+            style={{
+              background: '#f0fdf4',
+              border: '1.5px solid #86efac',
+              borderRadius: '14px',
+              padding: '16px',
+              marginBottom: '18px',
+            }}
+          >
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#166534', textTransform: 'uppercase', marginBottom: '6px' }}>
+              Acceso Terreno / Invitado
+            </div>
+            <p style={{ fontSize: '13px', color: '#334155', marginBottom: '12px' }}>
+              Para cuadrillas instaladoras: acceso a ruta de jardines, Maps, Paz Ciudadana, Zonas y Firma de Actas PDF (sin información administrativa).
+            </p>
+            <button
+              type="button"
+              onClick={handleGuestLogin}
+              className="is-btn is-btn-green"
+              style={{ width: '100%' }}
+            >
+              <UserCheck size={18} />
+              Entrar como Cuadrilla / Invitado
+            </button>
+          </div>
+
+          <form
+            onSubmit={handleAdminLogin}
+            style={{
+              background: '#f8fafc',
+              border: '1.5px solid #cbd5e1',
+              borderRadius: '14px',
+              padding: '16px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 800, color: '#0b2545', textTransform: 'uppercase' }}>
+              <Lock size={15} /> Acceso Administrador (Control Total)
+            </div>
+            <input
+              type="password"
+              value={adminInput}
+              onChange={(e) => {
+                setAdminInput(e.target.value)
+                setAuthError('')
+              }}
+              placeholder="Ingresa clave de administrador"
+              className="is-input"
+              autoComplete="current-password"
+            />
+            {authError && (
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#be123c' }}>{authError}</div>
+            )}
+            <button type="submit" className="is-btn is-btn-blue" style={{ width: '100%' }}>
+              <Lock size={17} />
+              Ingresar como Administrador
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
+  const isAdmin = userRole === 'admin'
+
   return (
     <div className="is-root">
       {toast && <div className="is-toast">{toast}</div>}
@@ -525,21 +689,59 @@ export default function IntegraSantiagoHub() {
                   <Signal size={13} />
                   {syncingCloud ? 'Sincronizando...' : cloudOnline ? 'Nube Activa' : 'Modo Local'}
                 </button>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '4px 10px',
+                    borderRadius: '999px',
+                    background: isAdmin ? 'rgba(59,130,246,0.28)' : 'rgba(16,185,129,0.28)',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                  }}
+                >
+                  {isAdmin ? <Lock size={12} /> : <UserCheck size={12} />}
+                  {isAdmin ? 'ADMIN' : 'CUADRILLA'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '4px 10px',
+                    borderRadius: '999px',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    background: 'rgba(255,255,255,0.1)',
+                    color: '#e2e8f0',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <LogOut size={12} />
+                  Salir
+                </button>
               </div>
               <p className="is-subtitle">
                 Base: General Holley 2326, Providencia · ID 707429-39-LP26 · Actas Digitales, CRUD Silia y Despacho Jurisdiccional
               </p>
             </div>
-            <div className="is-desktop-only" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-              <button onClick={() => exportGardensToExcel(gardens)} className="is-btn is-btn-green">
-                <FileSpreadsheet size={18} />
-                Excel 102 Jardines
-              </button>
-              <button onClick={() => exportSiliaInventoryToExcel(siliaItems)} className="is-btn is-btn-outline-white">
-                <Package size={18} />
-                Excel Planilla Silia
-              </button>
-            </div>
+            {isAdmin && (
+              <div className="is-desktop-only" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                <button onClick={() => exportGardensToExcel(gardens)} className="is-btn is-btn-green">
+                  <FileSpreadsheet size={18} />
+                  Excel 102 Jardines
+                </button>
+                <button onClick={() => exportSiliaInventoryToExcel(siliaItems)} className="is-btn is-btn-outline-white">
+                  <Package size={18} />
+                  Excel Planilla Silia
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="is-desktop-tabs">
@@ -550,20 +752,24 @@ export default function IntegraSantiagoHub() {
               <Building2 size={18} />
               102 Jardines + Actas Draw ({stats.instalados}/102)
             </button>
-            <button
-              onClick={() => setActiveTab('silia')}
-              className={`is-tab ${activeTab === 'silia' ? 'active' : ''}`}
-            >
-              <Package size={18} />
-              CRUD Planilla Silia ({siliaItems.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('reporte')}
-              className={`is-tab ${activeTab === 'reporte' ? 'active' : ''}`}
-            >
-              <ClipboardCheck size={18} />
-              Reporte Diario Natasha + Respaldo
-            </button>
+            {isAdmin && (
+              <>
+                <button
+                  onClick={() => setActiveTab('silia')}
+                  className={`is-tab ${activeTab === 'silia' ? 'active' : ''}`}
+                >
+                  <Package size={18} />
+                  CRUD Planilla Silia ({siliaItems.length})
+                </button>
+                <button
+                  onClick={() => setActiveTab('reporte')}
+                  className={`is-tab ${activeTab === 'reporte' ? 'active' : ''}`}
+                >
+                  <ClipboardCheck size={18} />
+                  Reporte Diario Natashcha + Respaldo
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -1162,8 +1368,8 @@ export default function IntegraSantiagoHub() {
                             }
                             className="is-select"
                           >
-                            <option value="propia_1100">SIM Gama ($1.100+IVA)</option>
-                            <option value="multicarrier_silia_230">Multicarrier Silia (US$ 2,30)</option>
+                            <option value="propia_1100">{isAdmin ? 'SIM Gama ($1.100+IVA)' : 'SIM Gama 4G'}</option>
+                            <option value="multicarrier_silia_230">{isAdmin ? 'Multicarrier Silia (US$ 2,30)' : 'SIM Multicarrier'}</option>
                             <option value="sin_asignar">Sin asignar</option>
                           </select>
                         </div>
@@ -1718,29 +1924,31 @@ export default function IntegraSantiagoHub() {
       )}
 
       {/* Sticky Mobile Bottom App Navigation */}
-      <nav className="is-bottom-nav" aria-label="Navegación móvil">
-        <button
-          onClick={() => setActiveTab('jardines')}
-          className={`is-bottom-btn ${activeTab === 'jardines' ? 'active' : ''}`}
-        >
-          <Building2 size={20} />
-          Jardines ({stats.instalados})
-        </button>
-        <button
-          onClick={() => setActiveTab('silia')}
-          className={`is-bottom-btn ${activeTab === 'silia' ? 'active' : ''}`}
-        >
-          <Package size={20} />
-          Silia ({siliaItems.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('reporte')}
-          className={`is-bottom-btn ${activeTab === 'reporte' ? 'active' : ''}`}
-        >
-          <ClipboardCheck size={20} />
-          Reporte
-        </button>
-      </nav>
+      {isAdmin && (
+        <nav className="is-bottom-nav" aria-label="Navegación móvil">
+          <button
+            onClick={() => setActiveTab('jardines')}
+            className={`is-bottom-btn ${activeTab === 'jardines' ? 'active' : ''}`}
+          >
+            <Building2 size={20} />
+            Jardines ({stats.instalados})
+          </button>
+          <button
+            onClick={() => setActiveTab('silia')}
+            className={`is-bottom-btn ${activeTab === 'silia' ? 'active' : ''}`}
+          >
+            <Package size={20} />
+            Silia ({siliaItems.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('reporte')}
+            className={`is-bottom-btn ${activeTab === 'reporte' ? 'active' : ''}`}
+          >
+            <ClipboardCheck size={20} />
+            Reporte
+          </button>
+        </nav>
+      )}
     </div>
   )
 }
