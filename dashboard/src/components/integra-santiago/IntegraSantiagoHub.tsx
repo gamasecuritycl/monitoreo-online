@@ -2030,34 +2030,22 @@ export default function IntegraSantiagoHub() {
                         className="is-input"
                       />
                     </div>
-                    <div>
-                      <label className="is-label">Cámara Exterior 1 (SN)</label>
-                      <input
-                        value={draftGarden.acta?.camara1Serial || ''}
-                        onChange={(e) =>
-                          setDraftGarden({
-                            ...draftGarden,
-                            acta: { ...(draftGarden.acta || EMPTY_ACTA), camara1Serial: e.target.value },
-                          })
-                        }
-                        className="is-input"
-                      />
+                    <div
+                      style={{
+                        gridColumn: '1 / -1',
+                        background: '#eff6ff',
+                        border: '1px solid #bfdbfe',
+                        borderRadius: '10px',
+                        padding: '10px 12px',
+                        fontSize: '13px',
+                        color: '#1e40af',
+                        fontWeight: 600,
+                      }}
+                    >
+                      Fase 1 en ejecución: Sistema de Alarma Vetti 4G + 1 Control Remoto + App Click. Las 2 Cámaras IP Exteriores quedan programadas para Fase 2 (vuelta de vacaciones).
                     </div>
                     <div>
-                      <label className="is-label">Cámara Exterior 2 (SN)</label>
-                      <input
-                        value={draftGarden.acta?.camara2Serial || ''}
-                        onChange={(e) =>
-                          setDraftGarden({
-                            ...draftGarden,
-                            acta: { ...(draftGarden.acta || EMPTY_ACTA), camara2Serial: e.target.value },
-                          })
-                        }
-                        className="is-input"
-                      />
-                    </div>
-                    <div>
-                      <label className="is-label">Fotos de Respaldo</label>
+                      <label className="is-label">Fotos de Respaldo (Solo Equipos)</label>
                       <label className="is-btn is-btn-light" style={{ width: '100%', cursor: 'pointer' }}>
                         <Camera size={16} color="#1d4ed8" />
                         Tomar / Subir fotos ({draftGarden.acta?.fotos?.length || 0}/4)

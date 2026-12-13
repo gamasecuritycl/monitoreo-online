@@ -28,7 +28,7 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
   doc.setTextColor(22, 58, 107)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(11)
-  doc.text(`ACTA DE ENTREGA Y RECEPCIÓN CONFORME — JARDÍN #${garden.numero}`, margin, y)
+  doc.text(`ACTA DE RECEPCIÓN CONFORME (FASE 1: ALARMA 24/7) — JARDÍN #${garden.numero}`, margin, y)
   y += 6
 
   // Box 1: Garden info
@@ -91,8 +91,11 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
   doc.setFontSize(8.2)
   doc.text(`• Panel Central Vetti Smart 4G/Wi-Fi (MAC): ${acta?.panelSerial || 'Registrado en bodega'}`, margin + 3, y + 5.5)
   doc.text(`• Teclado / Operación: Aplicación Móvil Netio Click + 1 Control Remoto + Sirena Interior + Batería 12V`, margin + 3, y + 10.5)
+  const hasCams = Boolean((acta?.camara1Serial || '').trim() || (acta?.camara2Serial || '').trim())
   doc.text(
-    `• Cámaras IP Exteriores: Cam 1 SN: ${acta?.camara1Serial || '-'} (${acta?.sd1Info || 'MicroSD >=30d'})  |  Cam 2 SN: ${acta?.camara2Serial || '-'} (${acta?.sd2Info || 'MicroSD >=30d'})`,
+    hasCams
+      ? `• Cámaras IP Exteriores: Cam 1 SN: ${acta?.camara1Serial || '-'} (${acta?.sd1Info || 'MicroSD >=30d'})  |  Cam 2 SN: ${acta?.camara2Serial || '-'} (${acta?.sd2Info || 'MicroSD >=30d'})`
+      : `• Cámaras IP Exteriores (2 unid. con microSD): Programadas para Fase 2 (vuelta de vacaciones).`,
     margin + 3,
     y + 15.5
   )
