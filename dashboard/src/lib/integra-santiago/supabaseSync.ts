@@ -5,12 +5,20 @@ import type { IntegraGarden, ShoppingExpenseItem, SiliaInventoryItem } from './t
 const GARDENS_TABLE = 'integra_santiago_gardens'
 const SILIA_TABLE = 'integra_santiago_silia'
 const SHOPPING_CLOUD_ID = '__ADMIN_COMPRAS_GASTOS__'
+const AI_MEMORY_CLOUD_ID = '__ADMIN_IA_MEMORIA__'
+
+export interface AiMemoryNote {
+  id: string
+  text: string
+  createdAt: string
+}
 
 export interface CloudSyncResult {
   online: boolean
   gardens: IntegraGarden[]
   siliaItems: SiliaInventoryItem[]
   shoppingItems?: ShoppingExpenseItem[]
+  aiMemory?: AiMemoryNote[]
   error?: string
 }
 
@@ -73,12 +81,17 @@ export async function loadCloudIntegraState(): Promise<CloudSyncResult> {
       shoppingRow?.data && Array.isArray((shoppingRow.data as { items?: ShoppingExpenseItem[] }).items)
         ? (shoppingRow.data as { items: ShoppingExpenseItem[] }).items
         : undefined
+    const aiMemoryRow = rawSiliaRows.find((r) => r.id === AI_MEMORY_CLOUD_ID)
+    const aiMemory: AiMemoryNote[] | undefined =
+      aiMemoryRow?.data && Array.isArray((aiMemoryRow.data as { notes?: AiMemoryNote[] }).notes)
+        ? (aiMemoryRow.data as { notes: AiMemoryNote[] }).notes
+        : undefined
     const siliaItems: SiliaInventoryItem[] = rawSiliaRows
-      .filter((r) => r.id !== SHOPPING_CLOUD_ID)
+      .filter((r) => r.id !== SHOPPING_CLOUD_ID && r.id !== AI_MEMORY_CLOUD_ID)
       .map((r) => r.data as SiliaInventoryItem)
       .filter(Boolean)
 
-    return { online: true, gardens, siliaItems, shoppingItems }
+    return { online: true, gardens, siliaItems, shoppingItems, aiMemory }
   } catch (err) {
     return {
       online: false,
@@ -137,6 +150,22 @@ export async function saveCloudShoppingList(items: ShoppingExpenseItem[]): Promi
       {
         id: SHOPPING_CLOUD_ID,
         data: { items },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    )
+    return !error
+  } catch {
+    return false
+  }
+}
+
+export async function saveCloudAiMemory(notes: AiMemoryNote[]): Promise<boolean> {
+  try {
+    const { error } = await supabase.from(SILIA_TABLE).upsert(
+      {
+        id: AI_MEMORY_CLOUD_ID,
+        data: { notes },
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }

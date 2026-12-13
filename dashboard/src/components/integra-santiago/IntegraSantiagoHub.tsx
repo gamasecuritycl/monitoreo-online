@@ -20,9 +20,11 @@ import {
   Package,
   Phone,
   Plus,
+  Send,
   Shield,
   ShoppingCart,
   Signal,
+  Sparkles,
   Trash2,
   Upload,
   UserCheck,
@@ -35,8 +37,10 @@ import {
   exportSiliaInventoryToExcel,
 } from '@/lib/integra-santiago/exportExcel'
 import {
+  type AiMemoryNote,
   deleteCloudSiliaItem,
   loadCloudIntegraState,
+  saveCloudAiMemory,
   saveCloudGarden,
   saveCloudShoppingList,
   saveCloudSiliaItem,
@@ -63,6 +67,7 @@ const STORAGE_SILIA_KEY = 'gama_integra_santiago_silia_v1'
 const AUTH_SESSION_KEY = 'gama_integra_santiago_role_v1'
 const STORAGE_REPORTS_KEY = 'gama_integra_santiago_reports_v1'
 const STORAGE_SHOPPING_KEY = 'gama_integra_santiago_shopping_v1'
+const STORAGE_AI_MEM_KEY = 'gama_integra_santiago_ai_mem_v1'
 const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_INTEGRA_ADMIN_PASS || 'GamaAdmin2027'
 
 const INITIAL_SHOPPING_ITEMS: ShoppingExpenseItem[] = [
@@ -195,10 +200,21 @@ export default function IntegraSantiagoHub() {
   const [adminInput, setAdminInput] = useState('')
   const [authError, setAuthError] = useState('')
 
-  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras'>('jardines')
+  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia'>('jardines')
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
   const [siliaItems, setSiliaItems] = useState<SiliaInventoryItem[]>([])
   const [shoppingItems, setShoppingItems] = useState<ShoppingExpenseItem[]>(INITIAL_SHOPPING_ITEMS)
+  const [aiMessages, setAiMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>([
+    {
+      role: 'assistant',
+      content:
+        'Hola socio. Tengo todo el proyecto Integra Santiago (102 jardines, 33 Zona Roja, 2 Fases, Marcha Blanca, Silia, ProGarantía, Sebastián y licitaciones) + los datos en vivo de Supabase. Pregúntame lo que necesites o dime "anota que..." para guardar memoria compartida.',
+    },
+  ])
+  const [aiInput, setAiInput] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiMemory, setAiMemory] = useState<AiMemoryNote[]>([])
+  const [manualMemoryInput, setManualMemoryInput] = useState('')
   const [shoppingFilter, setShoppingFilter] = useState<'todos' | 'pendientes' | 'comprados'>('todos')
   const [newShopForm, setNewShopForm] = useState<{
     nombre: string
@@ -270,6 +286,9 @@ export default function IntegraSantiagoHub() {
       if (res.shoppingItems && res.shoppingItems.length > 0) {
         setShoppingItems(res.shoppingItems)
       }
+      if (res.aiMemory) {
+        setAiMemory(res.aiMemory)
+      }
       if (!silent) showToast('Sincronizado con la nube (Supabase).')
     } else if (!silent) {
       showToast('Sin conexión a nube — trabajando en modo local.')
@@ -337,6 +356,11 @@ export default function IntegraSantiagoHub() {
       if (savedShop) {
         const parsedShop = JSON.parse(savedShop) as ShoppingExpenseItem[]
         if (Array.isArray(parsedShop) && parsedShop.length > 0) setShoppingItems(parsedShop)
+      }
+      const savedMem = localStorage.getItem(STORAGE_AI_MEM_KEY)
+      if (savedMem) {
+        const parsedMem = JSON.parse(savedMem) as AiMemoryNote[]
+        if (Array.isArray(parsedMem)) setAiMemory(parsedMem)
       }
     } catch {
       // Fallback to defaults
@@ -421,6 +445,85 @@ export default function IntegraSantiagoHub() {
   const updateShoppingAndSync = (next: ShoppingExpenseItem[]) => {
     setShoppingItems(next)
     void saveCloudShoppingList(next).then((ok) => setCloudOnline(ok))
+  }
+
+  const updateAiMemoryAndSync = (next: AiMemoryNote[]) => {
+    setAiMemory(next)
+    try {
+      localStorage.setItem(STORAGE_AI_MEM_KEY, JSON.stringify(next))
+    } catch {
+      // ignore
+    }
+    void saveCloudAiMemory(next).then((ok) => setCloudOnline(ok))
+  }
+
+  const handleAskAssistant = async (overridePrompt?: string) => {
+    const prompt = (overridePrompt ?? aiInput).trim()
+    if (!prompt || aiLoading) return
+    const nextHistory = [...aiMessages, { role: 'user' as const, content: prompt }]
+    setAiMessages(nextHistory)
+    if (!overridePrompt) setAiInput('')
+    setAiLoading(true)
+
+    const clickPendientes = gardens
+      .filter((g) => (g.correosAppClick || '').trim().length > 0 && !g.appClickHabilitada)
+      .map((g) => `#${g.numero} ${g.nombre} (${g.correosAppClick})`)
+      .slice(0, 15)
+    const extrasList = gardens
+      .filter((g) => g.acta?.requiereAdicionales || (g.acta?.detalleAdicionales || '').trim().length > 0)
+      .map((g) => `#${g.numero} ${g.nombre}: ${g.acta?.detalleAdicionales || 'Marcado'}`)
+      .slice(0, 15)
+    const pendingShop = shoppingItems
+      .filter((s) => !s.comprado)
+      .map((s) => `${s.nombre}${s.monto > 0 ? ` (${s.moneda} ${s.monto})` : ''}`)
+
+    const liveSummary = [
+      `Fecha actual: ${new Date().toISOString().slice(0, 10)}`,
+      `Avance jardines: ${stats.instalados}/102 instalados | ${stats.enProceso} en proceso | ${stats.pendientes} pendientes | Zona Roja: ${stats.zonaRojaOk}/${stats.zonaRoja}`,
+      `SIMs Multicarrier asignadas: ${stats.multicarrier}`,
+      `Equipos en Planilla Silia: ${siliaItems.length}`,
+      `Correos App Click pendientes de activar (${clickPendientes.length}): ${clickPendientes.join('; ') || 'Ninguno'}`,
+      `Jardines con solicitud de elementos adicionales (${extrasList.length}): ${extrasList.join('; ') || 'Ninguno'}`,
+      `Lista de compras/gastos pendientes (${pendingShop.length}): ${pendingShop.join(', ') || 'Todo comprado'}`,
+    ].join('\n')
+
+    try {
+      const res = await fetch('/api/integra-santiago/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: prompt,
+          history: aiMessages.slice(-8),
+          liveSummary,
+          memoryNotes: aiMemory,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || data.error) {
+        setAiMessages((prev) => [
+          ...prev,
+          { role: 'assistant', content: `No pude conectar con la IA: ${data.error || 'Error de servidor'}` },
+        ])
+      } else {
+        setAiMessages((prev) => [...prev, { role: 'assistant', content: data.reply }])
+        if (data.savedNote) {
+          const newNote: AiMemoryNote = {
+            id: `MEM-${Date.now()}`,
+            text: data.savedNote,
+            createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          }
+          updateAiMemoryAndSync([newNote, ...aiMemory])
+          showToast('Nota guardada en Memoria Compartida (Supabase).')
+        }
+      }
+    } catch {
+      setAiMessages((prev) => [
+        ...prev,
+        { role: 'assistant', content: 'Error de red al consultar el asistente IA.' },
+      ])
+    } finally {
+      setAiLoading(false)
+    }
   }
 
   const handleAddShoppingItem = (e: React.FormEvent) => {
@@ -988,6 +1091,17 @@ export default function IntegraSantiagoHub() {
                   <Package size={17} /> Planilla Silia
                 </span>
                 <span className="is-sidebar-pill">{siliaItems.length}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('ia')}
+                className={`is-sidebar-btn ${activeTab === 'ia' ? 'active' : ''}`}
+                style={activeTab === 'ia' ? undefined : { background: 'rgba(16, 185, 129, 0.16)', borderColor: 'rgba(52, 211, 153, 0.35)' }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <Sparkles size={17} color="#6ee7b7" /> Socio IA (Memoria)
+                </span>
+                <span className="is-sidebar-pill">{aiMemory.length}</span>
               </button>
             </aside>
           )}
@@ -1861,6 +1975,191 @@ export default function IntegraSantiagoHub() {
             </div>
           </div>
         )}
+
+        {/* TAB 5: ADMIN AI ASSISTANT & SHARED LIVE MEMORY */}
+        {activeTab === 'ia' && isAdmin && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#0b2545', color: '#6ee7b7', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Sparkles size={20} />
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545', margin: 0 }}>
+                      Socio IA · Ayuda de Memoria en Vivo
+                    </h2>
+                    <div style={{ fontSize: '12px', color: '#475569' }}>
+                      Conoce todo el proyecto + estado real de Supabase. Dime &quot;anota que...&quot; para retroalimentar la memoria compartida.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {[
+                  '¿Qué prioridades tengo hoy y mañana?',
+                  'Dame resumen de Zona Roja y App Click pendientes',
+                  'Checklist rápido para reunión con Mariano (Silia) y Sebastián',
+                  'Resumen de mi lista de compras y gastos pendientes',
+                ].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    disabled={aiLoading}
+                    onClick={() => void handleAskAssistant(q)}
+                    style={{
+                      padding: '7px 12px',
+                      borderRadius: '999px',
+                      border: '1px solid #bfdbfe',
+                      background: '#eff6ff',
+                      color: '#1e40af',
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  maxHeight: '380px',
+                  overflowY: 'auto',
+                  background: '#f8fafc',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: '12px',
+                  padding: '14px',
+                }}
+              >
+                {aiMessages.map((m, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start',
+                      maxWidth: '88%',
+                      padding: '10px 14px',
+                      borderRadius: '14px',
+                      background: m.role === 'user' ? '#1d4ed8' : '#ffffff',
+                      color: m.role === 'user' ? '#ffffff' : '#0f172a',
+                      border: m.role === 'user' ? 'none' : '1px solid #cbd5e1',
+                      fontSize: '14px',
+                      lineHeight: 1.45,
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {m.content}
+                  </div>
+                ))}
+                {aiLoading && (
+                  <div style={{ alignSelf: 'flex-start', fontSize: '13px', color: '#475569', fontWeight: 700 }}>
+                    Pensando y leyendo estado en vivo...
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void handleAskAssistant()
+                }}
+                style={{ display: 'flex', gap: '8px' }}
+              >
+                <input
+                  value={aiInput}
+                  onChange={(e) => setAiInput(e.target.value)}
+                  placeholder='Pregunta algo o escribe "Anota que..." para guardar en memoria...'
+                  className="is-input"
+                  style={{ flex: 1 }}
+                />
+                <button
+                  type="submit"
+                  disabled={aiLoading || !aiInput.trim()}
+                  className="is-btn is-btn-green"
+                >
+                  <Send size={17} />
+                  Enviar
+                </button>
+              </form>
+            </div>
+
+            <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#0b2545' }}>
+                Memoria Viva Compartida en Supabase ({aiMemory.length} notas)
+              </h3>
+              <p style={{ fontSize: '13px', color: '#475569' }}>
+                Todo lo que guardes aquí (o le digas al Socio IA) queda sincronizado en la nube para tu celular, Myrna y también para cuando vuelvas al notebook.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (!manualMemoryInput.trim()) return
+                  const note: AiMemoryNote = {
+                    id: `MEM-${Date.now()}`,
+                    text: manualMemoryInput.trim(),
+                    createdAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+                  }
+                  updateAiMemoryAndSync([note, ...aiMemory])
+                  setManualMemoryInput('')
+                  showToast('Nota agregada a la memoria compartida.')
+                }}
+                style={{ display: 'flex', gap: '8px' }}
+              >
+                <input
+                  value={manualMemoryInput}
+                  onChange={(e) => setManualMemoryInput(e.target.value)}
+                  placeholder="Agregar nota rápida manual a la memoria..."
+                  className="is-input"
+                  style={{ flex: 1 }}
+                />
+                <button type="submit" className="is-btn is-btn-blue">
+                  <Plus size={16} /> Guardar
+                </button>
+              </form>
+              {aiMemory.length === 0 ? (
+                <div style={{ fontSize: '13px', color: '#64748b', padding: '10px', background: '#f8fafc', borderRadius: '10px' }}>
+                  Sin notas adicionales todavía. Prueba decirle al Socio IA: &quot;Anota que Mariano entrega el primer lote el lunes&quot;.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {aiMemory.map((note) => (
+                    <div
+                      key={note.id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '10px',
+                        padding: '10px 12px',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '10px',
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>{note.text}</div>
+                        <div style={{ fontSize: '11px', color: '#64748b' }}>{note.createdAt}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => updateAiMemoryAndSync(aiMemory.filter((x) => x.id !== note.id))}
+                        className="is-btn is-btn-light"
+                        style={{ color: '#be123c', minHeight: '34px', padding: '4px 8px' }}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
           </div>
         </div>
       </main>
@@ -2707,6 +3006,13 @@ export default function IntegraSantiagoHub() {
           >
             <Package size={19} />
             Silia
+          </button>
+          <button
+            onClick={() => setActiveTab('ia')}
+            className={`is-bottom-btn ${activeTab === 'ia' ? 'active' : ''}`}
+          >
+            <Sparkles size={19} />
+            Socio IA
           </button>
         </nav>
       )}
