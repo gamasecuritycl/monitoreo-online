@@ -416,7 +416,7 @@
 
 .is-zone-row {
   display: grid;
-  grid-template-columns: 74px 140px 1fr 150px 46px;
+  grid-template-columns: 76px 210px 1fr 48px;
   gap: 10px;
   align-items: center;
   background: #ffffff;
@@ -522,7 +522,7 @@
   }
 
   .is-zone-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto 1fr 46px;
   }
 
   .is-zone-row .is-zone-ubic {

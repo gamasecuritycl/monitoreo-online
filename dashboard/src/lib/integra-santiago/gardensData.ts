@@ -18,27 +18,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -60,7 +61,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-002",
@@ -79,27 +82,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -121,7 +125,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-003",
@@ -140,27 +146,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -182,7 +189,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-004",
@@ -201,27 +210,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -243,7 +253,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-005",
@@ -262,27 +274,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -304,7 +317,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-006",
@@ -323,27 +338,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -365,7 +381,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-007",
@@ -384,27 +402,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -426,7 +445,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-008",
@@ -445,27 +466,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -487,7 +509,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-009",
@@ -506,27 +530,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -548,7 +573,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143201000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-010",
@@ -567,27 +594,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -609,7 +637,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143405000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-011",
@@ -628,27 +658,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -670,7 +701,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-012",
@@ -689,27 +722,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -731,7 +765,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142601000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-013",
@@ -750,27 +786,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -792,7 +829,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-014",
@@ -811,27 +850,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -853,7 +893,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-015",
@@ -872,27 +914,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -914,7 +957,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-016",
@@ -933,27 +978,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -975,7 +1021,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-017",
@@ -994,27 +1042,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1036,7 +1085,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143307000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-018",
@@ -1055,27 +1106,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1097,7 +1149,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-019",
@@ -1116,27 +1170,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1158,7 +1213,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143003000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-020",
@@ -1177,27 +1234,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1219,7 +1277,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-021",
@@ -1238,27 +1298,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1280,7 +1341,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E144201000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-022",
@@ -1299,27 +1362,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1341,7 +1405,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-023",
@@ -1360,27 +1426,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1402,7 +1469,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-024",
@@ -1421,27 +1490,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1463,7 +1533,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-025",
@@ -1482,27 +1554,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1524,7 +1597,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-026",
@@ -1543,27 +1618,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1585,7 +1661,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-027",
@@ -1604,27 +1682,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1646,7 +1725,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142401000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-028",
@@ -1665,27 +1746,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1707,7 +1789,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142906000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-029",
@@ -1726,27 +1810,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1768,7 +1853,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E140301000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-030",
@@ -1787,27 +1874,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1829,7 +1917,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-031",
@@ -1848,27 +1938,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1890,7 +1981,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143001000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-032",
@@ -1909,27 +2002,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -1951,7 +2045,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-033",
@@ -1970,27 +2066,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2012,7 +2109,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-034",
@@ -2031,27 +2130,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2073,7 +2173,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-035",
@@ -2092,27 +2194,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2134,7 +2237,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-036",
@@ -2153,27 +2258,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2195,7 +2301,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-037",
@@ -2214,27 +2322,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2256,7 +2365,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-038",
@@ -2275,27 +2386,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2317,7 +2429,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E144007000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-039",
@@ -2336,27 +2450,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2378,7 +2493,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143901000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-040",
@@ -2397,27 +2514,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2439,7 +2557,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-041",
@@ -2458,27 +2578,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2500,7 +2621,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143005000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-042",
@@ -2519,27 +2642,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2561,7 +2685,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-043",
@@ -2580,27 +2706,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2622,7 +2749,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-044",
@@ -2641,27 +2770,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2683,7 +2813,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-045",
@@ -2702,27 +2834,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2744,7 +2877,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142608000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-046",
@@ -2763,27 +2898,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2805,7 +2941,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E144301000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-047",
@@ -2824,27 +2962,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2866,7 +3005,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-048",
@@ -2885,27 +3026,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2927,7 +3069,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-049",
@@ -2946,27 +3090,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -2988,7 +3133,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142602000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-050",
@@ -3007,27 +3154,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3049,7 +3197,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-051",
@@ -3068,27 +3218,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3110,7 +3261,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-052",
@@ -3129,27 +3282,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3171,7 +3325,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-053",
@@ -3190,27 +3346,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3232,7 +3389,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-054",
@@ -3251,27 +3410,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3293,7 +3453,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-055",
@@ -3312,27 +3474,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3354,7 +3517,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143103000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-056",
@@ -3373,27 +3538,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3415,7 +3581,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-057",
@@ -3434,27 +3602,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3476,7 +3645,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-058",
@@ -3495,27 +3666,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3537,7 +3709,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-059",
@@ -3556,27 +3730,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3598,7 +3773,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142404000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-060",
@@ -3617,27 +3794,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3659,7 +3837,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-061",
@@ -3678,27 +3858,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3720,7 +3901,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143902000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-062",
@@ -3739,27 +3922,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3781,7 +3965,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143906000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-063",
@@ -3800,27 +3986,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3842,7 +4029,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143101000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-064",
@@ -3861,27 +4050,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3903,7 +4093,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-065",
@@ -3922,27 +4114,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -3964,7 +4157,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-066",
@@ -3983,27 +4178,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4025,7 +4221,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143102000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-067",
@@ -4044,27 +4242,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4086,7 +4285,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-068",
@@ -4105,27 +4306,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4147,7 +4349,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142603000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-069",
@@ -4166,27 +4370,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4208,7 +4413,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E144102000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-070",
@@ -4227,27 +4434,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4269,7 +4477,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-071",
@@ -4288,27 +4498,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4330,7 +4541,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-072",
@@ -4349,27 +4562,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4391,7 +4605,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143301000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-073",
@@ -4410,27 +4626,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4452,7 +4669,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-074",
@@ -4471,27 +4690,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4513,7 +4733,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-075",
@@ -4532,27 +4754,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4574,7 +4797,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E145001000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-076",
@@ -4593,27 +4818,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4635,7 +4861,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-077",
@@ -4654,27 +4882,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4696,7 +4925,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-078",
@@ -4715,27 +4946,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4757,7 +4989,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E140507000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-079",
@@ -4776,27 +5010,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4818,7 +5053,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142901000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-080",
@@ -4837,27 +5074,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4879,7 +5117,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-081",
@@ -4898,27 +5138,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -4940,7 +5181,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143402000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-082",
@@ -4959,27 +5202,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5001,7 +5245,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-083",
@@ -5020,27 +5266,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5062,7 +5309,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-084",
@@ -5081,27 +5330,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5123,7 +5373,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-085",
@@ -5142,27 +5394,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5184,7 +5437,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-086",
@@ -5203,27 +5458,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5245,7 +5501,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-087",
@@ -5264,27 +5522,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5306,7 +5565,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E145101000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-088",
@@ -5325,27 +5586,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5367,7 +5629,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-089",
@@ -5386,27 +5650,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5428,7 +5693,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-090",
@@ -5447,27 +5714,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5489,7 +5757,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-091",
@@ -5508,27 +5778,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5550,7 +5821,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-092",
@@ -5569,27 +5842,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5611,7 +5885,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-093",
@@ -5630,27 +5906,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5672,7 +5949,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E142402000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-094",
@@ -5691,27 +5970,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5733,7 +6013,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-095",
@@ -5752,27 +6034,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5794,7 +6077,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143905000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-096",
@@ -5813,27 +6098,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5855,7 +6141,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "E143404000",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-097",
@@ -5874,27 +6162,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5916,7 +6205,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-098",
@@ -5935,27 +6226,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -5977,7 +6269,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-099",
@@ -5996,27 +6290,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -6038,7 +6333,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-100",
@@ -6057,27 +6354,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -6099,7 +6397,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-101",
@@ -6118,27 +6418,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -6160,7 +6461,9 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   },
   {
     "id": "IS-102",
@@ -6179,27 +6482,28 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "zonas": [
       {
         "zona": 1,
-        "tipo": "Apertura",
-        "ubicacion": "Acceso Principal",
-        "serial": ""
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
       },
       {
         "zona": 2,
         "tipo": "Apertura",
-        "ubicacion": "Acceso Patio / Bodega",
-        "serial": ""
+        "ubicacion": "Acceso Principal"
       },
       {
         "zona": 3,
-        "tipo": "Presencia",
-        "ubicacion": "Hall / Pasillo Principal",
-        "serial": ""
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
       },
       {
         "zona": 4,
         "tipo": "Presencia",
-        "ubicacion": "Circulación Salas / Oficina",
-        "serial": ""
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
       }
     ],
     "contactos": [
@@ -6221,6 +6525,8 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "comisariaFono": "133",
     "planCuadrante": "",
     "centroGestor": "",
-    "planCuadranteFono": ""
+    "planCuadranteFono": "",
+    "correosAppClick": "",
+    "appClickHabilitada": false
   }
 ]

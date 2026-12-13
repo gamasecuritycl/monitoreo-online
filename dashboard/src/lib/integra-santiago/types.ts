@@ -4,7 +4,7 @@ export type SimType = 'propia_1100' | 'multicarrier_silia_230' | 'sin_asignar'
 
 export interface ZoneEntry {
   zona: number
-  tipo: 'Apertura' | 'Presencia' | 'Panico' | 'Tamper' | 'Repetidor' | 'Otro'
+  tipo: 'Control Remoto' | 'Apertura' | 'Presencia' | 'Panico' | 'Tamper' | 'Repetidor' | 'Otro'
   ubicacion: string
   serial?: string
 }
@@ -47,9 +47,11 @@ export interface IntegraGarden {
   prioridad: GardenPriority
   estado: GardenStatus
   cuadrillaAsignada: string
-  // SIM / Conectividad
+  // SIM / Conectividad & App Click
   simTipo: SimType
   simIccid: string
+  correosAppClick?: string
+  appClickHabilitada?: boolean
   // Zonas del jardín
   zonas: ZoneEntry[]
   // Protocolo de llamados y seguridad jurisdiccional

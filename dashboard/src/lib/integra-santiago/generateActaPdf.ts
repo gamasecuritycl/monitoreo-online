@@ -90,7 +90,7 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
   doc.setTextColor(27, 37, 56)
   doc.setFontSize(8.2)
   doc.text(`• Panel Central Vetti Smart 4G/Wi-Fi (MAC): ${acta?.panelSerial || 'Registrado en bodega'}`, margin + 3, y + 5.5)
-  doc.text(`• Teclado / Operación: Aplicación Móvil Netio Click + 2 Controles Remotos + Sirena Interior + Batería 12V`, margin + 3, y + 10.5)
+  doc.text(`• Teclado / Operación: Aplicación Móvil Netio Click + 1 Control Remoto + Sirena Interior + Batería 12V`, margin + 3, y + 10.5)
   doc.text(
     `• Cámaras IP Exteriores: Cam 1 SN: ${acta?.camara1Serial || '-'} (${acta?.sd1Info || 'MicroSD >=30d'})  |  Cam 2 SN: ${acta?.camara2Serial || '-'} (${acta?.sd2Info || 'MicroSD >=30d'})`,
     margin + 3,
@@ -111,9 +111,8 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(8)
   doc.text('Zona', margin + 3, y + 4.5)
-  doc.text('Tipo Dispositivo', margin + 18, y + 4.5)
-  doc.text('Ubicación Exacta en el Recinto', margin + 55, y + 4.5)
-  doc.text('N° de Serie (SN)', pageW - margin - 40, y + 4.5)
+  doc.text('Tipo Dispositivo', margin + 20, y + 4.5)
+  doc.text('Ubicación Exacta en el Recinto', margin + 62, y + 4.5)
   y += 6.5
 
   doc.setTextColor(27, 37, 56)
@@ -127,9 +126,8 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
     doc.setDrawColor(215, 223, 234)
     doc.rect(margin, y, pageW - margin * 2, 6, 'S')
     doc.text(`Z${z.zona}`, margin + 3, y + 4.2)
-    doc.text(z.tipo, margin + 18, y + 4.2)
-    doc.text((z.ubicacion || '-').slice(0, 52), margin + 55, y + 4.2)
-    doc.text((z.serial || '-').slice(0, 22), pageW - margin - 40, y + 4.2)
+    doc.text(z.tipo, margin + 20, y + 4.2)
+    doc.text((z.ubicacion || '-').slice(0, 72), margin + 62, y + 4.2)
     y += 6
   })
 

@@ -918,6 +918,11 @@ export default function IntegraSantiagoHub() {
                           <Signal size={13} /> SIM Multicarrier
                         </span>
                       )}
+                      {g.appClickHabilitada ? (
+                        <span className="is-badge is-badge-instalado">App Click OK</span>
+                      ) : g.correosAppClick ? (
+                        <span className="is-badge is-badge-proceso">Activar Click</span>
+                      ) : null}
                     </div>
 
                     <p style={{ marginTop: '10px', fontSize: '15px', color: '#334155', fontWeight: 500 }}>
@@ -1568,27 +1573,74 @@ export default function IntegraSantiagoHub() {
                     </div>
                   </div>
 
+                  <div className="is-section-box" style={{ background: '#f0fdf4', borderColor: '#86efac' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#166534' }}>
+                        App Móvil Netio Click (Armar / Desarmar desde Celular)
+                      </h3>
+                      <label
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          fontSize: '14px',
+                          fontWeight: 800,
+                          color: draftGarden.appClickHabilitada ? '#047857' : '#b45309',
+                          background: '#ffffff',
+                          padding: '6px 12px',
+                          borderRadius: '999px',
+                          border: '1px solid #cbd5e1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!!draftGarden.appClickHabilitada}
+                          onChange={(e) =>
+                            setDraftGarden({ ...draftGarden, appClickHabilitada: e.target.checked })
+                          }
+                          style={{ width: '18px', height: '18px' }}
+                        />
+                        {draftGarden.appClickHabilitada ? 'Click Habilitada y Probada' : 'Pendiente activar en Netio'}
+                      </label>
+                    </div>
+                    <div>
+                      <label className="is-label">
+                        Correos registrados en App Click (Directora / Subrogante — para activar en consola Netio)
+                      </label>
+                      <input
+                        value={draftGarden.correosAppClick || ''}
+                        onChange={(e) =>
+                          setDraftGarden({ ...draftGarden, correosAppClick: e.target.value })
+                        }
+                        placeholder="Ej. directora@integra.cl, subrogante@gmail.com"
+                        className="is-input"
+                      />
+                    </div>
+                  </div>
+
                   <div className="is-section-box">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                       <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#047857' }}>
-                        Registro de Zonas del Jardín (Monitoreo 24/7)
+                        Registro de Zonas del Jardín (Solo Zonas · sin SN)
                       </h3>
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const nextNum =
+                            draftGarden.zonas.reduce((max, z) => Math.max(max, z.zona), 0) + 1
                           setDraftGarden({
                             ...draftGarden,
                             zonas: [
                               ...draftGarden.zonas,
                               {
-                                zona: draftGarden.zonas.length + 1,
+                                zona: nextNum,
                                 tipo: 'Presencia',
                                 ubicacion: '',
-                                serial: '',
                               },
                             ],
                           })
-                        }
+                        }}
                         className="is-btn is-btn-green"
                       >
                         <Plus size={16} /> Agregar Zona
@@ -1596,7 +1648,9 @@ export default function IntegraSantiagoHub() {
                     </div>
                     {draftGarden.zonas.map((z, idx) => (
                       <div key={idx} className="is-zone-row">
-                        <div style={{ fontWeight: 800, color: '#1d4ed8' }}>Zona {z.zona}</div>
+                        <div style={{ fontWeight: 800, color: '#1d4ed8', whiteSpace: 'nowrap' }}>
+                          Zona {z.zona}
+                        </div>
                         <select
                           value={z.tipo}
                           onChange={(e) => {
@@ -1606,8 +1660,9 @@ export default function IntegraSantiagoHub() {
                           }}
                           className="is-select"
                         >
-                          <option value="Apertura">Apertura</option>
-                          <option value="Presencia">Presencia</option>
+                          <option value="Control Remoto">Control Remoto (Armar/Desarmar)</option>
+                          <option value="Apertura">Apertura (Magnético)</option>
+                          <option value="Presencia">Presencia (PIR)</option>
                           <option value="Panico">Pánico</option>
                           <option value="Repetidor">Repetidor</option>
                           <option value="Otro">Otro</option>
@@ -1619,18 +1674,8 @@ export default function IntegraSantiagoHub() {
                             next[idx] = { ...next[idx], ubicacion: e.target.value }
                             setDraftGarden({ ...draftGarden, zonas: next })
                           }}
-                          placeholder="Ubicación exacta"
+                          placeholder="Ubicación / detalle (ej. Armar/Desarmar, Acceso Principal)"
                           className="is-input is-zone-ubic"
-                        />
-                        <input
-                          value={z.serial || ''}
-                          onChange={(e) => {
-                            const next = [...draftGarden.zonas]
-                            next[idx] = { ...next[idx], serial: e.target.value }
-                            setDraftGarden({ ...draftGarden, zonas: next })
-                          }}
-                          placeholder="Serial SN"
-                          className="is-input"
                         />
                         <button
                           type="button"
@@ -1642,11 +1687,34 @@ export default function IntegraSantiagoHub() {
                           }
                           className="is-btn is-btn-light"
                           style={{ color: '#be123c' }}
+                          title="Eliminar zona"
                         >
                           <Trash2 size={16} />
                         </button>
                       </div>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextNum =
+                          draftGarden.zonas.reduce((max, z) => Math.max(max, z.zona), 0) + 1
+                        setDraftGarden({
+                          ...draftGarden,
+                          zonas: [
+                            ...draftGarden.zonas,
+                            {
+                              zona: nextNum,
+                              tipo: 'Presencia',
+                              ubicacion: '',
+                            },
+                          ],
+                        })
+                      }}
+                      className="is-btn is-btn-green"
+                      style={{ width: '100%' }}
+                    >
+                      <Plus size={18} /> Agregar Otra Zona (Zona {draftGarden.zonas.reduce((max, z) => Math.max(max, z.zona), 0) + 1})
+                    </button>
                   </div>
                 </>
               ) : (
