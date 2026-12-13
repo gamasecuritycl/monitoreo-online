@@ -57,6 +57,7 @@ const STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v2'
 const LEGACY_STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v1'
 const STORAGE_SILIA_KEY = 'gama_integra_santiago_silia_v1'
 const AUTH_SESSION_KEY = 'gama_integra_santiago_role_v1'
+const STORAGE_REPORTS_KEY = 'gama_integra_santiago_reports_v1'
 const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_INTEGRA_ADMIN_PASS || 'GamaAdmin2027'
 
 const EMPTY_ACTA: ActaRecord = {
@@ -157,6 +158,9 @@ export default function IntegraSantiagoHub() {
   })
 
   const [copiedReport, setCopiedReport] = useState(false)
+  const [reportDate, setReportDate] = useState<string>(new Date().toISOString().slice(0, 10))
+  const [reportsByDate, setReportsByDate] = useState<Record<string, string>>({})
+  const [reportScopeAll, setReportScopeAll] = useState<boolean>(false)
   const [showMobileFilters, setShowMobileFilters] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const [cloudOnline, setCloudOnline] = useState<boolean>(false)
@@ -227,6 +231,11 @@ export default function IntegraSantiagoHub() {
         const parsedS = JSON.parse(savedS) as SiliaInventoryItem[]
         if (Array.isArray(parsedS)) setSiliaItems(parsedS)
       }
+      const savedR = localStorage.getItem(STORAGE_REPORTS_KEY)
+      if (savedR) {
+        const parsedR = JSON.parse(savedR) as Record<string, string>
+        if (parsedR && typeof parsedR === 'object') setReportsByDate(parsedR)
+      }
     } catch {
       // Fallback to defaults
     } finally {
@@ -288,6 +297,15 @@ export default function IntegraSantiagoHub() {
       // Ignore quota
     }
   }, [siliaItems, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(reportsByDate))
+    } catch {
+      // Ignore quota
+    }
+  }, [reportsByDate, hydrated])
 
   const comunas = useMemo(
     () => Array.from(new Set(gardens.map((g) => g.comuna))).sort(),
@@ -475,37 +493,36 @@ export default function IntegraSantiagoHub() {
     })
   }, [siliaItems, siliaSearch, siliaStatusFilter])
 
-  const dailyReportText = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10)
+  const buildAutoReportForDate = (targetDate: string) => {
     const installedAll = gardens.filter((g) => g.estado === 'instalado')
-    const todayInstalled = installedAll.filter((g) => g.acta?.fechaInstalacion === today)
-    const withExtras = gardens.filter(
+    const dayInstalled = installedAll.filter((g) => g.acta?.fechaInstalacion === targetDate)
+    const dayWithExtras = dayInstalled.filter(
       (g) => g.acta?.requiereAdicionales || (g.acta?.detalleAdicionales || '').trim().length > 0
     )
     const pct = ((stats.instalados / 102) * 100).toFixed(1)
     return [
-      `Estimada Natashcha, junto con saludar, comparto reporte de avance, actas de recepción final y observaciones — Licitación Alarmas Integra RM Norponiente (ID 707429-39-LP26):`,
+      `Estimada Natashcha, junto con saludar, comparto informe diario de instalaciones, actas de recepción final y observaciones — Licitación Alarmas Integra RM Norponiente (ID 707429-39-LP26):`,
       ``,
-      `• Fecha reporte: ${today}`,
-      `• Instalados hoy: ${todayInstalled.length} jardín(es)`,
-      `• Avance acumulado: ${stats.instalados} de 102 jardines (${pct}%)`,
+      `• Fecha del informe: ${targetDate}`,
+      `• Instalados en la jornada (${targetDate}): ${dayInstalled.length} jardín(es)`,
+      `• Avance acumulado total: ${stats.instalados} de 102 jardines (${pct}%)`,
       `• En proceso: ${stats.enProceso} | Pendientes: ${stats.pendientes}`,
       `• Prioritarios Zona Roja: ${stats.zonaRojaOk} de ${stats.zonaRoja} completados`,
       ``,
-      ...(todayInstalled.length > 0
+      ...(dayInstalled.length > 0
         ? [
-            `JARDINES COMPLETADOS HOY (se adjuntan Actas de Recepción Final PDF):`,
-            ...todayInstalled.map(
+            `JARDINES INSTALADOS EL ${targetDate} (se adjuntan Actas de Recepción Final PDF):`,
+            ...dayInstalled.map(
               (g) =>
                 `  - #${g.numero} ${g.nombre} (${g.comuna}) · Receptor: ${g.acta?.receptorNombre || 'Conforme'}${g.acta?.observaciones ? ` · Obs: ${g.acta.observaciones}` : ''}`
             ),
             ``,
           ]
-        : []),
-      ...(withExtras.length > 0
+        : [`(Sin instalaciones registradas aún para la fecha ${targetDate})`, ``]),
+      ...(dayWithExtras.length > 0
         ? [
-            `OBSERVACIONES DE ELEMENTOS ADICIONALES REGISTRADOS EN RECEPCIÓN FINAL (${withExtras.length}):`,
-            ...withExtras.map(
+            `OBSERVACIONES DE ELEMENTOS ADICIONALES EN RECEPCIÓN FINAL (${dayWithExtras.length}):`,
+            ...dayWithExtras.map(
               (g) =>
                 `  - #${g.numero} ${g.nombre} (${g.comuna}): ${g.acta?.detalleAdicionales || 'Registrado en Acta PDF'}`
             ),
@@ -515,7 +532,14 @@ export default function IntegraSantiagoHub() {
       `Atentamente,`,
       `Tomás E. Toro-Moreno Olavarría — Inversiones Gama SpA (Gama Seguridad)`,
     ].join('\n')
-  }, [gardens, stats])
+  }
+
+  const currentReportText = useMemo(() => {
+    if (Object.prototype.hasOwnProperty.call(reportsByDate, reportDate)) {
+      return reportsByDate[reportDate]
+    }
+    return buildAutoReportForDate(reportDate)
+  }, [reportsByDate, reportDate, gardens, stats])
 
   const handleExportJson = () => {
     const blob = new Blob(
@@ -1222,40 +1246,102 @@ export default function IntegraSantiagoHub() {
               <div className="is-panel">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
                   <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
-                    Envío de Reporte, Documentos y Observaciones (Solo Admin)
+                    Informes por Día (Modificables · Solo Admin)
                   </h2>
-                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <input
+                      type="date"
+                      value={reportDate}
+                      onChange={(e) => setReportDate(e.target.value)}
+                      className="is-input"
+                      style={{ width: 'auto', minHeight: '40px', padding: '6px 10px' }}
+                    />
                     <button
+                      type="button"
                       onClick={() => {
-                        navigator.clipboard.writeText(dailyReportText)
-                        setCopiedReport(true)
-                        setTimeout(() => setCopiedReport(false), 2000)
+                        const fresh = buildAutoReportForDate(reportDate)
+                        setReportsByDate((prev) => ({ ...prev, [reportDate]: fresh }))
+                        showToast(`Informe del ${reportDate} regenerado desde actas del día.`)
                       }}
-                      className="is-btn is-btn-green"
+                      className="is-btn is-btn-light"
+                      style={{ minHeight: '40px', padding: '6px 12px', fontSize: '13px' }}
                     >
-                      <Copy size={16} />
-                      {copiedReport ? '¡Copiado!' : 'Copiar Reporte'}
+                      Regenerar día
                     </button>
-                    <a
-                      href={`mailto:ntoledo@integra.cl?cc=acfernandez@integra.cl,cleyton@integra.cl,malvarezs@integra.cl,contacto@gamasecurity.cl&subject=${encodeURIComponent(`Reporte de Avance, Actas y Observaciones — Integra RM Norponiente (${new Date().toISOString().slice(0, 10)})`)}&body=${encodeURIComponent(dailyReportText)}`}
-                      className="is-btn is-btn-blue"
-                    >
-                      <ExternalLink size={16} />
-                      Abrir en Correo
-                    </a>
                   </div>
                 </div>
+
+                {Object.keys(reportsByDate).length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>Días guardados:</span>
+                    {Object.keys(reportsByDate)
+                      .sort()
+                      .reverse()
+                      .map((dt) => (
+                        <button
+                          key={dt}
+                          type="button"
+                          onClick={() => setReportDate(dt)}
+                          style={{
+                            padding: '4px 10px',
+                            borderRadius: '999px',
+                            border: '1px solid #cbd5e1',
+                            background: dt === reportDate ? '#1d4ed8' : '#f1f5f9',
+                            color: dt === reportDate ? '#ffffff' : '#0f172a',
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {dt}
+                        </button>
+                      ))}
+                  </div>
+                )}
+
                 <textarea
-                  readOnly
-                  rows={14}
-                  value={dailyReportText}
+                  rows={15}
+                  value={currentReportText}
+                  onChange={(e) =>
+                    setReportsByDate((prev) => ({ ...prev, [reportDate]: e.target.value }))
+                  }
                   className="is-textarea"
                   style={{ fontFamily: 'monospace', fontSize: '13px' }}
                 />
+
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReportsByDate((prev) => ({ ...prev, [reportDate]: currentReportText }))
+                      showToast(`Informe del ${reportDate} guardado.`)
+                    }}
+                    className="is-btn is-btn-blue"
+                  >
+                    <CheckCircle2 size={16} />
+                    Guardar Informe ({reportDate})
+                  </button>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(currentReportText)
+                      setCopiedReport(true)
+                      setTimeout(() => setCopiedReport(false), 2000)
+                    }}
+                    className="is-btn is-btn-green"
+                  >
+                    <Copy size={16} />
+                    {copiedReport ? '¡Copiado!' : 'Copiar Reporte'}
+                  </button>
+                  <a
+                    href={`mailto:ntoledo@integra.cl?cc=acfernandez@integra.cl,cleyton@integra.cl,malvarezs@integra.cl,contacto@gamasecurity.cl&subject=${encodeURIComponent(`Informe Diario de Instalaciones, Actas y Observaciones — ${reportDate} (ID 707429-39-LP26)`)}&body=${encodeURIComponent(currentReportText)}`}
+                    className="is-btn is-btn-light"
+                  >
+                    <ExternalLink size={16} />
+                    Abrir en Correo
+                  </a>
                   <button onClick={() => exportGardensToExcel(gardens)} className="is-btn is-btn-green">
                     <FileSpreadsheet size={17} />
-                    Descargar Excel Consolidado (con Observaciones)
+                    Excel Consolidado
                   </button>
                   <button onClick={handleExportJson} className="is-btn is-btn-light">
                     <Download size={17} />
@@ -1270,28 +1356,41 @@ export default function IntegraSantiagoHub() {
               </div>
 
               <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
-                  Actas de Recepción Final y Observaciones Registradas
-                </h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
+                    Actas PDF y Observaciones ({reportScopeAll ? 'Todos' : reportDate})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setReportScopeAll((v) => !v)}
+                    className="is-btn is-btn-light"
+                    style={{ minHeight: '36px', padding: '6px 12px', fontSize: '12px' }}
+                  >
+                    {reportScopeAll ? `Ver solo ${reportDate}` : 'Ver todos los instalados'}
+                  </button>
+                </div>
                 <p style={{ fontSize: '14px', color: '#475569' }}>
-                  Aquí aparecen los jardines cerrados o con observaciones/elementos adicionales registrados, listos para descargar sus Actas PDF y adjuntarlas al envío formal.
+                  Descarga las Actas de Recepción Final PDF y revisa las observaciones / elementos adicionales registrados para adjuntarlos al informe del día.
                 </p>
                 {(() => {
-                  const reportable = gardens.filter(
-                    (g) =>
+                  const reportable = gardens.filter((g) => {
+                    const hasReportData =
                       g.estado === 'instalado' ||
                       g.acta?.requiereAdicionales ||
                       (g.acta?.detalleAdicionales || '').trim().length > 0
-                  )
+                    if (!hasReportData) return false
+                    if (reportScopeAll) return true
+                    return g.acta?.fechaInstalacion === reportDate
+                  })
                   if (reportable.length === 0) {
                     return (
                       <div style={{ padding: '20px', textAlign: 'center', background: '#f8fafc', borderRadius: '12px', color: '#64748b', fontSize: '14px' }}>
-                        Aún no hay jardines cerrados ni observaciones de elementos adicionales registradas.
+                        Sin jardines cerrados para el {reportDate}. Cambia la fecha o pulsa &quot;Ver todos los instalados&quot;.
                       </div>
                     )
                   }
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '420px', overflowY: 'auto' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '460px', overflowY: 'auto' }}>
                       {reportable.map((g) => (
                         <div
                           key={g.id}
@@ -1307,7 +1406,9 @@ export default function IntegraSantiagoHub() {
                               <strong style={{ color: '#0b2545' }}>
                                 #{g.numero} {g.nombre}
                               </strong>{' '}
-                              <span style={{ fontSize: '12px', color: '#475569' }}>({g.comuna})</span>
+                              <span style={{ fontSize: '12px', color: '#475569' }}>
+                                ({g.comuna}{g.acta?.fechaInstalacion ? ` · ${g.acta.fechaInstalacion}` : ''})
+                              </span>
                             </div>
                             <button
                               type="button"
@@ -1325,7 +1426,7 @@ export default function IntegraSantiagoHub() {
                           )}
                           {(g.acta?.requiereAdicionales || g.acta?.detalleAdicionales) && (
                             <div style={{ fontSize: '13px', color: '#92400e', marginTop: '4px', fontWeight: 700 }}>
-                              <strong>Elementos adicionales:</strong> {g.acta?.detalleAdicionales || 'Marcado en Acta'}
+                              <strong>Elementos adicionales:</strong> {g.acta?.detalleAdicionales || 'Registrado en Acta'}
                             </div>
                           )}
                         </div>
