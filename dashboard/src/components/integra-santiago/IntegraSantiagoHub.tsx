@@ -923,6 +923,9 @@ export default function IntegraSantiagoHub() {
                       ) : g.correosAppClick ? (
                         <span className="is-badge is-badge-proceso">Activar Click</span>
                       ) : null}
+                      {g.acta?.requiereAdicionales && (
+                        <span className="is-badge is-badge-post13">+ Adicionales</span>
+                      )}
                     </div>
 
                     <p style={{ marginTop: '10px', fontSize: '15px', color: '#334155', fontWeight: 500 }}>
@@ -1736,6 +1739,63 @@ export default function IntegraSantiagoHub() {
                       <Plus size={18} /> Agregar Otra Zona (Zona {draftGarden.zonas.reduce((max, z) => Math.max(max, z.zona), 0) + 1})
                     </button>
                   </div>
+
+                  <div className="is-section-box" style={{ background: '#fffbeb', borderColor: '#f59e0b' }}>
+                    <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#92400e' }}>
+                      Observaciones Generales y Elementos Adicionales (antes de cerrar orden)
+                    </h3>
+                    <div>
+                      <label className="is-label">Observaciones generales del jardín / instalación</label>
+                      <textarea
+                        rows={3}
+                        value={draftGarden.acta?.observaciones || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: { ...(draftGarden.acta || EMPTY_ACTA), observaciones: e.target.value },
+                          })
+                        }
+                        placeholder="Anota observaciones generales, acceso, señal 4G, comentarios de la Directora..."
+                        className="is-textarea"
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 700, color: '#92400e', marginBottom: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draftGarden.acta?.requiereAdicionales)}
+                          onChange={(e) =>
+                            setDraftGarden({
+                              ...draftGarden,
+                              acta: {
+                                ...(draftGarden.acta || EMPTY_ACTA),
+                                requiereAdicionales: e.target.checked,
+                              },
+                            })
+                          }
+                          style={{ width: '18px', height: '18px' }}
+                        />
+                        Cliente solicita elementos adicionales (derivar a Contraparte Regional Natashcha)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={draftGarden.acta?.detalleAdicionales || ''}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          setDraftGarden({
+                            ...draftGarden,
+                            acta: {
+                              ...(draftGarden.acta || EMPTY_ACTA),
+                              detalleAdicionales: val,
+                              requiereAdicionales: val.trim().length > 0 ? true : Boolean(draftGarden.acta?.requiereAdicionales),
+                            },
+                          })
+                        }}
+                        placeholder="Ej. Solicita 2 PIR adicionales en sala cuna, 1 magnético bodega, 1 control remoto extra..."
+                        className="is-textarea"
+                      />
+                    </div>
+                  </div>
                 </>
               ) : (
                 <>
@@ -1909,10 +1969,12 @@ export default function IntegraSantiagoHub() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="is-label">Observaciones de Entrega</label>
+                  <div className="is-section-box">
+                    <label className="is-label" style={{ fontSize: '14px', color: '#0b2545' }}>
+                      Observaciones Generales (antes de cerrar la orden)
+                    </label>
                     <textarea
-                      rows={2}
+                      rows={4}
                       value={draftGarden.acta?.observaciones || ''}
                       onChange={(e) =>
                         setDraftGarden({
@@ -1920,6 +1982,7 @@ export default function IntegraSantiagoHub() {
                           acta: { ...(draftGarden.acta || EMPTY_ACTA), observaciones: e.target.value },
                         })
                       }
+                      placeholder="Observaciones generales de la instalación, pruebas de señal, entrega de control remoto, comentarios del cliente..."
                       className="is-textarea"
                     />
                   </div>
@@ -1930,9 +1993,12 @@ export default function IntegraSantiagoHub() {
                       border: '1.5px solid #f59e0b',
                       borderRadius: '12px',
                       padding: '14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
                     }}
                   >
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 700, color: '#92400e' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 800, color: '#92400e', cursor: 'pointer' }}>
                       <input
                         type="checkbox"
                         checked={Boolean(draftGarden.acta?.requiereAdicionales)}
@@ -1945,26 +2011,27 @@ export default function IntegraSantiagoHub() {
                             },
                           })
                         }
+                        style={{ width: '18px', height: '18px' }}
                       />
-                      Directora solicitó elementos adicionales (derivar a Contraparte Regional Natasha)
+                      Cliente requiere elementos adicionales (derivar a Contraparte Regional Natashcha)
                     </label>
-                    {draftGarden.acta?.requiereAdicionales && (
-                      <input
-                        value={draftGarden.acta?.detalleAdicionales || ''}
-                        onChange={(e) =>
-                          setDraftGarden({
-                            ...draftGarden,
-                            acta: {
-                              ...(draftGarden.acta || EMPTY_ACTA),
-                              detalleAdicionales: e.target.value,
-                            },
-                          })
-                        }
-                        placeholder="Detalle de sensores adicionales solicitados para validación regional..."
-                        className="is-input"
-                        style={{ marginTop: '10px' }}
-                      />
-                    )}
+                    <textarea
+                      rows={3}
+                      value={draftGarden.acta?.detalleAdicionales || ''}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        setDraftGarden({
+                          ...draftGarden,
+                          acta: {
+                            ...(draftGarden.acta || EMPTY_ACTA),
+                            detalleAdicionales: val,
+                            requiereAdicionales: val.trim().length > 0 ? true : Boolean(draftGarden.acta?.requiereAdicionales),
+                          },
+                        })
+                      }}
+                      placeholder="Detalla aquí si el cliente requiere sensores adicionales (PIR, magnéticos, controles, cámaras) para cotizar/validar con la Regional..."
+                      className="is-textarea"
+                    />
                   </div>
 
                   <SignaturePad

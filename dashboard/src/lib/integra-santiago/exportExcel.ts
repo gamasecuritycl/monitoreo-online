@@ -33,6 +33,9 @@ export function exportGardensToExcel(gardens: IntegraGarden[]): void {
     Cam2_SN: g.acta?.camara2Serial || '',
     Fecha_Instalacion: g.acta?.fechaInstalacion || '',
     Receptor_Acta: g.acta?.receptorNombre || '',
+    Observaciones_Entrega: g.acta?.observaciones || '',
+    Solicita_Adicionales: g.acta?.requiereAdicionales ? 'SI' : 'NO',
+    Detalle_Adicionales: g.acta?.detalleAdicionales || '',
     Zonas_Resumen: g.zonas.map((z) => `Z${z.zona}:${z.tipo}-${z.ubicacion}`).join(' | '),
   }))
 
