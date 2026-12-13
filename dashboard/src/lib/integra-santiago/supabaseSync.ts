@@ -1,14 +1,16 @@
 import { supabase } from '@/lib/supabase'
 import { INITIAL_INTEGRA_GARDENS } from './gardensData'
-import type { IntegraGarden, SiliaInventoryItem } from './types'
+import type { IntegraGarden, ShoppingExpenseItem, SiliaInventoryItem } from './types'
 
 const GARDENS_TABLE = 'integra_santiago_gardens'
 const SILIA_TABLE = 'integra_santiago_silia'
+const SHOPPING_CLOUD_ID = '__ADMIN_COMPRAS_GASTOS__'
 
 export interface CloudSyncResult {
   online: boolean
   gardens: IntegraGarden[]
   siliaItems: SiliaInventoryItem[]
+  shoppingItems?: ShoppingExpenseItem[]
   error?: string
 }
 
@@ -65,11 +67,18 @@ export async function loadCloudIntegraState(): Promise<CloudSyncResult> {
       })
     }
 
-    const siliaItems: SiliaInventoryItem[] = !siliaRes.error && Array.isArray(siliaRes.data)
-      ? siliaRes.data.map((r) => r.data as SiliaInventoryItem).filter(Boolean)
-      : []
+    const rawSiliaRows = !siliaRes.error && Array.isArray(siliaRes.data) ? siliaRes.data : []
+    const shoppingRow = rawSiliaRows.find((r) => r.id === SHOPPING_CLOUD_ID)
+    const shoppingItems: ShoppingExpenseItem[] | undefined =
+      shoppingRow?.data && Array.isArray((shoppingRow.data as { items?: ShoppingExpenseItem[] }).items)
+        ? (shoppingRow.data as { items: ShoppingExpenseItem[] }).items
+        : undefined
+    const siliaItems: SiliaInventoryItem[] = rawSiliaRows
+      .filter((r) => r.id !== SHOPPING_CLOUD_ID)
+      .map((r) => r.data as SiliaInventoryItem)
+      .filter(Boolean)
 
-    return { online: true, gardens, siliaItems }
+    return { online: true, gardens, siliaItems, shoppingItems }
   } catch (err) {
     return {
       online: false,
@@ -116,6 +125,22 @@ export async function saveCloudSiliaItem(item: SiliaInventoryItem): Promise<bool
 export async function deleteCloudSiliaItem(id: string): Promise<boolean> {
   try {
     const { error } = await supabase.from(SILIA_TABLE).delete().eq('id', id)
+    return !error
+  } catch {
+    return false
+  }
+}
+
+export async function saveCloudShoppingList(items: ShoppingExpenseItem[]): Promise<boolean> {
+  try {
+    const { error } = await supabase.from(SILIA_TABLE).upsert(
+      {
+        id: SHOPPING_CLOUD_ID,
+        data: { items },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    )
     return !error
   } catch {
     return false

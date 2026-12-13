@@ -92,3 +92,25 @@ export interface SiliaInventoryItem {
   observaciones: string
 }
 
+export type ExpenseCategory =
+  | 'Herramientas / Ferretería'
+  | 'Pilas / Insumos'
+  | 'Alimentación'
+  | 'Útiles de Aseo'
+  | 'Servicios / Software'
+  | 'Otros'
+
+export interface ShoppingExpenseItem {
+  id: string
+  nombre: string
+  categoria: ExpenseCategory
+  cantidad: string
+  monto: number
+  moneda: 'CLP' | 'USD'
+  tipo: 'compra' | 'gasto'
+  frecuencia: string
+  comprado: boolean
+  notas: string
+  createdAt: string
+}
+

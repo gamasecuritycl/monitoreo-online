@@ -21,6 +21,7 @@ import {
   Phone,
   Plus,
   Shield,
+  ShoppingCart,
   Signal,
   Trash2,
   Upload,
@@ -37,13 +38,16 @@ import {
   deleteCloudSiliaItem,
   loadCloudIntegraState,
   saveCloudGarden,
+  saveCloudShoppingList,
   saveCloudSiliaItem,
 } from '@/lib/integra-santiago/supabaseSync'
 import type {
   ActaRecord,
+  ExpenseCategory,
   GardenPriority,
   GardenStatus,
   IntegraGarden,
+  ShoppingExpenseItem,
   SiliaInventoryItem,
   SiliaItemStatus,
   SiliaModalidad,
@@ -58,7 +62,76 @@ const LEGACY_STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v1'
 const STORAGE_SILIA_KEY = 'gama_integra_santiago_silia_v1'
 const AUTH_SESSION_KEY = 'gama_integra_santiago_role_v1'
 const STORAGE_REPORTS_KEY = 'gama_integra_santiago_reports_v1'
+const STORAGE_SHOPPING_KEY = 'gama_integra_santiago_shopping_v1'
 const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_INTEGRA_ADMIN_PASS || 'GamaAdmin2027'
+
+const INITIAL_SHOPPING_ITEMS: ShoppingExpenseItem[] = [
+  {
+    id: 'SHOP-1',
+    nombre: 'Punta de taladro',
+    categoria: 'Herramientas / Ferretería',
+    cantidad: 'Set / repuestos',
+    monto: 0,
+    moneda: 'CLP',
+    tipo: 'compra',
+    frecuencia: 'Compra terreno',
+    comprado: false,
+    notas: 'Para instalaciones en terreno',
+    createdAt: '2026-12-13',
+  },
+  {
+    id: 'SHOP-2',
+    nombre: 'Pilas (CR2032 y AA)',
+    categoria: 'Pilas / Insumos',
+    cantidad: 'Mayorista sensores',
+    monto: 0,
+    moneda: 'CLP',
+    tipo: 'compra',
+    frecuencia: 'Compra inicial',
+    comprado: false,
+    notas: 'Sensores magnéticos, PIR y controles remotos',
+    createdAt: '2026-12-13',
+  },
+  {
+    id: 'SHOP-3',
+    nombre: 'Alimentación diaria',
+    categoria: 'Alimentación',
+    cantidad: 'Diaria cuadrilla',
+    monto: 0,
+    moneda: 'CLP',
+    tipo: 'compra',
+    frecuencia: 'Diario L-V',
+    comprado: false,
+    notas: 'Colaciones en terreno',
+    createdAt: '2026-12-13',
+  },
+  {
+    id: 'SHOP-4',
+    nombre: 'Útiles de aseo',
+    categoria: 'Útiles de Aseo',
+    cantidad: 'Kit limpieza',
+    monto: 0,
+    moneda: 'CLP',
+    tipo: 'compra',
+    frecuencia: 'Compra inicial',
+    comprado: false,
+    notas: 'Para dejar jardines y alojamiento impecables',
+    createdAt: '2026-12-13',
+  },
+  {
+    id: 'SHOP-5',
+    nombre: 'Terasoft — Rango de abonados anual',
+    categoria: 'Servicios / Software',
+    cantidad: '1 rango anual',
+    monto: 300,
+    moneda: 'USD',
+    tipo: 'gasto',
+    frecuencia: 'Pago único anual',
+    comprado: false,
+    notas: 'Entrega de rango de abonados para plataforma de monitoreo',
+    createdAt: '2026-12-13',
+  },
+]
 
 const EMPTY_ACTA: ActaRecord = {
   fechaInstalacion: new Date().toISOString().slice(0, 10),
@@ -122,9 +195,30 @@ export default function IntegraSantiagoHub() {
   const [adminInput, setAdminInput] = useState('')
   const [authError, setAuthError] = useState('')
 
-  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte'>('jardines')
+  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras'>('jardines')
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
   const [siliaItems, setSiliaItems] = useState<SiliaInventoryItem[]>([])
+  const [shoppingItems, setShoppingItems] = useState<ShoppingExpenseItem[]>(INITIAL_SHOPPING_ITEMS)
+  const [shoppingFilter, setShoppingFilter] = useState<'todos' | 'pendientes' | 'comprados'>('todos')
+  const [newShopForm, setNewShopForm] = useState<{
+    nombre: string
+    categoria: ExpenseCategory
+    cantidad: string
+    monto: string
+    moneda: 'CLP' | 'USD'
+    tipo: 'compra' | 'gasto'
+    frecuencia: string
+    notas: string
+  }>({
+    nombre: '',
+    categoria: 'Herramientas / Ferretería',
+    cantidad: '1',
+    monto: '',
+    moneda: 'CLP',
+    tipo: 'compra',
+    frecuencia: 'Pago único',
+    notas: '',
+  })
   const [hydrated, setHydrated] = useState(false)
 
   // Filters
@@ -173,6 +267,9 @@ export default function IntegraSantiagoHub() {
     if (res.online) {
       setGardens(res.gardens)
       setSiliaItems(res.siliaItems)
+      if (res.shoppingItems && res.shoppingItems.length > 0) {
+        setShoppingItems(res.shoppingItems)
+      }
       if (!silent) showToast('Sincronizado con la nube (Supabase).')
     } else if (!silent) {
       showToast('Sin conexión a nube — trabajando en modo local.')
@@ -235,6 +332,11 @@ export default function IntegraSantiagoHub() {
       if (savedR) {
         const parsedR = JSON.parse(savedR) as Record<string, string>
         if (parsedR && typeof parsedR === 'object') setReportsByDate(parsedR)
+      }
+      const savedShop = localStorage.getItem(STORAGE_SHOPPING_KEY)
+      if (savedShop) {
+        const parsedShop = JSON.parse(savedShop) as ShoppingExpenseItem[]
+        if (Array.isArray(parsedShop) && parsedShop.length > 0) setShoppingItems(parsedShop)
       }
     } catch {
       // Fallback to defaults
@@ -306,6 +408,53 @@ export default function IntegraSantiagoHub() {
       // Ignore quota
     }
   }, [reportsByDate, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_SHOPPING_KEY, JSON.stringify(shoppingItems))
+    } catch {
+      // Ignore quota
+    }
+  }, [shoppingItems, hydrated])
+
+  const updateShoppingAndSync = (next: ShoppingExpenseItem[]) => {
+    setShoppingItems(next)
+    void saveCloudShoppingList(next).then((ok) => setCloudOnline(ok))
+  }
+
+  const handleAddShoppingItem = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newShopForm.nombre.trim()) {
+      showToast('Ingresa el nombre del elemento o gasto.')
+      return
+    }
+    const item: ShoppingExpenseItem = {
+      id: `SHOP-${Date.now()}`,
+      nombre: newShopForm.nombre.trim(),
+      categoria: newShopForm.categoria,
+      cantidad: newShopForm.cantidad.trim() || '1',
+      monto: Number(newShopForm.monto) || 0,
+      moneda: newShopForm.moneda,
+      tipo: newShopForm.tipo,
+      frecuencia: newShopForm.frecuencia.trim() || 'Pago único',
+      comprado: false,
+      notas: newShopForm.notas.trim(),
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    updateShoppingAndSync([item, ...shoppingItems])
+    setNewShopForm({
+      nombre: '',
+      categoria: 'Herramientas / Ferretería',
+      cantidad: '1',
+      monto: '',
+      moneda: 'CLP',
+      tipo: 'compra',
+      frecuencia: 'Pago único',
+      notas: '',
+    })
+    showToast('Elemento agregado a Lista de Compras y Gastos.')
+  }
 
   const comunas = useMemo(
     () => Array.from(new Set(gardens.map((g) => g.comuna))).sort(),
@@ -781,7 +930,7 @@ export default function IntegraSantiagoHub() {
             )}
           </div>
 
-          <div className="is-desktop-tabs">
+          <div className="is-desktop-tabs" style={isAdmin ? { display: 'none' } : undefined}>
             <button
               onClick={() => setActiveTab('jardines')}
               className={`is-tab ${activeTab === 'jardines' ? 'active' : ''}`}
@@ -789,29 +938,60 @@ export default function IntegraSantiagoHub() {
               <Building2 size={18} />
               102 Jardines + Actas Draw ({stats.instalados}/102)
             </button>
-            {isAdmin && (
-              <>
-                <button
-                  onClick={() => setActiveTab('silia')}
-                  className={`is-tab ${activeTab === 'silia' ? 'active' : ''}`}
-                >
-                  <Package size={18} />
-                  CRUD Planilla Silia ({siliaItems.length})
-                </button>
-                <button
-                  onClick={() => setActiveTab('reporte')}
-                  className={`is-tab ${activeTab === 'reporte' ? 'active' : ''}`}
-                >
-                  <ClipboardCheck size={18} />
-                  Reporte Diario Natashcha + Respaldo
-                </button>
-              </>
-            )}
           </div>
         </div>
       </header>
 
       <main className="is-container">
+        <div className={isAdmin ? 'is-admin-shell' : ''}>
+          {isAdmin && (
+            <aside className="is-sidebar" aria-label="Menú Administrador">
+              <div className="is-sidebar-title">Panel Administrador</div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('jardines')}
+                className={`is-sidebar-btn ${activeTab === 'jardines' ? 'active' : ''}`}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <Building2 size={17} /> 102 Jardines
+                </span>
+                <span className="is-sidebar-pill">{stats.instalados}/102</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('compras')}
+                className={`is-sidebar-btn ${activeTab === 'compras' ? 'active' : ''}`}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <ShoppingCart size={17} /> Compras y Gastos
+                </span>
+                <span className="is-sidebar-pill">
+                  {shoppingItems.filter((i) => !i.comprado).length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('reporte')}
+                className={`is-sidebar-btn ${activeTab === 'reporte' ? 'active' : ''}`}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <ClipboardCheck size={17} /> Informes por Día
+                </span>
+                <span className="is-sidebar-pill">{Object.keys(reportsByDate).length}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('silia')}
+                className={`is-sidebar-btn ${activeTab === 'silia' ? 'active' : ''}`}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <Package size={17} /> Planilla Silia
+                </span>
+                <span className="is-sidebar-pill">{siliaItems.length}</span>
+              </button>
+            </aside>
+          )}
+          <div style={{ minWidth: 0 }}>
         {/* KPI Strip */}
         <div className="is-kpi-grid">
           <div className="is-kpi green">
@@ -1438,6 +1618,251 @@ export default function IntegraSantiagoHub() {
             </div>
           </div>
         )}
+
+        {/* TAB 4: ADMIN SHOPPING LIST & EXPENSES */}
+        {activeTab === 'compras' && isAdmin && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="is-kpi-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+              <div className="is-kpi amber">
+                <div className="is-kpi-label">Pendientes</div>
+                <div className="is-kpi-val" style={{ color: '#b45309' }}>
+                  {shoppingItems.filter((i) => !i.comprado).length}
+                </div>
+              </div>
+              <div className="is-kpi green">
+                <div className="is-kpi-label">Comprados / Pagados</div>
+                <div className="is-kpi-val" style={{ color: '#047857' }}>
+                  {shoppingItems.filter((i) => i.comprado).length}
+                </div>
+              </div>
+              <div className="is-kpi">
+                <div className="is-kpi-label">Total Gastos CLP</div>
+                <div className="is-kpi-val" style={{ fontSize: '22px', color: '#0b2545' }}>
+                  ${shoppingItems
+                    .filter((i) => i.moneda === 'CLP')
+                    .reduce((acc, i) => acc + (Number(i.monto) || 0), 0)
+                    .toLocaleString('es-CL')}
+                </div>
+              </div>
+              <div className="is-kpi sky">
+                <div className="is-kpi-label">Total Gastos USD</div>
+                <div className="is-kpi-val" style={{ fontSize: '22px', color: '#0369a1' }}>
+                  US$ {shoppingItems
+                    .filter((i) => i.moneda === 'USD')
+                    .reduce((acc, i) => acc + (Number(i.monto) || 0), 0)
+                    .toLocaleString('en-US')}
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleAddShoppingItem} className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <h2 style={{ fontSize: '17px', fontWeight: 800, color: '#0b2545' }}>
+                Agregar Elemento a Lista de Compras o Gastos
+              </h2>
+              <div className="is-form-grid-3">
+                <div>
+                  <label className="is-label">Elemento / Concepto *</label>
+                  <input
+                    value={newShopForm.nombre}
+                    onChange={(e) => setNewShopForm({ ...newShopForm, nombre: e.target.value })}
+                    placeholder="Ej. Brocas 6mm, Pilas CR2032, Bencina..."
+                    className="is-input"
+                  />
+                </div>
+                <div>
+                  <label className="is-label">Categoría</label>
+                  <select
+                    value={newShopForm.categoria}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, categoria: e.target.value as ExpenseCategory })
+                    }
+                    className="is-select"
+                  >
+                    <option value="Herramientas / Ferretería">Herramientas / Ferretería</option>
+                    <option value="Pilas / Insumos">Pilas / Insumos</option>
+                    <option value="Alimentación">Alimentación</option>
+                    <option value="Útiles de Aseo">Útiles de Aseo</option>
+                    <option value="Servicios / Software">Servicios / Software</option>
+                    <option value="Otros">Otros</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="is-label">Tipo</label>
+                  <select
+                    value={newShopForm.tipo}
+                    onChange={(e) =>
+                      setNewShopForm({ ...newShopForm, tipo: e.target.value as 'compra' | 'gasto' })
+                    }
+                    className="is-select"
+                  >
+                    <option value="compra">Lista de Compras</option>
+                    <option value="gasto">Gasto Operacional / Servicio</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="is-label">Cantidad / Detalle</label>
+                  <input
+                    value={newShopForm.cantidad}
+                    onChange={(e) => setNewShopForm({ ...newShopForm, cantidad: e.target.value })}
+                    placeholder="Ej. 2 cajas, Diario, 1 anual"
+                    className="is-input"
+                  />
+                </div>
+                <div>
+                  <label className="is-label">Monto (opcional)</label>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <select
+                      value={newShopForm.moneda}
+                      onChange={(e) =>
+                        setNewShopForm({ ...newShopForm, moneda: e.target.value as 'CLP' | 'USD' })
+                      }
+                      className="is-select"
+                      style={{ width: '92px' }}
+                    >
+                      <option value="CLP">CLP $</option>
+                      <option value="USD">USD</option>
+                    </select>
+                    <input
+                      type="number"
+                      min="0"
+                      value={newShopForm.monto}
+                      onChange={(e) => setNewShopForm({ ...newShopForm, monto: e.target.value })}
+                      placeholder="0"
+                      className="is-input"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="is-label">Notas / Frecuencia</label>
+                  <input
+                    value={newShopForm.notas}
+                    onChange={(e) => setNewShopForm({ ...newShopForm, notas: e.target.value })}
+                    placeholder="Ej. Pago único anual, comprar en Meiggs..."
+                    className="is-input"
+                  />
+                </div>
+              </div>
+              <div>
+                <button type="submit" className="is-btn is-btn-green">
+                  <Plus size={18} /> Agregar al Checklist
+                </button>
+              </div>
+            </form>
+
+            <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
+                  Checklist de Compras y Gastos ({shoppingItems.length})
+                </h2>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  {(['todos', 'pendientes', 'comprados'] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setShoppingFilter(f)}
+                      className={`is-btn ${shoppingFilter === f ? 'is-btn-blue' : 'is-btn-light'}`}
+                      style={{ minHeight: '36px', padding: '6px 12px', fontSize: '13px', textTransform: 'capitalize' }}
+                    >
+                      {f}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {shoppingItems
+                  .filter((item) =>
+                    shoppingFilter === 'pendientes'
+                      ? !item.comprado
+                      : shoppingFilter === 'comprados'
+                      ? item.comprado
+                      : true
+                  )
+                  .map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '12px',
+                        flexWrap: 'wrap',
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        border: item.comprado ? '1.5px solid #86efac' : '1.5px solid #cbd5e1',
+                        background: item.comprado ? '#f0fdf4' : item.tipo === 'gasto' ? '#eff6ff' : '#ffffff',
+                      }}
+                    >
+                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1, cursor: 'pointer', minWidth: '220px' }}>
+                        <input
+                          type="checkbox"
+                          checked={item.comprado}
+                          onChange={() =>
+                            updateShoppingAndSync(
+                              shoppingItems.map((x) =>
+                                x.id === item.id ? { ...x, comprado: !x.comprado } : x
+                              )
+                            )
+                          }
+                          style={{ width: '22px', height: '22px', marginTop: '2px', flexShrink: 0 }}
+                        />
+                        <div>
+                          <div
+                            style={{
+                              fontSize: '15px',
+                              fontWeight: 800,
+                              color: item.comprado ? '#047857' : '#0b2545',
+                              textDecoration: item.comprado ? 'line-through' : 'none',
+                            }}
+                          >
+                            {item.nombre}
+                          </div>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '4px', fontSize: '12px', color: '#475569' }}>
+                            <span className="is-badge is-badge-comuna">{item.categoria}</span>
+                            <span className="is-badge" style={{ background: item.tipo === 'gasto' ? '#dbeafe' : '#fef3c7', color: item.tipo === 'gasto' ? '#1e40af' : '#92400e' }}>
+                              {item.tipo === 'gasto' ? 'Gasto' : 'Compra'} · {item.frecuencia}
+                            </span>
+                            {item.cantidad && <span>· {item.cantidad}</span>}
+                          </div>
+                          {item.notas && (
+                            <div style={{ fontSize: '13px', color: '#334155', marginTop: '4px' }}>
+                              {item.notas}
+                            </div>
+                          )}
+                        </div>
+                      </label>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: item.moneda === 'USD' ? '#0369a1' : '#0b2545' }}>
+                            {item.monto > 0
+                              ? item.moneda === 'USD'
+                                ? `US$ ${item.monto.toLocaleString('en-US')}`
+                                : `$${item.monto.toLocaleString('es-CL')}`
+                              : 'Sin monto'}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateShoppingAndSync(shoppingItems.filter((x) => x.id !== item.id))
+                            showToast('Elemento eliminado.')
+                          }}
+                          className="is-btn is-btn-light"
+                          style={{ color: '#be123c', minHeight: '38px', padding: '6px 10px' }}
+                          title="Eliminar"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
+          </div>
+        </div>
       </main>
 
       {/* GARDEN FICHA + DIGITAL ACTA MODAL */}
@@ -2259,22 +2684,29 @@ export default function IntegraSantiagoHub() {
             onClick={() => setActiveTab('jardines')}
             className={`is-bottom-btn ${activeTab === 'jardines' ? 'active' : ''}`}
           >
-            <Building2 size={20} />
-            Jardines ({stats.instalados})
+            <Building2 size={19} />
+            Jardines
           </button>
           <button
-            onClick={() => setActiveTab('silia')}
-            className={`is-bottom-btn ${activeTab === 'silia' ? 'active' : ''}`}
+            onClick={() => setActiveTab('compras')}
+            className={`is-bottom-btn ${activeTab === 'compras' ? 'active' : ''}`}
           >
-            <Package size={20} />
-            Silia ({siliaItems.length})
+            <ShoppingCart size={19} />
+            Compras
           </button>
           <button
             onClick={() => setActiveTab('reporte')}
             className={`is-bottom-btn ${activeTab === 'reporte' ? 'active' : ''}`}
           >
-            <ClipboardCheck size={20} />
-            Reporte
+            <ClipboardCheck size={19} />
+            Informes
+          </button>
+          <button
+            onClick={() => setActiveTab('silia')}
+            className={`is-bottom-btn ${activeTab === 'silia' ? 'active' : ''}`}
+          >
+            <Package size={19} />
+            Silia
           </button>
         </nav>
       )}
