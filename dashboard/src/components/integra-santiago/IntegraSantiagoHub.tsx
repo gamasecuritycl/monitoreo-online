@@ -1575,9 +1575,29 @@ export default function IntegraSantiagoHub() {
 
                   <div className="is-section-box" style={{ background: '#f0fdf4', borderColor: '#86efac' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#166534' }}>
-                        App Móvil Netio Click (Armar / Desarmar desde Celular)
-                      </h3>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/images/click-logo.png"
+                          alt="Logo App Click"
+                          style={{
+                            height: '38px',
+                            width: 'auto',
+                            borderRadius: '8px',
+                            background: '#ffffff',
+                            padding: '3px 6px',
+                            border: '1px solid #cbd5e1',
+                          }}
+                        />
+                        <div>
+                          <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#166534', margin: 0 }}>
+                            App Móvil Click (Armar / Desarmar)
+                          </h3>
+                          <div style={{ fontSize: '12px', color: '#334155', fontWeight: 500 }}>
+                            Instalar &quot;Click&quot; → Ingresar con Google → anotar correo abajo
+                          </div>
+                        </div>
+                      </div>
                       <label
                         style={{
                           display: 'inline-flex',
