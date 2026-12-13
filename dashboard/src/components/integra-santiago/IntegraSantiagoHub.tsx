@@ -477,14 +477,16 @@ export default function IntegraSantiagoHub() {
 
   const dailyReportText = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10)
-    const todayInstalled = gardens.filter(
-      (g) => g.estado === 'instalado' && g.acta?.fechaInstalacion === today
+    const installedAll = gardens.filter((g) => g.estado === 'instalado')
+    const todayInstalled = installedAll.filter((g) => g.acta?.fechaInstalacion === today)
+    const withExtras = gardens.filter(
+      (g) => g.acta?.requiereAdicionales || (g.acta?.detalleAdicionales || '').trim().length > 0
     )
     const pct = ((stats.instalados / 102) * 100).toFixed(1)
     return [
-      `Hola Natasha, comparto reporte diario de avance — Licitación Alarmas Integra RM Norponiente (ID 707429-39-LP26):`,
+      `Estimada Natashcha, junto con saludar, comparto reporte de avance, actas de recepción final y observaciones — Licitación Alarmas Integra RM Norponiente (ID 707429-39-LP26):`,
       ``,
-      `• Fecha: ${today}`,
+      `• Fecha reporte: ${today}`,
       `• Instalados hoy: ${todayInstalled.length} jardín(es)`,
       `• Avance acumulado: ${stats.instalados} de 102 jardines (${pct}%)`,
       `• En proceso: ${stats.enProceso} | Pendientes: ${stats.pendientes}`,
@@ -492,15 +494,26 @@ export default function IntegraSantiagoHub() {
       ``,
       ...(todayInstalled.length > 0
         ? [
-            `Jardines completados hoy (con Acta Digital firmada y enlace 24/7 activo):`,
+            `JARDINES COMPLETADOS HOY (se adjuntan Actas de Recepción Final PDF):`,
             ...todayInstalled.map(
-              (g) => `  - #${g.numero} ${g.nombre} (${g.comuna}) · Receptor: ${g.acta?.receptorNombre || 'Conforme'}`
+              (g) =>
+                `  - #${g.numero} ${g.nombre} (${g.comuna}) · Receptor: ${g.acta?.receptorNombre || 'Conforme'}${g.acta?.observaciones ? ` · Obs: ${g.acta.observaciones}` : ''}`
+            ),
+            ``,
+          ]
+        : []),
+      ...(withExtras.length > 0
+        ? [
+            `OBSERVACIONES DE ELEMENTOS ADICIONALES REGISTRADOS EN RECEPCIÓN FINAL (${withExtras.length}):`,
+            ...withExtras.map(
+              (g) =>
+                `  - #${g.numero} ${g.nombre} (${g.comuna}): ${g.acta?.detalleAdicionales || 'Registrado en Acta PDF'}`
             ),
             ``,
           ]
         : []),
       `Atentamente,`,
-      `Tomás Toro-Moreno — Inversiones Gama SpA (Gama Seguridad)`,
+      `Tomás E. Toro-Moreno Olavarría — Inversiones Gama SpA (Gama Seguridad)`,
     ].join('\n')
   }, [gardens, stats])
 
@@ -1202,52 +1215,124 @@ export default function IntegraSantiagoHub() {
           </div>
         )}
 
-        {/* TAB 3: DAILY REPORT + BACKUP */}
-        {activeTab === 'reporte' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
-            <div className="is-panel">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
-                  Reporte Diario Ejecutivo (para Natasha)
-                </h2>
-                <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(dailyReportText)
-                    setCopiedReport(true)
-                    setTimeout(() => setCopiedReport(false), 2000)
-                  }}
-                  className="is-btn is-btn-green"
-                >
-                  <Copy size={16} />
-                  {copiedReport ? '¡Copiado!' : 'Copiar Reporte'}
-                </button>
+        {/* TAB 3: ADMIN REPORT, DOCUMENTS & OBSERVATIONS */}
+        {activeTab === 'reporte' && isAdmin && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
+              <div className="is-panel">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
+                    Envío de Reporte, Documentos y Observaciones (Solo Admin)
+                  </h2>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(dailyReportText)
+                        setCopiedReport(true)
+                        setTimeout(() => setCopiedReport(false), 2000)
+                      }}
+                      className="is-btn is-btn-green"
+                    >
+                      <Copy size={16} />
+                      {copiedReport ? '¡Copiado!' : 'Copiar Reporte'}
+                    </button>
+                    <a
+                      href={`mailto:ntoledo@integra.cl?cc=acfernandez@integra.cl,cleyton@integra.cl,malvarezs@integra.cl,contacto@gamasecurity.cl&subject=${encodeURIComponent(`Reporte de Avance, Actas y Observaciones — Integra RM Norponiente (${new Date().toISOString().slice(0, 10)})`)}&body=${encodeURIComponent(dailyReportText)}`}
+                      className="is-btn is-btn-blue"
+                    >
+                      <ExternalLink size={16} />
+                      Abrir en Correo
+                    </a>
+                  </div>
+                </div>
+                <textarea
+                  readOnly
+                  rows={14}
+                  value={dailyReportText}
+                  className="is-textarea"
+                  style={{ fontFamily: 'monospace', fontSize: '13px' }}
+                />
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '12px' }}>
+                  <button onClick={() => exportGardensToExcel(gardens)} className="is-btn is-btn-green">
+                    <FileSpreadsheet size={17} />
+                    Descargar Excel Consolidado (con Observaciones)
+                  </button>
+                  <button onClick={handleExportJson} className="is-btn is-btn-light">
+                    <Download size={17} />
+                    Respaldo JSON
+                  </button>
+                  <label className="is-btn is-btn-light" style={{ cursor: 'pointer' }}>
+                    <Upload size={17} />
+                    Importar JSON
+                    <input type="file" accept="application/json" onChange={handleImportJson} style={{ display: 'none' }} />
+                  </label>
+                </div>
               </div>
-              <textarea
-                readOnly
-                rows={13}
-                value={dailyReportText}
-                className="is-textarea"
-                style={{ fontFamily: 'monospace', fontSize: '14px' }}
-              />
-            </div>
 
-            <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
-                Respaldo y Traspaso entre Equipos (Tomás / Myrna / Andrés)
-              </h2>
-              <p style={{ fontSize: '15px', color: '#475569' }}>
-                Todos los cambios se guardan al instante en este navegador. Usa estos botones para respaldar todo el avance o pasarlo a otro dispositivo en 1 clic.
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                <button onClick={handleExportJson} className="is-btn is-btn-blue">
-                  <Download size={18} />
-                  Descargar Respaldo JSON
-                </button>
-                <label className="is-btn is-btn-light" style={{ cursor: 'pointer' }}>
-                  <Upload size={18} />
-                  Importar Respaldo JSON
-                  <input type="file" accept="application/json" onChange={handleImportJson} style={{ display: 'none' }} />
-                </label>
+              <div className="is-panel" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#0b2545' }}>
+                  Actas de Recepción Final y Observaciones Registradas
+                </h2>
+                <p style={{ fontSize: '14px', color: '#475569' }}>
+                  Aquí aparecen los jardines cerrados o con observaciones/elementos adicionales registrados, listos para descargar sus Actas PDF y adjuntarlas al envío formal.
+                </p>
+                {(() => {
+                  const reportable = gardens.filter(
+                    (g) =>
+                      g.estado === 'instalado' ||
+                      g.acta?.requiereAdicionales ||
+                      (g.acta?.detalleAdicionales || '').trim().length > 0
+                  )
+                  if (reportable.length === 0) {
+                    return (
+                      <div style={{ padding: '20px', textAlign: 'center', background: '#f8fafc', borderRadius: '12px', color: '#64748b', fontSize: '14px' }}>
+                        Aún no hay jardines cerrados ni observaciones de elementos adicionales registradas.
+                      </div>
+                    )
+                  }
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '420px', overflowY: 'auto' }}>
+                      {reportable.map((g) => (
+                        <div
+                          key={g.id}
+                          style={{
+                            border: '1px solid #cbd5e1',
+                            borderRadius: '12px',
+                            padding: '12px',
+                            background: g.acta?.requiereAdicionales ? '#fffbeb' : '#f8fafc',
+                          }}
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <div>
+                              <strong style={{ color: '#0b2545' }}>
+                                #{g.numero} {g.nombre}
+                              </strong>{' '}
+                              <span style={{ fontSize: '12px', color: '#475569' }}>({g.comuna})</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => generateIntegraActaPdf(g)}
+                              className="is-btn is-btn-blue"
+                              style={{ minHeight: '36px', padding: '6px 12px', fontSize: '13px' }}
+                            >
+                              <Download size={14} /> PDF Acta
+                            </button>
+                          </div>
+                          {g.acta?.observaciones && (
+                            <div style={{ fontSize: '13px', color: '#334155', marginTop: '6px' }}>
+                              <strong>Obs:</strong> {g.acta.observaciones}
+                            </div>
+                          )}
+                          {(g.acta?.requiereAdicionales || g.acta?.detalleAdicionales) && (
+                            <div style={{ fontSize: '13px', color: '#92400e', marginTop: '4px', fontWeight: 700 }}>
+                              <strong>Elementos adicionales:</strong> {g.acta?.detalleAdicionales || 'Marcado en Acta'}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })()}
               </div>
             </div>
           </div>
@@ -1775,7 +1860,7 @@ export default function IntegraSantiagoHub() {
                           }
                           style={{ width: '18px', height: '18px' }}
                         />
-                        Cliente solicita elementos adicionales (derivar a Contraparte Regional Natashcha)
+                        Cliente solicita elementos adicionales (se incluirá en el Informe de Recepción Final)
                       </label>
                       <textarea
                         rows={2}
@@ -2013,7 +2098,7 @@ export default function IntegraSantiagoHub() {
                         }
                         style={{ width: '18px', height: '18px' }}
                       />
-                      Cliente requiere elementos adicionales (derivar a Contraparte Regional Natashcha)
+                      Cliente requiere elementos adicionales (se incluirá en el Informe de Recepción Final)
                     </label>
                     <textarea
                       rows={3}
@@ -2029,7 +2114,7 @@ export default function IntegraSantiagoHub() {
                           },
                         })
                       }}
-                      placeholder="Detalla aquí si el cliente requiere sensores adicionales (PIR, magnéticos, controles, cámaras) para cotizar/validar con la Regional..."
+                      placeholder="Detalla aquí si el cliente requiere elementos adicionales (PIR, magnéticos, controles, cámaras) para que quede registrado en el Informe de Recepción Final..."
                       className="is-textarea"
                     />
                   </div>

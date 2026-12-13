@@ -175,7 +175,7 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
     doc.setDrawColor(217, 155, 38)
     doc.rect(margin, y, pageW - margin * 2, 12, 'FD')
     doc.setFont('helvetica', 'bold')
-    doc.text('Solicitud de elementos adicionales (derivada a Contraparte Regional Integra):', margin + 3, y + 4.5)
+    doc.text('Elementos adicionales solicitados (registrados en Informe de Recepción Final):', margin + 3, y + 4.5)
     doc.setFont('helvetica', 'normal')
     doc.text(acta.detalleAdicionales.slice(0, 110), margin + 3, y + 9.5)
     y += 16
