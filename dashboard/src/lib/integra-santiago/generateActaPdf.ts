@@ -44,7 +44,9 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
       ? 'SIM Multicarrier Silia (US$ 2,30)'
       : garden.simTipo === 'propia_1100'
         ? 'SIM 4G Gama ($1.100+IVA)'
-        : 'Sin asignar'
+        : garden.simTipo === 'otra_manual'
+          ? 'SIM Otra / Manual'
+          : 'Sin asignar'
 
   doc.setFont('helvetica', 'bold')
   doc.text('Establecimiento:', margin + 3, y + 6)
@@ -74,7 +76,11 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
   doc.setFont('helvetica', 'bold')
   doc.text('Enlace 4G / SIM:', margin + 3, y + 23.5)
   doc.setFont('helvetica', 'normal')
-  doc.text(`${simLabel}${garden.simIccid ? ' · N° de Chip: ' + garden.simIccid : ''}`, margin + 34, y + 23.5)
+  doc.text(
+    `${simLabel}${garden.simIccid ? ' · N° de Chip: ' + garden.simIccid : ''} · Señales Central: ${garden.senalesMonitoreoConfirmadas ? 'OK' : 'Pendiente'}`,
+    margin + 34,
+    y + 23.5
+  )
 
   y += 32
 

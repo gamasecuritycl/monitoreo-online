@@ -7,6 +7,7 @@ export function exportGardensToExcel(gardens: IntegraGarden[]): void {
     Numero: g.numero,
     Nombre_Scorpion: `INTEGRA SANTIAGO (${g.nombre.toUpperCase()})`,
     Ingresado_Scorpion: g.ingresadoScorpion ? 'SI' : 'PENDIENTE',
+    Senales_Monitoreo_OK: g.senalesMonitoreoConfirmadas ? 'CONFIRMADA' : 'PENDIENTE',
     Centro_Gestor: g.centroGestor || '',
     Abonado_Scorpion: g.numeroAbonado,
     Establecimiento: g.nombre,

@@ -2263,6 +2263,9 @@ export default function IntegraSantiagoHub() {
                   <span className="is-badge is-badge-instalado" style={{ fontSize: '13px', padding: '6px 12px' }}>
                     Ingresados Scorpion: {gardens.filter((g) => g.ingresadoScorpion).length} / 102
                   </span>
+                  <span className="is-badge is-badge-instalado" style={{ fontSize: '13px', padding: '6px 12px', background: '#dbeafe', color: '#1e40af' }}>
+                    Señales OK Monitoreo: {gardens.filter((g) => g.senalesMonitoreoConfirmadas).length} / 102
+                  </span>
                   <span className="is-badge is-badge-proceso" style={{ fontSize: '13px', padding: '6px 12px' }}>
                     Instalados Terreno: {stats.instalados} / 102
                   </span>
@@ -2337,7 +2340,14 @@ export default function IntegraSantiagoHub() {
                       `CENTRO GESTOR: ${g.centroGestor || '-'}`,
                       `DIRECCIÓN: ${g.direccion}, ${g.comuna}`,
                       `GOOGLE MAPS: ${g.googleMapsUrl}`,
-                      `SIM 4G: ${g.simTipo === 'multicarrier_silia_230' ? 'Multicarrier' : 'SIM Gama'} · N° de Chip: ${g.simIccid || '-'}`,
+                      `SIM 4G: ${
+                        g.simTipo === 'multicarrier_silia_230'
+                          ? 'Multicarrier Silia'
+                          : g.simTipo === 'otra_manual'
+                          ? 'Otra / Manual'
+                          : 'SIM Gama'
+                      } · N° de Chip: ${g.simIccid || '-'}`,
+                      `SEÑALES EN MONITOREO: ${g.senalesMonitoreoConfirmadas ? 'CONFIRMADAS OK' : 'Pendiente verificación'}`,
                       `PAZ CIUDADANA: ${g.seguridadCiudadanaNombre} (${g.seguridadCiudadanaFono})`,
                       `CARABINEROS: ${g.comisariaJurisdiccional} · Cuadrante: ${g.planCuadrante || '-'} ${g.planCuadranteFono || ''}`,
                       `PALABRA VERIFICACIÓN (opcional): ${g.palabraVerificacion || 'No requerida'}`,
@@ -2508,6 +2518,41 @@ export default function IntegraSantiagoHub() {
                                 style={{ width: '17px', height: '17px' }}
                               />
                               Ingresado en SCORPION
+                            </label>
+
+                            <label
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '7px',
+                                padding: '6px 12px',
+                                borderRadius: '999px',
+                                border: '1.5px solid #0284c7',
+                                background: g.senalesMonitoreoConfirmadas ? '#e0f2fe' : '#ffffff',
+                                color: '#075985',
+                                fontSize: '13px',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={Boolean(g.senalesMonitoreoConfirmadas)}
+                                onChange={(e) =>
+                                  quickUpdateGarden(
+                                    g.id,
+                                    {
+                                      senalesMonitoreoConfirmadas: e.target.checked,
+                                      senalesVerificadasAt: e.target.checked ? new Date().toISOString() : undefined,
+                                    },
+                                    e.target.checked
+                                      ? `Señales confirmadas en Monitoreo para ${g.nombre}.`
+                                      : `Señales marcadas pendientes para ${g.nombre}.`
+                                  )
+                                }
+                                style={{ width: '17px', height: '17px' }}
+                              />
+                              <Signal size={15} /> Señales Confirmadas en Monitoreo
                             </label>
 
                             <label
@@ -2693,24 +2738,35 @@ export default function IntegraSantiagoHub() {
                             }
                             className="is-select"
                           >
-                            <option value="propia_1100">{isAdmin ? 'SIM Gama ($1.100+IVA)' : 'SIM Gama 4G'}</option>
-                            <option value="multicarrier_silia_230">{isAdmin ? 'Multicarrier Silia (US$ 2,30)' : 'SIM Multicarrier'}</option>
+                            <option value="propia_1100">{isAdmin ? 'SIM Gama Alai ($1.100+IVA · Stock 160)' : 'SIM Gama 4G (Stock Alai)'}</option>
+                            <option value="multicarrier_silia_230">{isAdmin ? 'Multicarrier Silia (US$ 2,30 · Manual)' : 'SIM Multicarrier Silia (Manual)'}</option>
+                            <option value="otra_manual">Otra / Ingreso manual</option>
                             <option value="sin_asignar">Sin asignar</option>
                           </select>
                         </div>
                         <div>
-                          <label className="is-label">Número de Chip (últimos dígitos o teléfono)</label>
+                          <label className="is-label">
+                            {draftGarden.simTipo === 'multicarrier_silia_230' || draftGarden.simTipo === 'otra_manual'
+                              ? 'Número de Chip (ingreso manual)'
+                              : 'Número de Chip (últimos dígitos o teléfono)'}
+                          </label>
                           <input
                             value={draftGarden.simIccid}
                             onChange={(e) => setDraftGarden({ ...draftGarden, simIccid: e.target.value })}
-                            placeholder="Ej. 15008 o 926714536 (cruza automático con Alai)"
+                            placeholder={
+                              draftGarden.simTipo === 'multicarrier_silia_230' || draftGarden.simTipo === 'otra_manual'
+                                ? 'Ingresa manualmente N° de chip o teléfono'
+                                : 'Ej. 15008 o 926714536 (cruza automático con Alai)'
+                            }
                             className="is-input"
                           />
                           {(() => {
+                            const isManualSim =
+                              draftGarden.simTipo === 'multicarrier_silia_230' || draftGarden.simTipo === 'otra_manual'
                             const rawVal = draftGarden.simIccid || ''
-                            const matched = lookupSimEntry(rawVal)
+                            const matched = !isManualSim ? lookupSimEntry(rawVal) : undefined
                             const alreadyFormatted = matched && rawVal === formatSimValue(matched)
-                            const suggestions = !alreadyFormatted ? searchSimCatalog(rawVal, 6) : []
+                            const suggestions = !isManualSim && !alreadyFormatted ? searchSimCatalog(rawVal, 6) : []
 
                             const findUsedInGarden = (chip: string, numero: string) =>
                               gardens.find(
@@ -3123,6 +3179,56 @@ export default function IntegraSantiagoHub() {
                         placeholder="Ej. directora@integra.cl, subrogante@gmail.com"
                         className="is-input"
                       />
+                    </div>
+                  </div>
+
+                  <div
+                    className="is-section-box"
+                    style={{
+                      background: draftGarden.senalesMonitoreoConfirmadas ? '#e0f2fe' : '#f8fafc',
+                      borderColor: draftGarden.senalesMonitoreoConfirmadas ? '#38bdf8' : '#cbd5e1',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <div>
+                        <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#075985', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Signal size={17} /> Prueba de Señales a Central de Monitoreo (Scorpion)
+                        </h3>
+                        <p style={{ fontSize: '12.5px', color: '#334155', margin: '3px 0 0' }}>
+                          Confirma con Central (Tamara / monitora de turno) que las señales de armado, desarmado y zonas llegaron OK antes de retirarse.
+                        </p>
+                      </div>
+                      <label
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '8px',
+                          fontSize: '13.5px',
+                          fontWeight: 800,
+                          color: draftGarden.senalesMonitoreoConfirmadas ? '#0369a1' : '#b45309',
+                          background: '#ffffff',
+                          padding: '8px 14px',
+                          borderRadius: '999px',
+                          border: draftGarden.senalesMonitoreoConfirmadas ? '1.5px solid #0284c7' : '1.5px solid #cbd5e1',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!!draftGarden.senalesMonitoreoConfirmadas}
+                          onChange={(e) =>
+                            setDraftGarden({
+                              ...draftGarden,
+                              senalesMonitoreoConfirmadas: e.target.checked,
+                              senalesVerificadasAt: e.target.checked ? new Date().toISOString() : undefined,
+                            })
+                          }
+                          style={{ width: '18px', height: '18px' }}
+                        />
+                        {draftGarden.senalesMonitoreoConfirmadas
+                          ? 'Señales Confirmadas OK en Monitoreo'
+                          : 'Pendiente confirmar señales en Central'}
+                      </label>
                     </div>
                   </div>
 

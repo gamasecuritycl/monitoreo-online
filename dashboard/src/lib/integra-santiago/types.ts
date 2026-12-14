@@ -1,6 +1,6 @@
 export type GardenStatus = 'pendiente' | 'en_proceso' | 'instalado'
 export type GardenPriority = 'zona_roja' | 'estandar' | 'vacaciones_post13'
-export type SimType = 'propia_1100' | 'multicarrier_silia_230' | 'sin_asignar'
+export type SimType = 'propia_1100' | 'multicarrier_silia_230' | 'otra_manual' | 'sin_asignar'
 
 export interface ZoneEntry {
   zona: number
@@ -53,6 +53,8 @@ export interface IntegraGarden {
   correosAppClick?: string
   appClickHabilitada?: boolean
   ingresadoScorpion?: boolean
+  senalesMonitoreoConfirmadas?: boolean
+  senalesVerificadasAt?: string
   // Zonas del jardín
   zonas: ZoneEntry[]
   // Protocolo de llamados y seguridad jurisdiccional
