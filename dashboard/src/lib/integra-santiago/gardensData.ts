@@ -2,6 +2,71 @@ import type { IntegraGarden } from './types'
 
 export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
   {
+    "id": "IS-TEST",
+    "numero": 0,
+    "nombre": "JARDÍN DE PRUEBA INDUCCIÓN",
+    "comuna": "PROVIDENCIA",
+    "direccion": "General Holley 2326, Providencia (Práctica Cuadrillas y Central)",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=General+Holley+2326%2C+Providencia%2C+Regi%C3%B3n+Metropolitana%2C+Chile",
+    "mapsConfirmado": true,
+    "numeroAbonado": "",
+    "prioridad": "zona_roja",
+    "estado": "pendiente",
+    "cuadrillaAsignada": "Cuadrilla 1 · PRUEBA INDUCCIÓN",
+    "simTipo": "propia_1100",
+    "simIccid": "",
+    "zonas": [
+      {
+        "zona": 1,
+        "tipo": "Control Remoto",
+        "ubicacion": "Control Remoto (Armar / Desarmar)"
+      },
+      {
+        "zona": 2,
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Principal"
+      },
+      {
+        "zona": 3,
+        "tipo": "Apertura",
+        "ubicacion": "Acceso Patio / Bodega"
+      },
+      {
+        "zona": 4,
+        "tipo": "Presencia",
+        "ubicacion": "Hall / Pasillo Principal"
+      },
+      {
+        "zona": 5,
+        "tipo": "Presencia",
+        "ubicacion": "Circulación Salas / Oficina"
+      }
+    ],
+    "contactos": [
+      {
+        "nombre": "Directora de Prueba",
+        "cargo": "Directora",
+        "telefono": "+56 9 9101 6912"
+      },
+      {
+        "nombre": "Subrogante de Prueba",
+        "cargo": "Subrogante / Encargada",
+        "telefono": "+56 32 327 6011"
+      }
+    ],
+    "palabraVerificacion": "PRUEBA GAMA",
+    "seguridadCiudadanaNombre": "Seguridad Providencia",
+    "seguridadCiudadanaFono": "1414",
+    "comisariaJurisdiccional": "19ª Comisaría Providencia",
+    "comisariaFono": "133",
+    "planCuadrante": "Cuadrante 6",
+    "centroGestor": "E-TEST-000",
+    "planCuadranteFono": "+56 9 9647 4135",
+    "correosAppClick": "",
+    "appClickHabilitada": false,
+    "ingresadoScorpion": false
+  },
+  {
     "id": "IS-001",
     "numero": 1,
     "nombre": "AGUA LUNA",

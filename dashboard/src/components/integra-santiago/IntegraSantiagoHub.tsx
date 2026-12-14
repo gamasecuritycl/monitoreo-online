@@ -313,7 +313,7 @@ export default function IntegraSantiagoHub() {
       const savedG = localStorage.getItem(STORAGE_GARDENS_KEY)
       if (savedG) {
         const parsed = JSON.parse(savedG) as IntegraGarden[]
-        if (Array.isArray(parsed) && parsed.length === 102) {
+        if (Array.isArray(parsed) && parsed.length >= 102) {
           setGardens(
             parsed.map((g, idx) => ({
               ...INITIAL_INTEGRA_GARDENS[idx],
@@ -327,7 +327,7 @@ export default function IntegraSantiagoHub() {
         const legacyG = localStorage.getItem(LEGACY_STORAGE_GARDENS_KEY)
         if (legacyG) {
           const parsedLegacy = JSON.parse(legacyG) as IntegraGarden[]
-          if (Array.isArray(parsedLegacy) && parsedLegacy.length === 102) {
+          if (Array.isArray(parsedLegacy) && parsedLegacy.length >= 102) {
             const byId = new Map(parsedLegacy.map((x) => [x.id, x]))
             setGardens(
               INITIAL_INTEGRA_GARDENS.map((fresh) => {
