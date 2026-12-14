@@ -5,6 +5,8 @@ export function exportGardensToExcel(gardens: IntegraGarden[]): void {
   const rows = gardens.map((g) => ({
     ID: g.id,
     Numero: g.numero,
+    Nombre_Scorpion: `INTEGRA SANTIAGO (${g.nombre.toUpperCase()})`,
+    Ingresado_Scorpion: g.ingresadoScorpion ? 'SI' : 'PENDIENTE',
     Centro_Gestor: g.centroGestor || '',
     Abonado_Scorpion: g.numeroAbonado,
     Establecimiento: g.nombre,

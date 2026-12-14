@@ -52,6 +52,7 @@ export interface IntegraGarden {
   simIccid: string
   correosAppClick?: string
   appClickHabilitada?: boolean
+  ingresadoScorpion?: boolean
   // Zonas del jardín
   zonas: ZoneEntry[]
   // Protocolo de llamados y seguridad jurisdiccional

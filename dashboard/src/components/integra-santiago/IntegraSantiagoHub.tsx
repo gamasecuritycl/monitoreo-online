@@ -195,12 +195,14 @@ function compressImageToDataUrl(file: File): Promise<string> {
 }
 
 export default function IntegraSantiagoHub() {
-  const [userRole, setUserRole] = useState<'admin' | 'cuadrilla' | null>(null)
+  const [userRole, setUserRole] = useState<'admin' | 'cuadrilla' | 'central' | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [adminInput, setAdminInput] = useState('')
   const [authError, setAuthError] = useState('')
 
-  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia'>('jardines')
+  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia' | 'central'>('jardines')
+  const [centralFilter, setCentralFilter] = useState<'pendientes' | 'ingresados' | 'todos'>('pendientes')
+  const [centralSearch, setCentralSearch] = useState('')
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
   const [siliaItems, setSiliaItems] = useState<SiliaInventoryItem[]>([])
   const [shoppingItems, setShoppingItems] = useState<ShoppingExpenseItem[]>(INITIAL_SHOPPING_ITEMS)
@@ -304,8 +306,9 @@ export default function IntegraSantiagoHub() {
   useEffect(() => {
     try {
       const savedRole = sessionStorage.getItem(AUTH_SESSION_KEY)
-      if (savedRole === 'admin' || savedRole === 'cuadrilla') {
+      if (savedRole === 'admin' || savedRole === 'cuadrilla' || savedRole === 'central') {
         setUserRole(savedRole)
+        if (savedRole === 'central') setActiveTab('central')
       }
       const savedG = localStorage.getItem(STORAGE_GARDENS_KEY)
       if (savedG) {
@@ -388,6 +391,25 @@ export default function IntegraSantiagoHub() {
     setUserRole('cuadrilla')
     setActiveTab('jardines')
     setAuthError('')
+  }
+
+  const handleCentralLogin = () => {
+    sessionStorage.setItem(AUTH_SESSION_KEY, 'central')
+    setUserRole('central')
+    setActiveTab('central')
+    setAuthError('')
+  }
+
+  const quickUpdateGarden = (id: string, patch: Partial<IntegraGarden>, msg?: string) => {
+    setGardens((prev) =>
+      prev.map((g) => {
+        if (g.id !== id) return g
+        const updated: IntegraGarden = { ...g, ...patch, updatedAt: new Date().toISOString() }
+        void saveCloudGarden(updated).then((ok) => setCloudOnline(ok))
+        return updated
+      })
+    )
+    if (msg) showToast(msg)
   }
 
   const handleLogout = () => {
@@ -884,15 +906,15 @@ export default function IntegraSantiagoHub() {
               background: '#f0fdf4',
               border: '1.5px solid #86efac',
               borderRadius: '14px',
-              padding: '16px',
-              marginBottom: '18px',
+              padding: '14px',
+              marginBottom: '12px',
             }}
           >
-            <div style={{ fontSize: '13px', fontWeight: 800, color: '#166534', textTransform: 'uppercase', marginBottom: '6px' }}>
-              Acceso Terreno / Invitado
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#166534', textTransform: 'uppercase', marginBottom: '4px' }}>
+              Acceso Terreno / Cuadrillas
             </div>
-            <p style={{ fontSize: '13px', color: '#334155', marginBottom: '12px' }}>
-              Para cuadrillas instaladoras: acceso a ruta de jardines, Maps, Paz Ciudadana, Zonas y Firma de Actas PDF (sin información administrativa).
+            <p style={{ fontSize: '12.5px', color: '#334155', marginBottom: '10px' }}>
+              Ruta de jardines, Maps, Paz Ciudadana, Zonas, MAC y Firma de Actas PDF.
             </p>
             <button
               type="button"
@@ -902,6 +924,32 @@ export default function IntegraSantiagoHub() {
             >
               <UserCheck size={18} />
               Entrar como Cuadrilla / Invitado
+            </button>
+          </div>
+
+          <div
+            style={{
+              background: '#eef2ff',
+              border: '1.5px solid #a5b4fc',
+              borderRadius: '14px',
+              padding: '14px',
+              marginBottom: '14px',
+            }}
+          >
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#3730a3', textTransform: 'uppercase', marginBottom: '4px' }}>
+              Central de Monitoreo · Tamara Zamora
+            </div>
+            <p style={{ fontSize: '12.5px', color: '#334155', marginBottom: '10px' }}>
+              Expedientes nuevos abonados para ingreso a <strong>SCORPION MONITORING SOFTWARE</strong> y activación App Click.
+            </p>
+            <button
+              type="button"
+              onClick={handleCentralLogin}
+              className="is-btn"
+              style={{ width: '100%', background: '#4f46e5', color: '#ffffff' }}
+            >
+              <ClipboardCheck size={18} />
+              Entrar como Central / Monitoras
             </button>
           </div>
 
@@ -945,6 +993,7 @@ export default function IntegraSantiagoHub() {
   }
 
   const isAdmin = userRole === 'admin'
+  const isCentral = userRole === 'central'
 
   return (
     <div className="is-root">
@@ -992,7 +1041,7 @@ export default function IntegraSantiagoHub() {
                   }}
                 >
                   {isAdmin ? <Lock size={12} /> : <UserCheck size={12} />}
-                  {isAdmin ? 'ADMIN' : 'CUADRILLA'}
+                  {isAdmin ? 'ADMIN' : isCentral ? 'CENTRAL / TAMARA' : 'CUADRILLA'}
                 </span>
                 <button
                   type="button"
@@ -1034,13 +1083,32 @@ export default function IntegraSantiagoHub() {
           </div>
 
           <div className="is-desktop-tabs" style={isAdmin ? { display: 'none' } : undefined}>
-            <button
-              onClick={() => setActiveTab('jardines')}
-              className={`is-tab ${activeTab === 'jardines' ? 'active' : ''}`}
-            >
-              <Building2 size={18} />
-              102 Jardines + Actas Draw ({stats.instalados}/102)
-            </button>
+            {isCentral ? (
+              <>
+                <button
+                  onClick={() => setActiveTab('central')}
+                  className={`is-tab ${activeTab === 'central' ? 'active' : ''}`}
+                >
+                  <ClipboardCheck size={18} />
+                  Expedientes Scorpion · Tamara ({gardens.filter((g) => g.ingresadoScorpion).length}/102)
+                </button>
+                <button
+                  onClick={() => setActiveTab('jardines')}
+                  className={`is-tab ${activeTab === 'jardines' ? 'active' : ''}`}
+                >
+                  <Building2 size={18} />
+                  Vista 102 Jardines ({stats.instalados}/102)
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => setActiveTab('jardines')}
+                className={`is-tab ${activeTab === 'jardines' ? 'active' : ''}`}
+              >
+                <Building2 size={18} />
+                102 Jardines + Actas Draw ({stats.instalados}/102)
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -1059,6 +1127,18 @@ export default function IntegraSantiagoHub() {
                   <Building2 size={17} /> 102 Jardines
                 </span>
                 <span className="is-sidebar-pill">{stats.instalados}/102</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('central')}
+                className={`is-sidebar-btn ${activeTab === 'central' ? 'active' : ''}`}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <Shield size={17} color="#a5b4fc" /> Central / Scorpion
+                </span>
+                <span className="is-sidebar-pill">
+                  {gardens.filter((g) => g.ingresadoScorpion).length}/102
+                </span>
               </button>
               <button
                 type="button"
@@ -2158,6 +2238,327 @@ export default function IntegraSantiagoHub() {
                 </div>
               )}
             </div>
+          </div>
+        )}
+        {/* TAB 6: CENTRAL / TAMARA ZAMORA — EXPEDIENTES SCORPION MONITORING SOFTWARE */}
+        {activeTab === 'central' && (isAdmin || isCentral) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="is-panel" style={{ background: '#eef2ff', borderColor: '#a5b4fc' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <div>
+                  <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#312e81', margin: 0 }}>
+                    Expedientes para SCORPION MONITORING SOFTWARE — Encargada: Tamara Zamora
+                  </h2>
+                  <p style={{ fontSize: '13.5px', color: '#3730a3', marginTop: '4px' }}>
+                    Formato obligatorio de nombre en Scorpion: <strong>INTEGRA SANTIAGO (NOMBRE DE JARDÍN)</strong>. Revisa los datos que van alimentando las cuadrillas en vivo y marca <strong>Ingresado en Scorpion</strong> al cargar cada expediente.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <span className="is-badge is-badge-instalado" style={{ fontSize: '13px', padding: '6px 12px' }}>
+                    Ingresados Scorpion: {gardens.filter((g) => g.ingresadoScorpion).length} / 102
+                  </span>
+                  <span className="is-badge is-badge-proceso" style={{ fontSize: '13px', padding: '6px 12px' }}>
+                    Instalados Terreno: {stats.instalados} / 102
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="is-filters-bar">
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <input
+                  value={centralSearch}
+                  onChange={(e) => setCentralSearch(e.target.value)}
+                  placeholder="Buscar jardín, comuna, N° Abonado, MAC o Centro Gestor..."
+                  className="is-input"
+                  style={{ flex: 1, minWidth: '220px' }}
+                />
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {(
+                    [
+                      ['pendientes', 'Pendientes Scorpion'],
+                      ['ingresados', 'Ingresados OK'],
+                      ['todos', 'Todos (102)'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setCentralFilter(key)}
+                      className={`is-btn ${centralFilter === key ? 'is-btn-blue' : 'is-btn-light'}`}
+                      style={{ minHeight: '40px', padding: '6px 12px', fontSize: '13px' }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {(() => {
+              const q = centralSearch.trim().toLowerCase()
+              const list = gardens
+                .filter((g) => {
+                  if (centralFilter === 'pendientes' && g.ingresadoScorpion) return false
+                  if (centralFilter === 'ingresados' && !g.ingresadoScorpion) return false
+                  if (!q) return true
+                  return (
+                    g.nombre.toLowerCase().includes(q) ||
+                    g.comuna.toLowerCase().includes(q) ||
+                    (g.numeroAbonado || '').toLowerCase().includes(q) ||
+                    (g.centroGestor || '').toLowerCase().includes(q) ||
+                    (g.acta?.panelSerial || '').toLowerCase().includes(q)
+                  )
+                })
+                .sort((a, b) => {
+                  // Prioritize gardens with field data (installed or with MAC/Abonado/Click email) at top
+                  const score = (x: IntegraGarden) =>
+                    (x.estado === 'instalado' ? 4 : x.estado === 'en_proceso' ? 2 : 0) +
+                    (x.acta?.panelSerial ? 2 : 0) +
+                    (x.correosAppClick ? 1 : 0) +
+                    (x.prioridad === 'zona_roja' ? 1 : 0)
+                  return score(b) - score(a) || a.numero - b.numero
+                })
+
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {list.map((g) => {
+                    const scorpionName = `INTEGRA SANTIAGO (${g.nombre.toUpperCase()})`
+                    const expedienteText = [
+                      `NOMBRE ABONADO SCORPION: ${scorpionName}`,
+                      `N° ABONADO: ${g.numeroAbonado || 'POR ASIGNAR'}`,
+                      `MAC PANEL VETTI: ${g.acta?.panelSerial || 'Pendiente instalación'}`,
+                      `CENTRO GESTOR: ${g.centroGestor || '-'}`,
+                      `DIRECCIÓN: ${g.direccion}, ${g.comuna}`,
+                      `GOOGLE MAPS: ${g.googleMapsUrl}`,
+                      `SIM 4G: ${g.simTipo === 'multicarrier_silia_230' ? 'Multicarrier' : 'SIM Gama'} · ICCID: ${g.simIccid || '-'}`,
+                      `PAZ CIUDADANA: ${g.seguridadCiudadanaNombre} (${g.seguridadCiudadanaFono})`,
+                      `CARABINEROS: ${g.comisariaJurisdiccional} · Cuadrante: ${g.planCuadrante || '-'} ${g.planCuadranteFono || ''}`,
+                      `PALABRA VERIFICACIÓN (opcional): ${g.palabraVerificacion || 'No requerida'}`,
+                      `CONTACTOS JARDÍN:`,
+                      ...g.contactos
+                        .filter((c) => c.nombre || c.telefono)
+                        .map((c) => `  - ${c.cargo || 'Encargado'}: ${c.nombre || '-'} · ${c.telefono || '-'}`),
+                      `CORREOS APP CLICK: ${g.correosAppClick || 'Pendiente'}`,
+                      `ZONAS:`,
+                      ...g.zonas.map((z) => `  - Zona ${z.zona}: ${z.tipo} — ${z.ubicacion}`),
+                      ...(g.acta?.observaciones ? [`OBSERVACIONES: ${g.acta.observaciones}`] : []),
+                    ].join('\n')
+
+                    return (
+                      <div
+                        key={g.id}
+                        className="is-panel"
+                        style={{
+                          borderLeft: g.ingresadoScorpion
+                            ? '5px solid #059669'
+                            : g.estado === 'instalado'
+                            ? '5px solid #4f46e5'
+                            : '5px solid #cbd5e1',
+                          padding: '14px 16px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+                          <div>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '12px', fontWeight: 800, color: '#4f46e5' }}>
+                                #{g.numero} · {g.id}
+                              </span>
+                              <span className="is-badge is-badge-comuna">{g.comuna}</span>
+                              {g.prioridad === 'zona_roja' && <span className="is-badge is-badge-roja">ZONA ROJA</span>}
+                              <span
+                                className={`is-badge ${
+                                  g.estado === 'instalado'
+                                    ? 'is-badge-instalado'
+                                    : g.estado === 'en_proceso'
+                                    ? 'is-badge-proceso'
+                                    : 'is-badge-pendiente'
+                                }`}
+                              >
+                                Terreno: {g.estado.replace('_', ' ')}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '17px', fontWeight: 800, color: '#0b2545', fontFamily: 'monospace' }}>
+                              {scorpionName}
+                            </div>
+                            <div style={{ fontSize: '13px', color: '#475569', marginTop: '2px' }}>
+                              {g.direccion} {g.centroGestor ? `· CG ${g.centroGestor}` : ''} · {g.cuadrillaAsignada}
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(scorpionName)
+                                showToast(`Copiado: ${scorpionName}`)
+                              }}
+                              className="is-btn is-btn-light"
+                              style={{ minHeight: '36px', padding: '6px 10px', fontSize: '12px' }}
+                            >
+                              <Copy size={14} /> Copiar Nombre
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(expedienteText)
+                                showToast(`Expediente completo de ${g.nombre} copiado.`)
+                              }}
+                              className="is-btn is-btn-blue"
+                              style={{ minHeight: '36px', padding: '6px 10px', fontSize: '12px' }}
+                            >
+                              <Copy size={14} /> Copiar Expediente
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openGarden(g, 'ficha')}
+                              className="is-btn is-btn-light"
+                              style={{ minHeight: '36px', padding: '6px 10px', fontSize: '12px' }}
+                            >
+                              <Edit3 size={14} /> Editar Ficha
+                            </button>
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                            gap: '10px',
+                            marginTop: '12px',
+                            padding: '10px 12px',
+                            background: '#f8fafc',
+                            borderRadius: '10px',
+                            border: '1px solid #e2e8f0',
+                            fontSize: '13px',
+                          }}
+                        >
+                          <div>
+                            <div style={{ fontWeight: 800, color: '#0b2545', marginBottom: '3px' }}>Datos Técnicos Scorpion</div>
+                            <div><strong>N° Abonado:</strong> {g.numeroAbonado || <span style={{ color: '#b45309' }}>Por asignar</span>}</div>
+                            <div><strong>MAC Panel:</strong> {g.acta?.panelSerial || <span style={{ color: '#64748b' }}>Pendiente</span>}</div>
+                            <div><strong>SIM ICCID:</strong> {g.simIccid || '-'}</div>
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 800, color: '#0b2545', marginBottom: '3px' }}>Despacho Jurisdiccional</div>
+                            <div><strong>Paz Ciudadana:</strong> {g.seguridadCiudadanaNombre} ({g.seguridadCiudadanaFono})</div>
+                            <div><strong>Comisaría:</strong> {g.comisariaJurisdiccional}</div>
+                            <div><strong>Cuadrante:</strong> {g.planCuadrante || '-'} {g.planCuadranteFono || ''}</div>
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 800, color: '#0b2545', marginBottom: '3px' }}>Contactos y App Click</div>
+                            {g.contactos.filter((c) => c.nombre || c.telefono).length > 0 ? (
+                              g.contactos
+                                .filter((c) => c.nombre || c.telefono)
+                                .map((c, ci) => (
+                                  <div key={ci}>
+                                    <strong>{c.cargo || 'Contacto'}:</strong> {c.nombre} {c.telefono}
+                                  </div>
+                                ))
+                            ) : (
+                              <div style={{ color: '#64748b' }}>Sin teléfonos cargados aún</div>
+                            )}
+                            <div><strong>Click:</strong> {g.correosAppClick || <span style={{ color: '#64748b' }}>Sin correo aún</span>}</div>
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 800, color: '#0b2545', marginBottom: '3px' }}>Zonas ({g.zonas.length})</div>
+                            {g.zonas.map((z) => (
+                              <div key={z.zona}>
+                                <strong>Z{z.zona}:</strong> {z.tipo} — {z.ubicacion}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '10px' }}>
+                          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <label
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '7px',
+                                padding: '6px 12px',
+                                borderRadius: '999px',
+                                border: '1.5px solid #4f46e5',
+                                background: g.ingresadoScorpion ? '#eef2ff' : '#ffffff',
+                                color: '#312e81',
+                                fontSize: '13px',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={Boolean(g.ingresadoScorpion)}
+                                onChange={(e) =>
+                                  quickUpdateGarden(
+                                    g.id,
+                                    { ingresadoScorpion: e.target.checked },
+                                    e.target.checked
+                                      ? `${scorpionName} marcado INGRESADO en Scorpion.`
+                                      : `${scorpionName} marcado pendiente en Scorpion.`
+                                  )
+                                }
+                                style={{ width: '17px', height: '17px' }}
+                              />
+                              Ingresado en SCORPION
+                            </label>
+
+                            <label
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '7px',
+                                padding: '6px 12px',
+                                borderRadius: '999px',
+                                border: '1.5px solid #059669',
+                                background: g.appClickHabilitada ? '#f0fdf4' : '#ffffff',
+                                color: '#065f46',
+                                fontSize: '13px',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={Boolean(g.appClickHabilitada)}
+                                onChange={(e) =>
+                                  quickUpdateGarden(
+                                    g.id,
+                                    { appClickHabilitada: e.target.checked },
+                                    e.target.checked
+                                      ? `App Click activada para ${g.nombre}.`
+                                      : `App Click marcada pendiente para ${g.nombre}.`
+                                  )
+                                }
+                                style={{ width: '17px', height: '17px' }}
+                              />
+                              App Click Activada
+                            </label>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#475569' }}>Asignar N° Abonado:</span>
+                            <input
+                              defaultValue={g.numeroAbonado}
+                              onBlur={(e) => {
+                                const val = e.target.value.trim()
+                                if (val !== g.numeroAbonado) {
+                                  quickUpdateGarden(g.id, { numeroAbonado: val }, `Abonado ${val} asignado a ${g.nombre}.`)
+                                }
+                              }}
+                              placeholder="Ej. C780"
+                              className="is-input"
+                              style={{ width: '115px', minHeight: '36px', padding: '5px 10px', fontSize: '14px' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )
+            })()}
           </div>
         )}
           </div>
