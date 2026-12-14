@@ -31,6 +31,12 @@ import {
   X,
 } from 'lucide-react'
 import { INITIAL_INTEGRA_GARDENS } from '@/lib/integra-santiago/gardensData'
+import {
+  formatSimValue,
+  lookupSimEntry,
+  normalizeDigits,
+  searchSimCatalog,
+} from '@/lib/integra-santiago/simCatalog'
 import { generateIntegraActaPdf } from '@/lib/integra-santiago/generateActaPdf'
 import {
   exportGardensToExcel,
@@ -2693,13 +2699,180 @@ export default function IntegraSantiagoHub() {
                           </select>
                         </div>
                         <div>
-                          <label className="is-label">Número de Chip</label>
+                          <label className="is-label">Número de Chip (últimos dígitos o teléfono)</label>
                           <input
                             value={draftGarden.simIccid}
                             onChange={(e) => setDraftGarden({ ...draftGarden, simIccid: e.target.value })}
-                            placeholder="Ej. +56 9 XXXX XXXX / N° de Chip"
+                            placeholder="Ej. 15008 o 926714536 (cruza automático con Alai)"
                             className="is-input"
                           />
+                          {(() => {
+                            const rawVal = draftGarden.simIccid || ''
+                            const matched = lookupSimEntry(rawVal)
+                            const alreadyFormatted = matched && rawVal === formatSimValue(matched)
+                            const suggestions = !alreadyFormatted ? searchSimCatalog(rawVal, 6) : []
+
+                            const findUsedInGarden = (chip: string, numero: string) =>
+                              gardens.find(
+                                (other) =>
+                                  other.id !== draftGarden.id &&
+                                  other.simIccid &&
+                                  (normalizeDigits(other.simIccid).includes(chip) ||
+                                    normalizeDigits(other.simIccid).includes(numero))
+                              )
+
+                            const dupGarden = matched ? findUsedInGarden(matched.chip, matched.numero) : undefined
+
+                            return (
+                              <>
+                                {matched && (
+                                  <div
+                                    style={{
+                                      marginTop: '6px',
+                                      padding: '7px 10px',
+                                      borderRadius: '8px',
+                                      background: dupGarden ? '#fef2f2' : '#ecfdf5',
+                                      border: dupGarden ? '1px solid #fecaca' : '1px solid #a7f3d0',
+                                      fontSize: '12px',
+                                      color: dupGarden ? '#991b1b' : '#065f46',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'space-between',
+                                      gap: '8px',
+                                      flexWrap: 'wrap',
+                                    }}
+                                  >
+                                    <div>
+                                      <strong>{dupGarden ? '⚠️ Chip duplicado:' : '✅ Chip Alai verificado:'}</strong>{' '}
+                                      Fono <strong>+56 {matched.numero}</strong> · Chip{' '}
+                                      <span style={{ fontFamily: 'monospace' }}>{matched.chip}</span>{' '}
+                                      <span style={{ opacity: 0.8 }}>({matched.lote})</span>
+                                      {dupGarden && (
+                                        <div style={{ fontWeight: 800, marginTop: '2px' }}>
+                                          Ya asignado en #{dupGarden.numero} {dupGarden.nombre}
+                                        </div>
+                                      )}
+                                    </div>
+                                    {!alreadyFormatted && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setDraftGarden({
+                                            ...draftGarden,
+                                            simIccid: formatSimValue(matched),
+                                            simTipo: draftGarden.simTipo === 'sin_asignar' ? 'propia_1100' : draftGarden.simTipo,
+                                          })
+                                        }
+                                        style={{
+                                          background: '#059669',
+                                          color: '#fff',
+                                          border: 'none',
+                                          borderRadius: '6px',
+                                          padding: '4px 10px',
+                                          fontSize: '12px',
+                                          fontWeight: 700,
+                                          cursor: 'pointer',
+                                        }}
+                                      >
+                                        Aplicar ambos
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+
+                                {suggestions.length > 0 && (
+                                  <div
+                                    style={{
+                                      marginTop: '6px',
+                                      border: '1px solid #cbd5e1',
+                                      borderRadius: '8px',
+                                      background: '#fff',
+                                      overflow: 'hidden',
+                                      boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        padding: '5px 10px',
+                                        background: '#f1f5f9',
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        color: '#475569',
+                                      }}
+                                    >
+                                      Coincidencias en Stock Alai (160 SIMs · Toca para seleccionar):
+                                    </div>
+                                    {suggestions.map((s) => {
+                                      const used = findUsedInGarden(s.chip, s.numero)
+                                      return (
+                                        <button
+                                          key={s.chip}
+                                          type="button"
+                                          onClick={() =>
+                                            setDraftGarden({
+                                              ...draftGarden,
+                                              simIccid: formatSimValue(s),
+                                              simTipo: draftGarden.simTipo === 'sin_asignar' ? 'propia_1100' : draftGarden.simTipo,
+                                            })
+                                          }
+                                          style={{
+                                            width: '100%',
+                                            textAlign: 'left',
+                                            padding: '8px 10px',
+                                            border: 'none',
+                                            borderTop: '1px solid #e2e8f0',
+                                            background: used ? '#fffbeb' : '#fff',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            flexWrap: 'wrap',
+                                            fontSize: '12.5px',
+                                          }}
+                                        >
+                                          <span>
+                                            <strong style={{ color: '#0b2545' }}>+56 {s.numero}</strong>{' '}
+                                            <span style={{ color: '#475569', fontFamily: 'monospace', fontSize: '11.5px' }}>
+                                              · Chip ...{s.chip.slice(-6)}
+                                            </span>
+                                          </span>
+                                          <span style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                            <span
+                                              style={{
+                                                fontSize: '11px',
+                                                padding: '2px 6px',
+                                                borderRadius: '999px',
+                                                background: '#e0e7ff',
+                                                color: '#3730a3',
+                                                fontWeight: 700,
+                                              }}
+                                            >
+                                              {s.lote.includes('04-12') ? 'Lote 04-12' : 'Lote 12-08'}
+                                            </span>
+                                            {used && (
+                                              <span
+                                                style={{
+                                                  fontSize: '11px',
+                                                  padding: '2px 6px',
+                                                  borderRadius: '999px',
+                                                  background: '#fef3c7',
+                                                  color: '#92400e',
+                                                  fontWeight: 700,
+                                                }}
+                                              >
+                                                Ya en #{used.numero} {used.nombre}
+                                              </span>
+                                            )}
+                                          </span>
+                                        </button>
+                                      )
+                                    })}
+                                  </div>
+                                )}
+                              </>
+                            )
+                          })()}
                         </div>
                       </div>
                     </div>
