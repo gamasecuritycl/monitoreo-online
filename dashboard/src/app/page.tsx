@@ -322,7 +322,135 @@ async function getLandingMarketingConfig(): Promise<LandingMarketingConfig> {
   return DEFAULT_LANDING_MARKETING_CONFIG
 }
 
+const LANDING_MAINTENANCE_MODE = true
+
 export default async function Home() {
+  if (LANDING_MAINTENANCE_MODE) {
+    return (
+      <main
+        style={{
+          minHeight: '100dvh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px',
+          background:
+            'radial-gradient(circle at 20% 20%, rgba(29, 78, 216, 0.22), transparent 45%), radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.14), transparent 45%), #050d1a',
+          color: '#f8fafc',
+          fontFamily: 'var(--font-inter), system-ui, -apple-system, sans-serif',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '580px',
+            background: 'rgba(15, 23, 42, 0.82)',
+            border: '1px solid rgba(148, 163, 184, 0.22)',
+            borderRadius: '24px',
+            padding: '44px 36px',
+            textAlign: 'center',
+            boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
+            backdropFilter: 'blur(12px)',
+          }}
+        >
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '64px',
+              height: '64px',
+              borderRadius: '18px',
+              background: 'linear-gradient(135deg, #1d4ed8 0%, #0b2545 100%)',
+              border: '1px solid rgba(96, 165, 250, 0.45)',
+              marginBottom: '22px',
+              boxShadow: '0 8px 24px rgba(29, 78, 216, 0.35)',
+            }}
+          >
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+          </div>
+
+          <div
+            style={{
+              fontSize: '12px',
+              fontWeight: 700,
+              letterSpacing: '0.18em',
+              textTransform: 'uppercase',
+              color: '#93c5fd',
+              marginBottom: '12px',
+            }}
+          >
+            GAMA SEGURIDAD · CHILE
+          </div>
+
+          <h1
+            style={{
+              fontSize: '28px',
+              fontWeight: 800,
+              lineHeight: 1.25,
+              color: '#ffffff',
+              marginBottom: '16px',
+              letterSpacing: '-0.02em',
+            }}
+          >
+            Sitio en Mantención y Actualización
+          </h1>
+
+          <p
+            style={{
+              fontSize: '16px',
+              lineHeight: 1.65,
+              color: '#cbd5e1',
+              marginBottom: '18px',
+            }}
+          >
+            Actualmente nos encontramos realizando mejoras en nuestra plataforma y ampliando nuestra capacidad operativa para continuar entregando un servicio de excelencia.
+          </p>
+
+          <p
+            style={{
+              fontSize: '15px',
+              lineHeight: 1.6,
+              color: '#94a3b8',
+              marginBottom: '28px',
+            }}
+          >
+            Por el momento no estamos recibiendo nuevas solicitudes ni cotizaciones por este medio. Disculpe las molestias ocasionadas; estaremos de vuelta muy pronto.
+          </p>
+
+          <div
+            style={{
+              display: 'inline-block',
+              padding: '10px 18px',
+              borderRadius: '999px',
+              background: 'rgba(16, 185, 129, 0.12)',
+              border: '1px solid rgba(52, 211, 153, 0.3)',
+              color: '#a7f3d0',
+              fontSize: '13px',
+              fontWeight: 600,
+            }}
+          >
+            Clientes vigentes: Central de Monitoreo 24/7 operando con total normalidad
+          </div>
+
+          <div
+            style={{
+              marginTop: '30px',
+              paddingTop: '18px',
+              borderTop: '1px solid rgba(148, 163, 184, 0.16)',
+              fontSize: '12px',
+              color: '#64748b',
+            }}
+          >
+            © {new Date().getFullYear()} Inversiones Gama SpA — Gama Seguridad
+          </div>
+        </div>
+      </main>
+    )
+  }
+
   const marketingConfig = await getLandingMarketingConfig()
   const servicios = getAllServicios()
   const rmComunas = getComunasByRegion('rm')
