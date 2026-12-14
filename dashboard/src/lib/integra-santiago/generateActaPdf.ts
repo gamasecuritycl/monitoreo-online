@@ -74,7 +74,7 @@ export function generateIntegraActaPdf(garden: IntegraGarden): void {
   doc.setFont('helvetica', 'bold')
   doc.text('Enlace 4G / SIM:', margin + 3, y + 23.5)
   doc.setFont('helvetica', 'normal')
-  doc.text(`${simLabel}${garden.simIccid ? ' · ICCID: ' + garden.simIccid : ''}`, margin + 34, y + 23.5)
+  doc.text(`${simLabel}${garden.simIccid ? ' · N° de Chip: ' + garden.simIccid : ''}`, margin + 34, y + 23.5)
 
   y += 32
 

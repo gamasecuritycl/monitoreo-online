@@ -16,7 +16,7 @@ export function exportGardensToExcel(gardens: IntegraGarden[]): void {
     Estado: g.estado,
     Cuadrilla: g.cuadrillaAsignada,
     Tipo_SIM: g.simTipo,
-    SIM_ICCID: g.simIccid,
+    Numero_de_Chip: g.simIccid,
     Correos_App_Click: g.correosAppClick || '',
     App_Click_Habilitada: g.appClickHabilitada ? 'SI' : 'PENDIENTE',
     Google_Maps: g.googleMapsUrl,

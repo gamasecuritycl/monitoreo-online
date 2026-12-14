@@ -2331,7 +2331,7 @@ export default function IntegraSantiagoHub() {
                       `CENTRO GESTOR: ${g.centroGestor || '-'}`,
                       `DIRECCIÓN: ${g.direccion}, ${g.comuna}`,
                       `GOOGLE MAPS: ${g.googleMapsUrl}`,
-                      `SIM 4G: ${g.simTipo === 'multicarrier_silia_230' ? 'Multicarrier' : 'SIM Gama'} · ICCID: ${g.simIccid || '-'}`,
+                      `SIM 4G: ${g.simTipo === 'multicarrier_silia_230' ? 'Multicarrier' : 'SIM Gama'} · N° de Chip: ${g.simIccid || '-'}`,
                       `PAZ CIUDADANA: ${g.seguridadCiudadanaNombre} (${g.seguridadCiudadanaFono})`,
                       `CARABINEROS: ${g.comisariaJurisdiccional} · Cuadrante: ${g.planCuadrante || '-'} ${g.planCuadranteFono || ''}`,
                       `PALABRA VERIFICACIÓN (opcional): ${g.palabraVerificacion || 'No requerida'}`,
@@ -2437,7 +2437,7 @@ export default function IntegraSantiagoHub() {
                             <div style={{ fontWeight: 800, color: '#0b2545', marginBottom: '3px' }}>Datos Técnicos Scorpion</div>
                             <div><strong>N° Abonado:</strong> {g.numeroAbonado || <span style={{ color: '#b45309' }}>Por asignar</span>}</div>
                             <div><strong>MAC Panel:</strong> {g.acta?.panelSerial || <span style={{ color: '#64748b' }}>Pendiente</span>}</div>
-                            <div><strong>SIM ICCID:</strong> {g.simIccid || '-'}</div>
+                            <div><strong>Número de Chip:</strong> {g.simIccid || '-'}</div>
                           </div>
                           <div>
                             <div style={{ fontWeight: 800, color: '#0b2545', marginBottom: '3px' }}>Despacho Jurisdiccional</div>
@@ -2693,11 +2693,11 @@ export default function IntegraSantiagoHub() {
                           </select>
                         </div>
                         <div>
-                          <label className="is-label">ICCID / Fono SIM</label>
+                          <label className="is-label">Número de Chip</label>
                           <input
                             value={draftGarden.simIccid}
                             onChange={(e) => setDraftGarden({ ...draftGarden, simIccid: e.target.value })}
-                            placeholder="ICCID"
+                            placeholder="Ej. +56 9 XXXX XXXX / N° de Chip"
                             className="is-input"
                           />
                         </div>
