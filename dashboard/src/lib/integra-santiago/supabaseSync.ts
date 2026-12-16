@@ -1,11 +1,12 @@
 import { supabase } from '@/lib/supabase'
 import { INITIAL_INTEGRA_GARDENS } from './gardensData'
-import type { IntegraGarden, ShoppingExpenseItem, SiliaInventoryItem } from './types'
+import type { IntegraGarden, PreconfiguredKit, ShoppingExpenseItem, SiliaInventoryItem } from './types'
 
 const GARDENS_TABLE = 'integra_santiago_gardens'
 const SILIA_TABLE = 'integra_santiago_silia'
 const SHOPPING_CLOUD_ID = '__ADMIN_COMPRAS_GASTOS__'
 const AI_MEMORY_CLOUD_ID = '__ADMIN_IA_MEMORIA__'
+const KITS_CLOUD_ID = '__ADMIN_PRECONFIGURED_KITS__'
 
 export interface AiMemoryNote {
   id: string
@@ -19,6 +20,7 @@ export interface CloudSyncResult {
   siliaItems: SiliaInventoryItem[]
   shoppingItems?: ShoppingExpenseItem[]
   aiMemory?: AiMemoryNote[]
+  preconfiguredKits?: PreconfiguredKit[]
   error?: string
 }
 
@@ -86,12 +88,17 @@ export async function loadCloudIntegraState(): Promise<CloudSyncResult> {
       aiMemoryRow?.data && Array.isArray((aiMemoryRow.data as { notes?: AiMemoryNote[] }).notes)
         ? (aiMemoryRow.data as { notes: AiMemoryNote[] }).notes
         : undefined
+    const kitsRow = rawSiliaRows.find((r) => r.id === KITS_CLOUD_ID)
+    const preconfiguredKits: PreconfiguredKit[] | undefined =
+      kitsRow?.data && Array.isArray((kitsRow.data as { kits?: PreconfiguredKit[] }).kits)
+        ? (kitsRow.data as { kits: PreconfiguredKit[] }).kits
+        : undefined
     const siliaItems: SiliaInventoryItem[] = rawSiliaRows
-      .filter((r) => r.id !== SHOPPING_CLOUD_ID && r.id !== AI_MEMORY_CLOUD_ID)
+      .filter((r) => r.id !== SHOPPING_CLOUD_ID && r.id !== AI_MEMORY_CLOUD_ID && r.id !== KITS_CLOUD_ID)
       .map((r) => r.data as SiliaInventoryItem)
       .filter(Boolean)
 
-    return { online: true, gardens, siliaItems, shoppingItems, aiMemory }
+    return { online: true, gardens, siliaItems, shoppingItems, aiMemory, preconfiguredKits }
   } catch (err) {
     return {
       online: false,
@@ -166,6 +173,22 @@ export async function saveCloudAiMemory(notes: AiMemoryNote[]): Promise<boolean>
       {
         id: AI_MEMORY_CLOUD_ID,
         data: { notes },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    )
+    return !error
+  } catch {
+    return false
+  }
+}
+
+export async function saveCloudPreconfiguredKits(kits: PreconfiguredKit[]): Promise<boolean> {
+  try {
+    const { error } = await supabase.from(SILIA_TABLE).upsert(
+      {
+        id: KITS_CLOUD_ID,
+        data: { kits },
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }

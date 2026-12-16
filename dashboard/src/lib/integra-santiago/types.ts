@@ -117,3 +117,13 @@ export interface ShoppingExpenseItem {
   createdAt: string
 }
 
+export interface PreconfiguredKit {
+  id: string
+  abonado: string // Ej. C701 (normalizado mayúsculas)
+  simTipo: SimType
+  simIccid: string // Ej. +56 926714536 (Chip 8956253011600015008)
+  panelMac: string // MAC Panel Vetti (opcional en taller)
+  notas?: string
+  createdAt: string
+}
+

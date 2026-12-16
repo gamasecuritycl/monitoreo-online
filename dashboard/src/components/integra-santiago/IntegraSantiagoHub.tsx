@@ -48,6 +48,7 @@ import {
   loadCloudIntegraState,
   saveCloudAiMemory,
   saveCloudGarden,
+  saveCloudPreconfiguredKits,
   saveCloudShoppingList,
   saveCloudSiliaItem,
 } from '@/lib/integra-santiago/supabaseSync'
@@ -57,6 +58,7 @@ import type {
   GardenPriority,
   GardenStatus,
   IntegraGarden,
+  PreconfiguredKit,
   ShoppingExpenseItem,
   SiliaInventoryItem,
   SiliaItemStatus,
@@ -206,7 +208,22 @@ export default function IntegraSantiagoHub() {
   const [adminInput, setAdminInput] = useState('')
   const [authError, setAuthError] = useState('')
 
-  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia' | 'central'>('jardines')
+  const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia' | 'central' | 'kits'>('jardines')
+  const [preconfiguredKits, setPreconfiguredKits] = useState<PreconfiguredKit[]>([])
+  const [kitsSearch, setKitsSearch] = useState('')
+  const [newKitForm, setNewKitForm] = useState<{
+    abonado: string
+    simTipo: SimType
+    simIccid: string
+    panelMac: string
+    notas: string
+  }>({
+    abonado: '',
+    simTipo: 'propia_1100',
+    simIccid: '',
+    panelMac: '',
+    notas: '',
+  })
   const [centralFilter, setCentralFilter] = useState<'pendientes' | 'ingresados' | 'todos'>('pendientes')
   const [centralSearch, setCentralSearch] = useState('')
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
@@ -296,6 +313,9 @@ export default function IntegraSantiagoHub() {
       }
       if (res.aiMemory) {
         setAiMemory(res.aiMemory)
+      }
+      if (res.preconfiguredKits) {
+        setPreconfiguredKits(res.preconfiguredKits)
       }
       if (!silent) showToast('Sincronizado con la nube (Supabase).')
     } else if (!silent) {
@@ -1133,6 +1153,16 @@ export default function IntegraSantiagoHub() {
                   <Building2 size={17} /> 102 Jardines
                 </span>
                 <span className="is-sidebar-pill">{stats.instalados}/102</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('kits')}
+                className={`is-sidebar-btn ${activeTab === 'kits' ? 'active' : ''}`}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <Package size={17} color="#34d399" /> Kits Listos (Taller)
+                </span>
+                <span className="is-sidebar-pill">{preconfiguredKits.length}</span>
               </button>
               <button
                 type="button"
@@ -2593,9 +2623,45 @@ export default function IntegraSantiagoHub() {
                             <input
                               defaultValue={g.numeroAbonado}
                               onBlur={(e) => {
-                                const val = e.target.value.trim()
+                                const val = e.target.value.trim().toUpperCase()
                                 if (val !== g.numeroAbonado) {
-                                  quickUpdateGarden(g.id, { numeroAbonado: val }, `Abonado ${val} asignado a ${g.nombre}.`)
+                                  const matchedKit = preconfiguredKits.find(
+                                    (k) => k.abonado.trim().toUpperCase() === val
+                                  )
+                                  if (matchedKit) {
+                                    quickUpdateGarden(
+                                      g.id,
+                                      {
+                                        numeroAbonado: val,
+                                        simTipo: matchedKit.simTipo,
+                                        simIccid: matchedKit.simIccid,
+                                        ...(matchedKit.panelMac
+                                          ? {
+                                              acta: {
+                                                fechaInstalacion: g.acta?.fechaInstalacion || new Date().toISOString().slice(0, 10),
+                                                tecnicos: g.acta?.tecnicos || '',
+                                                panelSerial: g.acta?.panelSerial || matchedKit.panelMac,
+                                                camara1Serial: g.acta?.camara1Serial || '',
+                                                camara2Serial: g.acta?.camara2Serial || '',
+                                                sd1Info: g.acta?.sd1Info || '',
+                                                sd2Info: g.acta?.sd2Info || '',
+                                                receptorNombre: g.acta?.receptorNombre || '',
+                                                receptorCargo: g.acta?.receptorCargo || 'Directora Jardín Infantil',
+                                                receptorRut: g.acta?.receptorRut || '',
+                                                observaciones: g.acta?.observaciones || '',
+                                                requiereAdicionales: Boolean(g.acta?.requiereAdicionales),
+                                                detalleAdicionales: g.acta?.detalleAdicionales || '',
+                                                firmaDataUrl: g.acta?.firmaDataUrl || '',
+                                                fotos: g.acta?.fotos || [],
+                                              },
+                                            }
+                                          : {}),
+                                      },
+                                      `Kit ${val} vinculado automáticamente a ${g.nombre} (Chip + MAC).`
+                                    )
+                                  } else {
+                                    quickUpdateGarden(g.id, { numeroAbonado: val }, `Abonado ${val} asignado a ${g.nombre}.`)
+                                  }
                                 }
                               }}
                               placeholder="Ej. C780"
@@ -2610,6 +2676,262 @@ export default function IntegraSantiagoHub() {
                 </div>
               )
             })()}
+          </div>
+        )}
+
+        {/* TAB KITS PRE-CONFIGURADOS (TALLER: ABONADO -> CHIP + MAC) */}
+        {activeTab === 'kits' && isAdmin && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="is-panel" style={{ background: '#ecfdf5', borderColor: '#6ee7b7', padding: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <div>
+                  <h2 style={{ fontSize: '19px', fontWeight: 800, color: '#065f46', margin: 0 }}>
+                    Kits Pre-configurados en Taller (Abonado → Número de Chip + MAC)
+                  </h2>
+                  <p style={{ fontSize: '13.5px', color: '#047857', marginTop: '4px', marginBottom: 0 }}>
+                    Carga aquí cada equipo que dejan armado con chip pre-instalado y abonado listo. En terreno, cuando cualquier cuadrilla ingrese ese <strong>N° de Abonado</strong> en un jardín, se rellenará automáticamente el <strong>Número de Chip</strong> y la <strong>MAC del Panel</strong>.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <span className="is-badge is-badge-instalado" style={{ fontSize: '13px', padding: '6px 12px' }}>
+                    Disponibles: {preconfiguredKits.filter((k) => !gardens.some((g) => (g.numeroAbonado || '').trim().toUpperCase() === k.abonado.trim().toUpperCase())).length}
+                  </span>
+                  <span className="is-badge is-badge-proceso" style={{ fontSize: '13px', padding: '6px 12px' }}>
+                    Vinculados a Jardín: {preconfiguredKits.filter((k) => gardens.some((g) => (g.numeroAbonado || '').trim().toUpperCase() === k.abonado.trim().toUpperCase())).length}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="is-panel" style={{ padding: '16px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0b2545', marginTop: 0, marginBottom: '12px' }}>
+                + Registrar Nuevo Kit Pre-configurado
+              </h3>
+              <div className="is-form-grid-2">
+                <div>
+                  <label className="is-label">N° de Abonado (Scorpion) *</label>
+                  <input
+                    value={newKitForm.abonado}
+                    onChange={(e) => setNewKitForm({ ...newKitForm, abonado: e.target.value.toUpperCase() })}
+                    placeholder="Ej. C701"
+                    className="is-input"
+                  />
+                </div>
+                <div>
+                  <label className="is-label">Tipo SIM 4G</label>
+                  <select
+                    value={newKitForm.simTipo}
+                    onChange={(e) => setNewKitForm({ ...newKitForm, simTipo: e.target.value as SimType })}
+                    className="is-select"
+                  >
+                    <option value="propia_1100">SIM Gama Alai ($1.100+IVA · Stock 160)</option>
+                    <option value="multicarrier_silia_230">Multicarrier Silia (Manual)</option>
+                    <option value="otra_manual">Otra / Ingreso manual</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="is-label">
+                    {newKitForm.simTipo === 'propia_1100'
+                      ? 'Número de Chip * (últimos dígitos o teléfono Alai)'
+                      : 'Número de Chip * (ingreso manual)'}
+                  </label>
+                  <input
+                    value={newKitForm.simIccid}
+                    onChange={(e) => setNewKitForm({ ...newKitForm, simIccid: e.target.value })}
+                    placeholder={
+                      newKitForm.simTipo === 'propia_1100'
+                        ? 'Ej. 15008 o 926714536 (cruza automático)'
+                        : 'Ingresa manualmente N° de chip o teléfono'
+                    }
+                    className="is-input"
+                  />
+                  {(() => {
+                    if (newKitForm.simTipo !== 'propia_1100') return null
+                    const matched = lookupSimEntry(newKitForm.simIccid)
+                    const alreadyFormatted = matched && newKitForm.simIccid === formatSimValue(matched)
+                    const suggestions = !alreadyFormatted ? searchSimCatalog(newKitForm.simIccid, 5) : []
+                    const findUsedKit = (chip: string, num: string) =>
+                      preconfiguredKits.find(
+                        (k) => normalizeDigits(k.simIccid).includes(chip) || normalizeDigits(k.simIccid).includes(num)
+                      )
+                    return (
+                      <>
+                        {matched && (
+                          <div style={{ marginTop: '6px', padding: '6px 10px', borderRadius: '8px', background: '#ecfdf5', border: '1px solid #a7f3d0', fontSize: '12px', color: '#065f46', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span>
+                              <strong>✅ Alai:</strong> +56 {matched.numero} · Chip ...{matched.chip.slice(-6)}
+                            </span>
+                            {!alreadyFormatted && (
+                              <button
+                                type="button"
+                                onClick={() => setNewKitForm({ ...newKitForm, simIccid: formatSimValue(matched) })}
+                                style={{ background: '#059669', color: '#fff', border: 'none', borderRadius: '6px', padding: '3px 9px', fontSize: '11.5px', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                Aplicar ambos
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        {suggestions.length > 0 && (
+                          <div style={{ marginTop: '5px', border: '1px solid #cbd5e1', borderRadius: '8px', background: '#fff', overflow: 'hidden' }}>
+                            {suggestions.map((s) => {
+                              const usedInKit = findUsedKit(s.chip, s.numero)
+                              return (
+                                <button
+                                  key={s.chip}
+                                  type="button"
+                                  onClick={() => setNewKitForm({ ...newKitForm, simIccid: formatSimValue(s) })}
+                                  style={{ width: '100%', textAlign: 'left', padding: '7px 10px', border: 'none', borderTop: '1px solid #e2e8f0', background: usedInKit ? '#fffbeb' : '#fff', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}
+                                >
+                                  <span><strong>+56 {s.numero}</strong> · Chip ...{s.chip.slice(-6)}</span>
+                                  {usedInKit && <span style={{ color: '#92400e', fontWeight: 700 }}>Ya en {usedInKit.abonado}</span>}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </>
+                    )
+                  })()}
+                </div>
+                <div>
+                  <label className="is-label">MAC Panel Vetti (opcional en taller)</label>
+                  <input
+                    value={newKitForm.panelMac}
+                    onChange={(e) => setNewKitForm({ ...newKitForm, panelMac: e.target.value.toUpperCase() })}
+                    placeholder="Ej. AA:BB:CC:11:22:33"
+                    className="is-input"
+                  />
+                </div>
+              </div>
+              <div style={{ marginTop: '12px', display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ab = newKitForm.abonado.trim().toUpperCase()
+                    let chipVal = newKitForm.simIccid.trim()
+                    if (!ab || !chipVal) {
+                      showToast('Ingresa al menos N° de Abonado y Número de Chip.')
+                      return
+                    }
+                    if (newKitForm.simTipo === 'propia_1100') {
+                      const m = lookupSimEntry(chipVal)
+                      if (m) chipVal = formatSimValue(m)
+                    }
+                    const existingIdx = preconfiguredKits.findIndex((k) => k.abonado.trim().toUpperCase() === ab)
+                    const entry: PreconfiguredKit = {
+                      id: existingIdx >= 0 ? preconfiguredKits[existingIdx].id : `kit-${Date.now()}`,
+                      abonado: ab,
+                      simTipo: newKitForm.simTipo,
+                      simIccid: chipVal,
+                      panelMac: newKitForm.panelMac.trim().toUpperCase(),
+                      notas: newKitForm.notas.trim(),
+                      createdAt: new Date().toISOString(),
+                    }
+                    const next =
+                      existingIdx >= 0
+                        ? preconfiguredKits.map((k, i) => (i === existingIdx ? entry : k))
+                        : [entry, ...preconfiguredKits]
+                    setPreconfiguredKits(next)
+                    void saveCloudPreconfiguredKits(next)
+                    setNewKitForm({ abonado: '', simTipo: newKitForm.simTipo, simIccid: '', panelMac: '', notas: '' })
+                    showToast(`Kit ${ab} guardado en la nube y listo para auto-vincular en terreno.`)
+                  }}
+                  className="is-btn is-btn-green"
+                >
+                  <Plus size={18} /> Guardar Kit Listo
+                </button>
+              </div>
+            </div>
+
+            <div className="is-panel" style={{ padding: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0b2545', margin: 0 }}>
+                  Pool de Kits Pre-configurados ({preconfiguredKits.length})
+                </h3>
+                <input
+                  value={kitsSearch}
+                  onChange={(e) => setKitsSearch(e.target.value)}
+                  placeholder="Filtrar por Abonado, Chip o MAC..."
+                  className="is-input"
+                  style={{ maxWidth: '280px' }}
+                />
+              </div>
+              {preconfiguredKits.length === 0 ? (
+                <div style={{ padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+                  Aún no hay kits pre-configurados cargados. Registra el primero arriba (ej. <strong>C701</strong> + últimos dígitos del chip Alai).
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {preconfiguredKits
+                    .filter((k) => {
+                      const q = kitsSearch.trim().toLowerCase()
+                      if (!q) return true
+                      return (
+                        k.abonado.toLowerCase().includes(q) ||
+                        k.simIccid.toLowerCase().includes(q) ||
+                        k.panelMac.toLowerCase().includes(q)
+                      )
+                    })
+                    .map((k) => {
+                      const linkedGarden = gardens.find(
+                        (g) => (g.numeroAbonado || '').trim().toUpperCase() === k.abonado.trim().toUpperCase()
+                      )
+                      return (
+                        <div
+                          key={k.id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '10px',
+                            flexWrap: 'wrap',
+                            padding: '10px 12px',
+                            borderRadius: '10px',
+                            border: linkedGarden ? '1px solid #c7d2fe' : '1px solid #a7f3d0',
+                            background: linkedGarden ? '#eef2ff' : '#f0fdf4',
+                          }}
+                        >
+                          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                            <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '15px', color: '#0b2545', background: '#fff', padding: '4px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+                              {k.abonado}
+                            </span>
+                            <div style={{ fontSize: '13px', color: '#1e293b' }}>
+                              <div><strong>Chip:</strong> {k.simIccid}</div>
+                              {k.panelMac && <div><strong>MAC Panel:</strong> <span style={{ fontFamily: 'monospace' }}>{k.panelMac}</span></div>}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                            {linkedGarden ? (
+                              <span className="is-badge is-badge-proceso" style={{ fontSize: '12px' }}>
+                                Instalado en #{linkedGarden.numero} {linkedGarden.nombre}
+                              </span>
+                            ) : (
+                              <span className="is-badge is-badge-instalado" style={{ fontSize: '12px' }}>
+                                Disponible en Taller
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const next = preconfiguredKits.filter((x) => x.id !== k.id)
+                                setPreconfiguredKits(next)
+                                void saveCloudPreconfiguredKits(next)
+                                showToast(`Kit ${k.abonado} eliminado del pool.`)
+                              }}
+                              className="is-btn is-btn-light"
+                              style={{ minHeight: '34px', padding: '5px 8px', color: '#be123c' }}
+                              title="Eliminar kit"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                </div>
+              )}
+            </div>
           </div>
         )}
           </div>
@@ -2661,11 +2983,154 @@ export default function IntegraSantiagoHub() {
                       <label className="is-label">N° Abonado (Manual · Scorpion)</label>
                       <input
                         value={draftGarden.numeroAbonado}
-                        onChange={(e) => setDraftGarden({ ...draftGarden, numeroAbonado: e.target.value })}
-                        placeholder="Ej. 4501"
-                        inputMode="numeric"
+                        onChange={(e) => {
+                          const rawAb = e.target.value.toUpperCase()
+                          const cleanAb = rawAb.trim()
+                          const matchedKit = preconfiguredKits.find(
+                            (k) => k.abonado.trim().toUpperCase() === cleanAb
+                          )
+                          if (matchedKit) {
+                            setDraftGarden({
+                              ...draftGarden,
+                              numeroAbonado: rawAb,
+                              simTipo: matchedKit.simTipo,
+                              simIccid: matchedKit.simIccid,
+                            })
+                            if (matchedKit.panelMac && !draftActa.panelSerial) {
+                              setDraftActa((prev) => ({ ...prev, panelSerial: matchedKit.panelMac }))
+                            }
+                          } else {
+                            setDraftGarden({ ...draftGarden, numeroAbonado: rawAb })
+                          }
+                        }}
+                        placeholder="Ej. C701 (auto-asocia Chip y MAC del Taller)"
                         className="is-input"
                       />
+                      {(() => {
+                        const ab = (draftGarden.numeroAbonado || '').trim().toUpperCase()
+                        const matchedKit = ab
+                          ? preconfiguredKits.find((k) => k.abonado.trim().toUpperCase() === ab)
+                          : undefined
+                        const dupAbGarden = ab
+                          ? gardens.find(
+                              (other) =>
+                                other.id !== draftGarden.id &&
+                                (other.numeroAbonado || '').trim().toUpperCase() === ab
+                            )
+                          : undefined
+                        const kitSuggestions =
+                          !matchedKit && ab.length >= 1
+                            ? preconfiguredKits
+                                .filter((k) => k.abonado.trim().toUpperCase().includes(ab))
+                                .slice(0, 5)
+                            : []
+
+                        return (
+                          <>
+                            {matchedKit && (
+                              <div
+                                style={{
+                                  marginTop: '5px',
+                                  padding: '6px 9px',
+                                  borderRadius: '8px',
+                                  background: dupAbGarden ? '#fef2f2' : '#ecfdf5',
+                                  border: dupAbGarden ? '1px solid #fecaca' : '1px solid #a7f3d0',
+                                  fontSize: '12px',
+                                  color: dupAbGarden ? '#991b1b' : '#065f46',
+                                }}
+                              >
+                                <strong>
+                                  {dupAbGarden
+                                    ? `⚠️ Abonado ${matchedKit.abonado} ya asignado a #${dupAbGarden.numero} ${dupAbGarden.nombre}`
+                                    : `✅ Kit ${matchedKit.abonado} vinculado desde Taller`}
+                                </strong>
+                                <div>
+                                  Chip: <strong>{matchedKit.simIccid}</strong>
+                                  {matchedKit.panelMac ? ` · MAC: ${matchedKit.panelMac}` : ''}
+                                </div>
+                              </div>
+                            )}
+                            {!matchedKit && dupAbGarden && (
+                              <div
+                                style={{
+                                  marginTop: '5px',
+                                  padding: '6px 9px',
+                                  borderRadius: '8px',
+                                  background: '#fef2f2',
+                                  border: '1px solid #fecaca',
+                                  fontSize: '12px',
+                                  color: '#991b1b',
+                                  fontWeight: 700,
+                                }}
+                              >
+                                ⚠️ El abonado {ab} ya está asignado a #{dupAbGarden.numero} {dupAbGarden.nombre}
+                              </div>
+                            )}
+                            {kitSuggestions.length > 0 && (
+                              <div
+                                style={{
+                                  marginTop: '5px',
+                                  border: '1px solid #cbd5e1',
+                                  borderRadius: '8px',
+                                  background: '#fff',
+                                  overflow: 'hidden',
+                                }}
+                              >
+                                <div style={{ padding: '4px 9px', background: '#f1f5f9', fontSize: '11px', fontWeight: 700, color: '#475569' }}>
+                                  Kits Listos en Taller (toca para vincular automático):
+                                </div>
+                                {kitSuggestions.map((k) => {
+                                  const usedIn = gardens.find(
+                                    (other) =>
+                                      other.id !== draftGarden.id &&
+                                      (other.numeroAbonado || '').trim().toUpperCase() === k.abonado.trim().toUpperCase()
+                                  )
+                                  return (
+                                    <button
+                                      key={k.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setDraftGarden({
+                                          ...draftGarden,
+                                          numeroAbonado: k.abonado,
+                                          simTipo: k.simTipo,
+                                          simIccid: k.simIccid,
+                                        })
+                                        if (k.panelMac) {
+                                          setDraftActa((prev) => ({ ...prev, panelSerial: k.panelMac }))
+                                        }
+                                      }}
+                                      style={{
+                                        width: '100%',
+                                        textAlign: 'left',
+                                        padding: '7px 9px',
+                                        border: 'none',
+                                        borderTop: '1px solid #e2e8f0',
+                                        background: usedIn ? '#fffbeb' : '#fff',
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        fontSize: '12px',
+                                      }}
+                                    >
+                                      <span>
+                                        <strong style={{ fontFamily: 'monospace' }}>{k.abonado}</strong> · {k.simIccid}
+                                      </span>
+                                      {usedIn ? (
+                                        <span style={{ color: '#92400e', fontWeight: 700 }}>Ya en #{usedIn.numero}</span>
+                                      ) : (
+                                        <span style={{ color: '#047857', fontWeight: 700 }}>Disponible</span>
+                                      )}
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            )}
+                          </>
+                        )
+                      })()}
                     </div>
                     <div>
                       <label className="is-label">Centro Gestor Integra</label>
@@ -3665,6 +4130,13 @@ export default function IntegraSantiagoHub() {
           >
             <Building2 size={19} />
             Jardines
+          </button>
+          <button
+            onClick={() => setActiveTab('kits')}
+            className={`is-bottom-btn ${activeTab === 'kits' ? 'active' : ''}`}
+          >
+            <Package size={19} />
+            Kits
           </button>
           <button
             onClick={() => setActiveTab('compras')}
