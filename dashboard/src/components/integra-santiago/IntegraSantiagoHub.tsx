@@ -67,6 +67,7 @@ import type {
   ZoneEntry,
 } from '@/lib/integra-santiago/types'
 import SignaturePad from './SignaturePad'
+import LiveSignalsMonitor from './LiveSignalsMonitor'
 import './integraSantiago.css'
 
 const STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v2'
@@ -3675,7 +3676,7 @@ export default function IntegraSantiagoHub() {
                           <Signal size={17} /> Prueba de Señales a Central de Monitoreo (Scorpion)
                         </h3>
                         <p style={{ fontSize: '12.5px', color: '#334155', margin: '3px 0 0' }}>
-                          Confirma con Central (Tamara / monitora de turno) que las señales de armado, desarmado y zonas llegaron OK antes de retirarse.
+                          Visualiza en vivo las señales reales que llegan a Monitoreo Online para este abonado (actualización automática cada 5s) sin tener que llamar a Central.
                         </p>
                       </div>
                       <label
@@ -3710,6 +3711,17 @@ export default function IntegraSantiagoHub() {
                           : 'Pendiente confirmar señales en Central'}
                       </label>
                     </div>
+                    <LiveSignalsMonitor
+                      cuenta={draftGarden.numeroAbonado}
+                      confirmed={!!draftGarden.senalesMonitoreoConfirmadas}
+                      onConfirm={(ok) =>
+                        setDraftGarden({
+                          ...draftGarden,
+                          senalesMonitoreoConfirmadas: ok,
+                          senalesVerificadasAt: ok ? new Date().toISOString() : undefined,
+                        })
+                      }
+                    />
                   </div>
 
                   <div className="is-section-box">
