@@ -658,6 +658,21 @@ export default function IntegraSantiagoHub() {
 
   const saveDraftGarden = (markInstalled = false) => {
     if (!draftGarden) return
+    if (markInstalled) {
+      const recName = (draftGarden.acta?.receptorNombre || '').trim()
+      const recCargo = (draftGarden.acta?.receptorCargo || '').trim()
+      const firma = (draftGarden.acta?.firmaDataUrl || '').trim()
+      if (recName.length < 3 || recCargo.length < 2) {
+        setDrawerTab('acta')
+        showToast('EXCLUYENTE: Debes ingresar el Nombre Completo y Cargo (Directora / Encargada) antes de firmar y cerrar.')
+        return
+      }
+      if (!firma) {
+        setDrawerTab('acta')
+        showToast('EXCLUYENTE: Falta la Firma Digital en pantalla de quien recibe conforme.')
+        return
+      }
+    }
     const updated: IntegraGarden = {
       ...draftGarden,
       estado: markInstalled ? 'instalado' : draftGarden.estado,
@@ -3972,7 +3987,7 @@ export default function IntegraSantiagoHub() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
                     <div>
-                      <label className="is-label">Nombre Receptor (Directora / Apertura) *</label>
+                      <label className="is-label">Nombre Completo quien recibe * (Excluyente)</label>
                       <input
                         value={draftGarden.acta?.receptorNombre || ''}
                         onChange={(e) =>
@@ -3981,11 +3996,12 @@ export default function IntegraSantiagoHub() {
                             acta: { ...(draftGarden.acta || EMPTY_ACTA), receptorNombre: e.target.value },
                           })
                         }
+                        placeholder="Ej. María González Pérez"
                         className="is-input"
                       />
                     </div>
                     <div>
-                      <label className="is-label">Cargo</label>
+                      <label className="is-label">Cargo / Encargada * (Excluyente)</label>
                       <input
                         value={draftGarden.acta?.receptorCargo || ''}
                         onChange={(e) =>
@@ -3994,6 +4010,7 @@ export default function IntegraSantiagoHub() {
                             acta: { ...(draftGarden.acta || EMPTY_ACTA), receptorCargo: e.target.value },
                           })
                         }
+                        placeholder="Ej. Directora / Encargada de Jardín"
                         className="is-input"
                       />
                     </div>
@@ -4079,6 +4096,12 @@ export default function IntegraSantiagoHub() {
 
                   <SignaturePad
                     value={draftGarden.acta?.firmaDataUrl || ''}
+                    signerName={draftGarden.acta?.receptorNombre || ''}
+                    signerRole={draftGarden.acta?.receptorCargo || ''}
+                    locked={
+                      (draftGarden.acta?.receptorNombre || '').trim().length < 3 ||
+                      (draftGarden.acta?.receptorCargo || '').trim().length < 2
+                    }
                     onChange={(dataUrl) =>
                       setDraftGarden({
                         ...draftGarden,
