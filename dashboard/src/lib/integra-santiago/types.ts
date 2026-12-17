@@ -47,6 +47,7 @@ export interface IntegraGarden {
   prioridad: GardenPriority
   estado: GardenStatus
   cuadrillaAsignada: string
+  instaladoPorCuadrilla?: string
   // SIM / Conectividad & App Click
   simTipo: SimType
   simIccid: string

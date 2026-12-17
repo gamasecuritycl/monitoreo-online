@@ -74,6 +74,12 @@ const STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v2'
 const LEGACY_STORAGE_GARDENS_KEY = 'gama_integra_santiago_gardens_v1'
 const STORAGE_SILIA_KEY = 'gama_integra_santiago_silia_v1'
 const AUTH_SESSION_KEY = 'gama_integra_santiago_role_v1'
+const CUADRILLA_SESSION_KEY = 'gama_integra_santiago_cuadrilla_v1'
+const CUADRILLA_PRESETS = [
+  'Cuadrilla 1 — Tomás / Andrés (Gama)',
+  'Cuadrilla 2 — Sebastián Torres',
+  'Cuadrilla 3 — Apoyo Terreno',
+]
 const STORAGE_REPORTS_KEY = 'gama_integra_santiago_reports_v1'
 const STORAGE_SHOPPING_KEY = 'gama_integra_santiago_shopping_v1'
 const STORAGE_AI_MEM_KEY = 'gama_integra_santiago_ai_mem_v1'
@@ -205,6 +211,9 @@ function compressImageToDataUrl(file: File): Promise<string> {
 
 export default function IntegraSantiagoHub() {
   const [userRole, setUserRole] = useState<'admin' | 'cuadrilla' | 'central' | null>(null)
+  const [loggedCuadrilla, setLoggedCuadrilla] = useState<string>('')
+  const [cuadrillaSelection, setCuadrillaSelection] = useState<string>(CUADRILLA_PRESETS[0])
+  const [customCuadrillaInput, setCustomCuadrillaInput] = useState<string>('')
   const [authReady, setAuthReady] = useState(false)
   const [adminInput, setAdminInput] = useState('')
   const [authError, setAuthError] = useState('')
@@ -333,6 +342,19 @@ export default function IntegraSantiagoHub() {
   useEffect(() => {
     try {
       const savedRole = sessionStorage.getItem(AUTH_SESSION_KEY)
+      const savedCrew =
+        sessionStorage.getItem(CUADRILLA_SESSION_KEY) ||
+        localStorage.getItem(CUADRILLA_SESSION_KEY) ||
+        ''
+      if (savedCrew) {
+        setLoggedCuadrilla(savedCrew)
+        if (CUADRILLA_PRESETS.includes(savedCrew)) {
+          setCuadrillaSelection(savedCrew)
+        } else {
+          setCuadrillaSelection('__OTRA__')
+          setCustomCuadrillaInput(savedCrew)
+        }
+      }
       if (savedRole === 'admin' || savedRole === 'cuadrilla' || savedRole === 'central') {
         setUserRole(savedRole)
         if (savedRole === 'central') setActiveTab('central')
@@ -414,7 +436,20 @@ export default function IntegraSantiagoHub() {
   }
 
   const handleGuestLogin = () => {
+    const chosen =
+      cuadrillaSelection === '__OTRA__' ? customCuadrillaInput.trim() : cuadrillaSelection.trim()
+    if (!chosen || chosen.length < 2) {
+      setAuthError('Selecciona o escribe el nombre de tu cuadrilla antes de ingresar.')
+      return
+    }
     sessionStorage.setItem(AUTH_SESSION_KEY, 'cuadrilla')
+    sessionStorage.setItem(CUADRILLA_SESSION_KEY, chosen)
+    try {
+      localStorage.setItem(CUADRILLA_SESSION_KEY, chosen)
+    } catch {
+      // ignore
+    }
+    setLoggedCuadrilla(chosen)
     setUserRole('cuadrilla')
     setActiveTab('jardines')
     setAuthError('')
@@ -441,7 +476,9 @@ export default function IntegraSantiagoHub() {
 
   const handleLogout = () => {
     sessionStorage.removeItem(AUTH_SESSION_KEY)
+    sessionStorage.removeItem(CUADRILLA_SESSION_KEY)
     setUserRole(null)
+    setLoggedCuadrilla('')
     setSelectedId(null)
     setDraftGarden(null)
     setActiveTab('jardines')
@@ -649,11 +686,15 @@ export default function IntegraSantiagoHub() {
   const openGarden = (g: IntegraGarden, tab: 'ficha' | 'acta' = 'ficha') => {
     setSelectedId(g.id)
     setDrawerTab(tab)
+    const baseActa = g.acta ? { ...g.acta, fotos: [...g.acta.fotos] } : { ...EMPTY_ACTA }
+    if (!baseActa.tecnicos.trim() && loggedCuadrilla) {
+      baseActa.tecnicos = loggedCuadrilla
+    }
     setDraftGarden({
       ...g,
       zonas: g.zonas.map((z) => ({ ...z })),
       contactos: g.contactos.map((c) => ({ ...c })),
-      acta: g.acta ? { ...g.acta, fotos: [...g.acta.fotos] } : { ...EMPTY_ACTA },
+      acta: baseActa,
     })
   }
 
@@ -674,9 +715,19 @@ export default function IntegraSantiagoHub() {
         return
       }
     }
+    const finalTecnicos =
+      (draftGarden.acta?.tecnicos || '').trim() ||
+      loggedCuadrilla ||
+      (userRole === 'admin' ? 'Administración Gama' : '')
     const updated: IntegraGarden = {
       ...draftGarden,
       estado: markInstalled ? 'instalado' : draftGarden.estado,
+      instaladoPorCuadrilla: markInstalled
+        ? finalTecnicos || draftGarden.instaladoPorCuadrilla || ''
+        : draftGarden.instaladoPorCuadrilla,
+      acta: draftGarden.acta
+        ? { ...draftGarden.acta, tecnicos: finalTecnicos || draftGarden.acta.tecnicos }
+        : undefined,
       updatedAt: new Date().toISOString(),
     }
     setGardens((prev) => prev.map((g) => (g.id === updated.id ? updated : g)))
@@ -830,7 +881,7 @@ export default function IntegraSantiagoHub() {
             `JARDINES INSTALADOS EL ${targetDate} (se adjuntan Actas de Recepción Final PDF):`,
             ...dayInstalled.map(
               (g) =>
-                `  - #${g.numero} ${g.nombre} (${g.comuna}) · Receptor: ${g.acta?.receptorNombre || 'Conforme'}${g.acta?.observaciones ? ` · Obs: ${g.acta.observaciones}` : ''}`
+                `  - #${g.numero} ${g.nombre} (${g.comuna}) · Cuadrilla: ${g.instaladoPorCuadrilla || g.acta?.tecnicos || g.cuadrillaAsignada} · Receptor: ${g.acta?.receptorNombre || 'Conforme'}${g.acta?.observaciones ? ` · Obs: ${g.acta.observaciones}` : ''}`
             ),
             ``,
           ]
@@ -950,14 +1001,44 @@ export default function IntegraSantiagoHub() {
               borderRadius: '14px',
               padding: '14px',
               marginBottom: '12px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '9px',
             }}
           >
-            <div style={{ fontSize: '13px', fontWeight: 800, color: '#166534', textTransform: 'uppercase', marginBottom: '4px' }}>
-              Acceso Terreno / Cuadrillas
+            <div style={{ fontSize: '13px', fontWeight: 800, color: '#166534', textTransform: 'uppercase' }}>
+              Acceso Terreno / Login de Cuadrilla
             </div>
-            <p style={{ fontSize: '12.5px', color: '#334155', marginBottom: '10px' }}>
-              Ruta de jardines, Maps, Paz Ciudadana, Zonas, MAC y Firma de Actas PDF.
+            <p style={{ fontSize: '12.5px', color: '#334155', margin: 0 }}>
+              Selecciona tu cuadrilla: cada jardín que instales quedará registrado automáticamente a tu nombre en las actas e informes diarios.
             </p>
+            <select
+              value={cuadrillaSelection}
+              onChange={(e) => {
+                setCuadrillaSelection(e.target.value)
+                setAuthError('')
+              }}
+              className="is-select"
+              style={{ background: '#ffffff' }}
+            >
+              {CUADRILLA_PRESETS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+              <option value="__OTRA__">Otra cuadrilla / Escribir nombre...</option>
+            </select>
+            {cuadrillaSelection === '__OTRA__' && (
+              <input
+                value={customCuadrillaInput}
+                onChange={(e) => {
+                  setCustomCuadrillaInput(e.target.value)
+                  setAuthError('')
+                }}
+                placeholder="Ej. Cuadrilla 4 — Nombre Técnico"
+                className="is-input"
+              />
+            )}
             <button
               type="button"
               onClick={handleGuestLogin}
@@ -965,7 +1046,7 @@ export default function IntegraSantiagoHub() {
               style={{ width: '100%' }}
             >
               <UserCheck size={18} />
-              Entrar como Cuadrilla / Invitado
+              Ingresar con mi Cuadrilla
             </button>
           </div>
 
@@ -1049,6 +1130,24 @@ export default function IntegraSantiagoHub() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <Shield size={24} color="#60a5fa" />
                 <h1 className="is-title">GAMA SEGURIDAD · Integra Santiago (102 Jardines)</h1>
+                {userRole === 'cuadrilla' && loggedCuadrilla && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      background: 'rgba(16,185,129,0.22)',
+                      border: '1px solid rgba(110,231,183,0.65)',
+                      color: '#d1fae5',
+                      fontSize: '12px',
+                      fontWeight: 800,
+                    }}
+                  >
+                    <UserCheck size={14} /> {loggedCuadrilla}
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => void syncFromCloud(false)}
@@ -1724,6 +1823,55 @@ export default function IntegraSantiagoHub() {
                       ))}
                   </div>
                 )}
+
+                {(() => {
+                  const installedAll = gardens.filter((g) => g.estado === 'instalado')
+                  const byCrew = new Map<string, IntegraGarden[]>()
+                  for (const g of installedAll) {
+                    const crew = (g.instaladoPorCuadrilla || g.acta?.tecnicos || 'Sin cuadrilla especificada').trim()
+                    const arr = byCrew.get(crew) || []
+                    arr.push(g)
+                    byCrew.set(crew, arr)
+                  }
+                  if (installedAll.length === 0) return null
+                  return (
+                    <div
+                      style={{
+                        marginBottom: '14px',
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                      }}
+                    >
+                      <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#0b2545', marginBottom: '8px' }}>
+                        Resumen Automático de Jardines Instalados por Cuadrilla ({installedAll.length} total)
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        {Array.from(byCrew.entries()).map(([crew, list]) => (
+                          <div
+                            key={crew}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: '8px',
+                              background: '#ffffff',
+                              border: '1px solid #e2e8f0',
+                              fontSize: '12.5px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                              <strong style={{ color: '#0b2545' }}>{crew}</strong>
+                              <span className="is-badge is-badge-instalado">{list.length} jardín(es)</span>
+                            </div>
+                            <div style={{ color: '#475569', marginTop: '4px' }}>
+                              {list.map((g) => `#${g.numero} ${g.nombre} (${g.acta?.fechaInstalacion || 's/f'})`).join(' · ')}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })()}
 
                 <textarea
                   rows={15}
