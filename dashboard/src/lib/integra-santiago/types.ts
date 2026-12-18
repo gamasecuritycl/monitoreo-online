@@ -67,6 +67,10 @@ export interface IntegraGarden {
   comisariaFono: string
   planCuadrante: string
   planCuadranteFono?: string
+  // Datos del Inmueble para Central / Tamara (Excluyentes al cerrar orden; NO salen en Acta PDF de Integra)
+  fotoFachadaDataUrl?: string
+  descripcionInmueble?: string
+  entreCalles?: string
   // Acta Digital firmada
   acta?: ActaRecord
   updatedAt?: string

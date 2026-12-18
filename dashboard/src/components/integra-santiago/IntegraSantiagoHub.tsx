@@ -701,9 +701,27 @@ export default function IntegraSantiagoHub() {
   const saveDraftGarden = (markInstalled = false) => {
     if (!draftGarden) return
     if (markInstalled) {
+      const hasFacadePhoto = Boolean((draftGarden.fotoFachadaDataUrl || '').trim())
+      const descInmueble = (draftGarden.descripcionInmueble || '').trim()
+      const entreCalles = (draftGarden.entreCalles || '').trim()
       const recName = (draftGarden.acta?.receptorNombre || '').trim()
       const recCargo = (draftGarden.acta?.receptorCargo || '').trim()
       const firma = (draftGarden.acta?.firmaDataUrl || '').trim()
+      if (!hasFacadePhoto) {
+        setDrawerTab('acta')
+        showToast('EXCLUYENTE: Debes subir la Foto del Inmueble por Fuera (fachada) para Central / Tamara antes de cerrar la orden.')
+        return
+      }
+      if (entreCalles.length < 4) {
+        setDrawerTab('acta')
+        showToast('EXCLUYENTE: Debes indicar Entre qué Calles se encuentra el inmueble (para Central / Tamara) antes de cerrar la orden.')
+        return
+      }
+      if (descInmueble.length < 5) {
+        setDrawerTab('acta')
+        showToast('EXCLUYENTE: Debes ingresar la Descripción del Inmueble (para Central / Tamara) antes de cerrar la orden.')
+        return
+      }
       if (recName.length < 3 || recCargo.length < 2) {
         setDrawerTab('acta')
         showToast('EXCLUYENTE: Debes ingresar el Nombre Completo y Cargo (Directora / Encargada) antes de firmar y cerrar.')
@@ -772,6 +790,21 @@ export default function IntegraSantiagoHub() {
         ? `Jardín #${updated.numero} (${updated.nombre}) marcado INSTALADO.`
         : `Cambios guardados en Jardín #${updated.numero}.`
     )
+  }
+
+  const handleFacadePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!draftGarden || !e.target.files?.length) return
+    const file = e.target.files[0]
+    try {
+      const compressed = await compressImageToDataUrl(file)
+      setDraftGarden({
+        ...draftGarden,
+        fotoFachadaDataUrl: compressed,
+      })
+      showToast('Foto de fachada del inmueble cargada para Central / Tamara.')
+    } catch {
+      showToast('No se pudo procesar la foto de fachada. Intenta nuevamente.')
+    }
   }
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -2557,6 +2590,9 @@ export default function IntegraSantiagoHub() {
                       `MAC PANEL VETTI: ${g.acta?.panelSerial || 'Pendiente instalación'}`,
                       `CENTRO GESTOR: ${g.centroGestor || '-'}`,
                       `DIRECCIÓN: ${g.direccion}, ${g.comuna}`,
+                      `ENTRE CALLES: ${g.entreCalles || 'Pendiente'}`,
+                      `DESCRIPCIÓN INMUEBLE: ${g.descripcionInmueble || 'Pendiente'}`,
+                      `FOTO FACHADA EXTERIOR: ${g.fotoFachadaDataUrl ? 'CARGADA EN PLATAFORMA' : 'Pendiente'}`,
                       `GOOGLE MAPS: ${g.googleMapsUrl}`,
                       `SIM 4G: ${
                         g.simTipo === 'multicarrier_silia_230'
@@ -2701,6 +2737,36 @@ export default function IntegraSantiagoHub() {
                                 <strong>Z{z.zona}:</strong> {z.tipo} — {z.ubicacion}
                               </div>
                             ))}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 800, color: '#312e81', marginBottom: '3px' }}>Inmueble y Fachada (Solo Central)</div>
+                            <div><strong>Entre calles:</strong> {g.entreCalles || <span style={{ color: '#b45309' }}>Pendiente</span>}</div>
+                            <div><strong>Descripción:</strong> {g.descripcionInmueble || <span style={{ color: '#b45309' }}>Pendiente</span>}</div>
+                            {g.fotoFachadaDataUrl ? (
+                              <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                <img
+                                  src={g.fotoFachadaDataUrl}
+                                  alt={`Fachada ${g.nombre}`}
+                                  style={{
+                                    width: '84px',
+                                    height: '62px',
+                                    objectFit: 'cover',
+                                    borderRadius: '8px',
+                                    border: '1.5px solid #4f46e5',
+                                  }}
+                                />
+                                <a
+                                  href={g.fotoFachadaDataUrl}
+                                  download={`FACHADA_${g.numeroAbonado || g.id}_${g.nombre.replace(/\s+/g, '_')}.jpg`}
+                                  className="is-btn is-btn-light"
+                                  style={{ minHeight: '30px', padding: '4px 8px', fontSize: '11.5px', textDecoration: 'none' }}
+                                >
+                                  <Download size={13} /> Descargar Foto
+                                </a>
+                              </div>
+                            ) : (
+                              <div style={{ color: '#b45309', marginTop: '3px' }}><strong>Fachada:</strong> Sin foto aún</div>
+                            )}
                           </div>
                         </div>
 
@@ -3204,15 +3270,17 @@ export default function IntegraSantiagoHub() {
                             (k) => k.abonado.trim().toUpperCase() === cleanAb
                           )
                           if (matchedKit) {
+                            const currentActa = draftGarden.acta || EMPTY_ACTA
                             setDraftGarden({
                               ...draftGarden,
                               numeroAbonado: rawAb,
                               simTipo: matchedKit.simTipo,
                               simIccid: matchedKit.simIccid,
+                              acta:
+                                matchedKit.panelMac && !currentActa.panelSerial
+                                  ? { ...currentActa, panelSerial: matchedKit.panelMac }
+                                  : currentActa,
                             })
-                            if (matchedKit.panelMac && !draftActa.panelSerial) {
-                              setDraftActa((prev) => ({ ...prev, panelSerial: matchedKit.panelMac }))
-                            }
                           } else {
                             setDraftGarden({ ...draftGarden, numeroAbonado: rawAb })
                           }
@@ -3304,15 +3372,16 @@ export default function IntegraSantiagoHub() {
                                       key={k.id}
                                       type="button"
                                       onClick={() => {
+                                        const currentActa = draftGarden.acta || EMPTY_ACTA
                                         setDraftGarden({
                                           ...draftGarden,
                                           numeroAbonado: k.abonado,
                                           simTipo: k.simTipo,
                                           simIccid: k.simIccid,
+                                          acta: k.panelMac
+                                            ? { ...currentActa, panelSerial: k.panelMac }
+                                            : currentActa,
                                         })
-                                        if (k.panelMac) {
-                                          setDraftActa((prev) => ({ ...prev, panelSerial: k.panelMac }))
-                                        }
                                       }}
                                       style={{
                                         width: '100%',
@@ -4194,6 +4263,122 @@ export default function IntegraSantiagoHub() {
                       ))}
                     </div>
                   )}
+
+                  {/* DATOS DEL INMUEBLE PARA CENTRAL / TAMARA (EXCLUYENTE AL CERRAR; NO SALE EN ACTA PDF INTEGRA) */}
+                  <div
+                    style={{
+                      background: '#eef2ff',
+                      border: '1.5px solid #6366f1',
+                      borderRadius: '12px',
+                      padding: '14px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 900, color: '#312e81', display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap' }}>
+                        <Building2 size={16} />
+                        Datos del Inmueble para Central / Tamara * (Excluyente para cerrar orden)
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#4338ca', marginTop: '2px' }}>
+                        Uso exclusivo de Central de Monitoreo / Scorpion (NO aparece en el Acta PDF entregada a Integra).
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="is-label" style={{ color: '#312e81' }}>
+                        Foto del Inmueble por Fuera / Fachada * (Excluyente)
+                      </label>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        <label
+                          className="is-btn is-btn-blue"
+                          style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                        >
+                          <Camera size={16} />
+                          {draftGarden.fotoFachadaDataUrl ? 'Cambiar Foto Fachada' : 'Tomar / Subir Foto Fachada *'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            onChange={handleFacadePhotoUpload}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                        {draftGarden.fotoFachadaDataUrl ? (
+                          <div style={{ position: 'relative', display: 'inline-block' }}>
+                            <img
+                              src={draftGarden.fotoFachadaDataUrl}
+                              alt="Fachada del inmueble"
+                              style={{
+                                width: '110px',
+                                height: '80px',
+                                objectFit: 'cover',
+                                borderRadius: '10px',
+                                border: '2px solid #059669',
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setDraftGarden({ ...draftGarden, fotoFachadaDataUrl: '' })}
+                              style={{
+                                position: 'absolute',
+                                top: '-6px',
+                                right: '-6px',
+                                background: '#e11d48',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: '999px',
+                                padding: '3px',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <X size={13} />
+                            </button>
+                          </div>
+                        ) : (
+                          <span style={{ fontSize: '12px', fontWeight: 700, color: '#b91c1c' }}>
+                            Falta foto exterior del jardín
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="is-label" style={{ color: '#312e81' }}>
+                        ¿Entre qué calles se encuentra? * (Excluyente)
+                      </label>
+                      <input
+                        value={draftGarden.entreCalles || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            entreCalles: e.target.value,
+                          })
+                        }
+                        placeholder="Ej. Entre Av. Pajaritos y Calle Las Torres"
+                        className="is-input"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="is-label" style={{ color: '#312e81' }}>
+                        Descripción del Inmueble (color, reja, portón, referencia) * (Excluyente)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={draftGarden.descripcionInmueble || ''}
+                        onChange={(e) =>
+                          setDraftGarden({
+                            ...draftGarden,
+                            descripcionInmueble: e.target.value,
+                          })
+                        }
+                        placeholder="Ej. Casa 1 piso muro amarillo, reja negra alta, portón vehicular verde a la izquierda, letrero Fundación Integra visible..."
+                        className="is-textarea"
+                      />
+                    </div>
+                  </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
                     <div>
