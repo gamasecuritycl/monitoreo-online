@@ -1184,6 +1184,30 @@ export default function IntegraSantiagoHub() {
                   {isAdmin ? <Lock size={12} /> : <UserCheck size={12} />}
                   {isAdmin ? 'ADMIN' : isCentral ? 'CENTRAL / TAMARA' : 'CUADRILLA'}
                 </span>
+                <a
+                  href="https://notebook.google.com/notebook/961a3757-1a0b-4775-894c-c5f5ceab24ad?pli=1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 11px',
+                    borderRadius: '999px',
+                    background: 'linear-gradient(135deg, #4f46e5, #0ea5e9)',
+                    border: '1px solid rgba(255,255,255,0.35)',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                    cursor: 'pointer',
+                  }}
+                  title="Abrir Asistente Técnico IA Vetti + BEAT + Click (25 manuales oficiales)"
+                >
+                  <Sparkles size={13} />
+                  Soporte IA Vetti
+                  <ExternalLink size={12} />
+                </a>
                 <button
                   type="button"
                   onClick={handleLogout}
