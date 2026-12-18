@@ -3061,7 +3061,14 @@ export default function IntegraSantiagoHub() {
                               {k.abonado}
                             </span>
                             <div style={{ fontSize: '13px', color: '#1e293b' }}>
-                              <div><strong>Chip:</strong> {k.simIccid}</div>
+                              <div>
+                                <strong>Chip:</strong>{' '}
+                                {k.simIccid ? (
+                                  k.simIccid
+                                ) : (
+                                  <span style={{ color: '#b45309', fontWeight: 700 }}>Sin chip asignado (toca Editar Chip)</span>
+                                )}
+                              </div>
                               {k.panelMac && <div><strong>MAC Panel:</strong> <span style={{ fontFamily: 'monospace' }}>{k.panelMac}</span></div>}
                             </div>
                           </div>
@@ -3075,6 +3082,25 @@ export default function IntegraSantiagoHub() {
                                 Disponible en Taller
                               </span>
                             )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNewKitForm({
+                                  abonado: k.abonado,
+                                  simTipo: k.simTipo || 'propia_1100',
+                                  simIccid: k.simIccid || '',
+                                  panelMac: k.panelMac || '',
+                                  notas: k.notas || '',
+                                })
+                                window.scrollTo({ top: 0, behavior: 'smooth' })
+                                showToast(`Editando ${k.abonado} — escribe los últimos dígitos del Chip Alai arriba y guarda.`)
+                              }}
+                              className="is-btn is-btn-light"
+                              style={{ minHeight: '34px', padding: '5px 10px', fontSize: '12px' }}
+                              title="Editar Chip / MAC"
+                            >
+                              <Edit3 size={14} /> {k.simIccid ? 'Editar' : 'Agregar Chip'}
+                            </button>
                             <button
                               type="button"
                               onClick={() => {
