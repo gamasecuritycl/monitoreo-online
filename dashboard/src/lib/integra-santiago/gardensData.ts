@@ -589,7 +589,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 5 (Lun 21-12) · P-21",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Quilicura/Colina)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -653,7 +653,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Mar 15-12) · P-3",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 5 (Lampa)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -781,7 +781,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 3 (Jue 17-12) · P-27",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Maipú)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1101,7 +1101,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Mar 15-12) · P-4",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Quilicura/Colina)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1229,7 +1229,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 1 (Mar 15-12) · P-1",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Cerro Navia/Pudahuel)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1357,7 +1357,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 3 (Jue 17-12) · P-23",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 3 (San Bernardo S/Calera)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1735,13 +1735,13 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numero": 27,
     "nombre": "ESTACIÓN MULTICOLOR",
     "comuna": "ESTACION CENTRAL",
-    "direccion": "Arica 3702",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn%20Infantil%20ESTACI%C3%93N%20MULTICOLOR%2C%20Arica%203702%2C%20ESTACION%20CENTRAL%2C%20Regi%C3%B3n%20Metropolitana%2C%20Chile",
+    "direccion": "Arica 3702 (esquina Jotabeche 701 — Ref. Natashcha)",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardin%20Infantil%20Estacion%20Multicolor%2C%20Arica%203702%2C%20Estacion%20Central%2C%20Chile",
     "mapsConfirmado": false,
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 2 (Mié 16-12) · P-5",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1805,7 +1805,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 4 (Vie 18-12) · P-11",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Cerro Navia/Pudahuel)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1869,7 +1869,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 5 (Lun 21-12) · P-29",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Conchalí/Renca)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1991,13 +1991,13 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numero": 31,
     "nombre": "GOTITAS DE AMOR",
     "comuna": "CERRO NAVIA",
-    "direccion": "Diagonal Renis 1813 Pobl. El Montij",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn%20Infantil%20GOTITAS%20DE%20AMOR%2C%20Diagonal%20Renis%201813%20Pobl.%20El%20Montij%2C%20CERRO%20NAVIA%2C%20Regi%C3%B3n%20Metropolitana%2C%20Chile",
+    "direccion": "Diagonal Reny 1813 (Ref. Integra: 1613 · Tel 226443314)",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardin%20Infantil%20Gotitas%20de%20Amor%2C%20Diagonal%20Reny%201813%2C%20Cerro%20Navia%2C%20Chile",
     "mapsConfirmado": false,
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 1 (Mar 15-12) · P-2",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Cerro Navia/Pudahuel)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2445,7 +2445,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 6 (Mar 22-12) · P-22",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 4 (Buin/Paine)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2509,7 +2509,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 3 (Jue 17-12) · P-33",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 2 (Pudahuel/San Bernardo N)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2637,7 +2637,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 1 (Mar 15-12) · P-26",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Cerro Navia/Pudahuel)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2893,7 +2893,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 2 (Mié 16-12) · P-9",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Maipú)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2957,7 +2957,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 5 (Lun 21-12) · P-12",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 5 (Isla Maipo/El Monte/Melipilla)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3149,7 +3149,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 2 (Mié 16-12) · P-7",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Maipú)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3527,13 +3527,13 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numero": 55,
     "nombre": "MARÍA FLORA YÁNEZ",
     "comuna": "RENCA",
-    "direccion": "Aconcagua 5289",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn%20Infantil%20MAR%C3%8DA%20FLORA%20Y%C3%81NEZ%2C%20Aconcagua%205289%2C%20RENCA%2C%20Regi%C3%B3n%20Metropolitana%2C%20Chile",
+    "direccion": "Aconcagua 5289 (Ref. Integra: Paula Jaraquemada 1577 · Tel 226425318)",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardin%20Infantil%20Maria%20Flora%20Yanez%2C%20Aconcagua%205289%2C%20Renca%2C%20Chile",
     "mapsConfirmado": false,
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 4 (Vie 18-12) · P-14",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Conchalí/Renca)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3783,13 +3783,13 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numero": 59,
     "nombre": "MI MUNDO FELIZ",
     "comuna": "ESTACION CENTRAL",
-    "direccion": "Guillermo Saavedra 5487 Villa Franc",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jard%C3%ADn%20Infantil%20MI%20MUNDO%20FELIZ%2C%20Guillermo%20Saavedra%205487%20Villa%20Franc%2C%20ESTACION%20CENTRAL%2C%20Regi%C3%B3n%20Metropolitana%2C%20Chile",
+    "direccion": "Guillermo Saavedra 5479 / 5487, Villa Francia",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Jardin%20Infantil%20Mi%20Mundo%20Feliz%2C%20Guillermo%20Saavedra%205479%2C%20Estacion%20Central%2C%20Chile",
     "mapsConfirmado": false,
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 2 (Mié 16-12) · P-10",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3917,7 +3917,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 3 (Jue 17-12) · P-25",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 2 (Pudahuel/San Bernardo N)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3981,7 +3981,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 3 (Jue 17-12) · P-20",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 3 (San Bernardo S/Calera)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4045,7 +4045,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 4 (Vie 18-12) · P-24",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Conchalí/Renca)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4237,7 +4237,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 4 (Vie 18-12) · P-13",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Conchalí/Renca)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4365,7 +4365,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 2 (Mié 16-12) · P-8",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Maipú)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4429,7 +4429,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 6 (Mar 22-12) · P-17",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 4 (Buin/Paine)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4621,7 +4621,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 1 (Mar 15-12) · P-18",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Quilicura/Colina)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4813,7 +4813,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 5 (Lun 21-12) · P-31",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 5 (Isla Maipo/El Monte/Melipilla)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5005,7 +5005,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 4 (Vie 18-12) · P-16",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5069,7 +5069,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 4 (Vie 18-12) · P-19",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 2 (Pudahuel/San Bernardo N)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5197,7 +5197,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 6 (Mar 22-12) · P-32",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 5 (Lampa)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5581,7 +5581,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 5 (Lun 21-12) · P-15",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 5 (Isla Maipo/El Monte/Melipilla)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5965,7 +5965,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 2 (Mié 16-12) · P-30",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -6093,7 +6093,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 3 (Jue 17-12) · P-6",
+    "cuadrillaAsignada": "Cuadrilla 2 · Día 3 (San Bernardo S/Calera)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -6157,7 +6157,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 5 (Lun 21-12) · P-28",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 5 (Lampa)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
