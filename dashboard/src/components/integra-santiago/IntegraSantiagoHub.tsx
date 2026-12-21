@@ -221,6 +221,9 @@ export default function IntegraSantiagoHub() {
   const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia' | 'central' | 'kits'>('jardines')
   const [preconfiguredKits, setPreconfiguredKits] = useState<PreconfiguredKit[]>([])
   const [kitsSearch, setKitsSearch] = useState('')
+  const [kitsStatusFilter, setKitsStatusFilter] = useState<'todos' | 'disponibles' | 'vinculados' | 'incompletos'>('todos')
+  const [kitsSort, setKitsSort] = useState<'asc' | 'desc' | 'recientes'>('asc')
+  const [kitsPage, setKitsPage] = useState(1)
   const [newKitForm, setNewKitForm] = useState<{
     abonado: string
     simTipo: SimType
@@ -3099,118 +3102,294 @@ export default function IntegraSantiagoHub() {
             </div>
 
             <div className="is-panel" style={{ padding: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0b2545', margin: 0 }}>
-                  Pool de Kits Pre-configurados ({preconfiguredKits.length})
-                </h3>
-                <input
-                  value={kitsSearch}
-                  onChange={(e) => setKitsSearch(e.target.value)}
-                  placeholder="Filtrar por Abonado, Chip o MAC..."
-                  className="is-input"
-                  style={{ maxWidth: '280px' }}
-                />
-              </div>
-              {preconfiguredKits.length === 0 ? (
-                <div style={{ padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
-                  Aún no hay kits pre-configurados cargados. Registra el primero arriba (ej. <strong>C701</strong> + últimos dígitos del chip Alai).
-                </div>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {preconfiguredKits
-                    .filter((k) => {
-                      const q = kitsSearch.trim().toLowerCase()
-                      if (!q) return true
-                      return (
-                        k.abonado.toLowerCase().includes(q) ||
-                        k.simIccid.toLowerCase().includes(q) ||
-                        k.panelMac.toLowerCase().includes(q)
-                      )
-                    })
-                    .map((k) => {
-                      const linkedGarden = gardens.find(
-                        (g) => (g.numeroAbonado || '').trim().toUpperCase() === k.abonado.trim().toUpperCase()
-                      )
-                      return (
-                        <div
-                          key={k.id}
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            gap: '10px',
-                            flexWrap: 'wrap',
-                            padding: '10px 12px',
-                            borderRadius: '10px',
-                            border: linkedGarden ? '1px solid #c7d2fe' : '1px solid #a7f3d0',
-                            background: linkedGarden ? '#eef2ff' : '#f0fdf4',
-                          }}
+              {(() => {
+                const KITS_PER_PAGE = 30
+                const getLinkedGarden = (ab: string) =>
+                  gardens.find((g) => (g.numeroAbonado || '').trim().toUpperCase() === ab.trim().toUpperCase())
+
+                const totalCount = preconfiguredKits.length
+                const dispCount = preconfiguredKits.filter((k) => !getLinkedGarden(k.abonado)).length
+                const vincCount = totalCount - dispCount
+                const incCount = preconfiguredKits.filter((k) => !k.simIccid?.trim() || !k.panelMac?.trim()).length
+
+                // Detectar posibles saltos numéricos en la serie C8xx cargada en taller
+                const cNums = preconfiguredKits
+                  .map((k) => {
+                    const m = /^C(\d{3,4})$/i.exec(k.abonado.trim())
+                    return m ? parseInt(m[1], 10) : null
+                  })
+                  .filter((n): n is number => n !== null && n >= 800 && n <= 999)
+                const missingCodes: string[] = []
+                if (cNums.length >= 2) {
+                  const minN = Math.min(...cNums)
+                  const maxN = Math.max(...cNums)
+                  const setN = new Set(cNums)
+                  for (let n = minN; n <= maxN; n++) {
+                    if (!setN.has(n)) missingCodes.push(`C${n}`)
+                  }
+                }
+
+                const q = kitsSearch.trim().toLowerCase()
+                const filteredKits = preconfiguredKits
+                  .filter((k) => {
+                    const linked = getLinkedGarden(k.abonado)
+                    if (kitsStatusFilter === 'disponibles' && linked) return false
+                    if (kitsStatusFilter === 'vinculados' && !linked) return false
+                    if (kitsStatusFilter === 'incompletos' && k.simIccid?.trim() && k.panelMac?.trim()) return false
+                    if (!q) return true
+                    return (
+                      k.abonado.toLowerCase().includes(q) ||
+                      (k.simIccid || '').toLowerCase().includes(q) ||
+                      (k.panelMac || '').toLowerCase().includes(q) ||
+                      (linked?.nombre || '').toLowerCase().includes(q) ||
+                      (linked?.comuna || '').toLowerCase().includes(q)
+                    )
+                  })
+                  .sort((a, b) => {
+                    if (kitsSort === 'recientes') {
+                      return (b.createdAt || '').localeCompare(a.createdAt || '')
+                    }
+                    const cmp = a.abonado.trim().localeCompare(b.abonado.trim(), undefined, { numeric: true, sensitivity: 'base' })
+                    return kitsSort === 'asc' ? cmp : -cmp
+                  })
+
+                const totalPages = Math.max(1, Math.ceil(filteredKits.length / KITS_PER_PAGE))
+                const safePage = Math.min(Math.max(1, kitsPage), totalPages)
+                const startIdx = (safePage - 1) * KITS_PER_PAGE
+                const pageItems = filteredKits.slice(startIdx, startIdx + KITS_PER_PAGE)
+
+                const renderPaginationBar = () => {
+                  if (filteredKits.length <= KITS_PER_PAGE) return null
+                  return (
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: '10px',
+                        flexWrap: 'wrap',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                      }}
+                    >
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
+                        Mostrando <strong>{startIdx + 1}–{Math.min(startIdx + KITS_PER_PAGE, filteredKits.length)}</strong> de{' '}
+                        <strong>{filteredKits.length}</strong> abonados · Página <strong>{safePage}</strong> de <strong>{totalPages}</strong>
+                      </span>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          disabled={safePage <= 1}
+                          onClick={() => setKitsPage(Math.max(1, safePage - 1))}
+                          className="is-btn is-btn-light"
+                          style={{ minHeight: '34px', padding: '5px 11px', fontSize: '12.5px', opacity: safePage <= 1 ? 0.45 : 1 }}
                         >
-                          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '15px', color: '#0b2545', background: '#fff', padding: '4px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
-                              {k.abonado}
-                            </span>
-                            <div style={{ fontSize: '13px', color: '#1e293b' }}>
-                              <div>
-                                <strong>Chip:</strong>{' '}
-                                {k.simIccid ? (
-                                  k.simIccid
-                                ) : (
-                                  <span style={{ color: '#b45309', fontWeight: 700 }}>Sin chip asignado (toca Editar Chip)</span>
-                                )}
+                          ← Anterior
+                        </button>
+                        {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => setKitsPage(p)}
+                            className={`is-btn ${p === safePage ? 'is-btn-blue' : 'is-btn-light'}`}
+                            style={{ minHeight: '34px', minWidth: '36px', padding: '5px 10px', fontSize: '12.5px' }}
+                          >
+                            {p}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages}
+                          onClick={() => setKitsPage(Math.min(totalPages, safePage + 1))}
+                          className="is-btn is-btn-light"
+                          style={{ minHeight: '34px', padding: '5px 11px', fontSize: '12.5px', opacity: safePage >= totalPages ? 0.45 : 1 }}
+                        >
+                          Siguiente →
+                        </button>
+                      </div>
+                    </div>
+                  )
+                }
+
+                return (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                      <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#0b2545', margin: 0 }}>
+                        Pool de Kits Pre-configurados ({totalCount} total · 30 por página)
+                      </h3>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <input
+                          value={kitsSearch}
+                          onChange={(e) => {
+                            setKitsSearch(e.target.value)
+                            setKitsPage(1)
+                          }}
+                          placeholder="Buscar Abonado (ej. C840), Chip, MAC o Jardín..."
+                          className="is-input"
+                          style={{ minWidth: '250px', maxWidth: '320px' }}
+                        />
+                        <select
+                          value={kitsSort}
+                          onChange={(e) => {
+                            setKitsSort(e.target.value as 'asc' | 'desc' | 'recientes')
+                            setKitsPage(1)
+                          }}
+                          className="is-select"
+                          style={{ width: 'auto', minWidth: '185px' }}
+                        >
+                          <option value="asc">Orden: Abonado C800 → C902</option>
+                          <option value="desc">Orden: Abonado C902 → C800</option>
+                          <option value="recientes">Orden: Últimos ingresados</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                      {(
+                        [
+                          ['todos', `Todos (${totalCount})`],
+                          ['disponibles', `Disponibles Taller (${dispCount})`],
+                          ['vinculados', `Instalados en Jardín (${vincCount})`],
+                          ['incompletos', `Sin Chip o Sin MAC (${incCount})`],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setKitsStatusFilter(key)
+                            setKitsPage(1)
+                          }}
+                          className={`is-btn ${kitsStatusFilter === key ? 'is-btn-blue' : 'is-btn-light'}`}
+                          style={{ minHeight: '34px', padding: '5px 12px', fontSize: '12.5px' }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {missingCodes.length > 0 && missingCodes.length <= 15 && (
+                      <div
+                        style={{
+                          marginBottom: '12px',
+                          padding: '8px 12px',
+                          borderRadius: '8px',
+                          background: '#fffbeb',
+                          border: '1px solid #fde68a',
+                          color: '#92400e',
+                          fontSize: '12.5px',
+                        }}
+                      >
+                        <strong>🔎 Correlativo en Taller:</strong> Dentro del rango cargado faltan por registrar:{' '}
+                        <strong>{missingCodes.join(', ')}</strong>.
+                      </div>
+                    )}
+
+                    {totalCount === 0 ? (
+                      <div style={{ padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+                        Aún no hay kits pre-configurados cargados. Registra el primero arriba (ej. <strong>C800</strong> + últimos dígitos del chip Alai).
+                      </div>
+                    ) : filteredKits.length === 0 ? (
+                      <div style={{ padding: '20px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+                        No hay kits que coincidan con el filtro actual.
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        {renderPaginationBar()}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          {pageItems.map((k) => {
+                            const linkedGarden = getLinkedGarden(k.abonado)
+                            return (
+                              <div
+                                key={k.id}
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  gap: '10px',
+                                  flexWrap: 'wrap',
+                                  padding: '10px 12px',
+                                  borderRadius: '10px',
+                                  border: linkedGarden ? '1px solid #c7d2fe' : '1px solid #a7f3d0',
+                                  background: linkedGarden ? '#eef2ff' : '#f0fdf4',
+                                }}
+                              >
+                                <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                  <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: '15px', color: '#0b2545', background: '#fff', padding: '4px 10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+                                    {k.abonado}
+                                  </span>
+                                  <div style={{ fontSize: '13px', color: '#1e293b' }}>
+                                    <div>
+                                      <strong>Chip:</strong>{' '}
+                                      {k.simIccid ? (
+                                        k.simIccid
+                                      ) : (
+                                        <span style={{ color: '#b45309', fontWeight: 700 }}>Sin chip asignado (toca Editar Chip)</span>
+                                      )}
+                                    </div>
+                                    {k.panelMac ? (
+                                      <div><strong>MAC Panel:</strong> <span style={{ fontFamily: 'monospace' }}>{k.panelMac}</span></div>
+                                    ) : (
+                                      <div style={{ fontSize: '12px', color: '#64748b' }}>MAC Panel: pendiente de anotar</div>
+                                    )}
+                                  </div>
+                                </div>
+                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                  {linkedGarden ? (
+                                    <span className="is-badge is-badge-proceso" style={{ fontSize: '12px' }}>
+                                      Instalado en #{linkedGarden.numero} {linkedGarden.nombre}
+                                    </span>
+                                  ) : (
+                                    <span className="is-badge is-badge-instalado" style={{ fontSize: '12px' }}>
+                                      Disponible en Taller
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setNewKitForm({
+                                        abonado: k.abonado,
+                                        simTipo: k.simTipo || 'propia_1100',
+                                        simIccid: k.simIccid || '',
+                                        panelMac: k.panelMac || '',
+                                        notas: k.notas || '',
+                                      })
+                                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                                      showToast(`Editando ${k.abonado} — escribe los últimos dígitos del Chip Alai arriba y guarda.`)
+                                    }}
+                                    className="is-btn is-btn-light"
+                                    style={{ minHeight: '34px', padding: '5px 10px', fontSize: '12px' }}
+                                    title="Editar Chip / MAC"
+                                  >
+                                    <Edit3 size={14} /> {k.simIccid ? 'Editar' : 'Agregar Chip'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const next = preconfiguredKits.filter((x) => x.id !== k.id)
+                                      setPreconfiguredKits(next)
+                                      void saveCloudPreconfiguredKits(next)
+                                      showToast(`Kit ${k.abonado} eliminado del pool.`)
+                                    }}
+                                    className="is-btn is-btn-light"
+                                    style={{ minHeight: '34px', padding: '5px 8px', color: '#be123c' }}
+                                    title="Eliminar kit"
+                                  >
+                                    <Trash2 size={15} />
+                                  </button>
+                                </div>
                               </div>
-                              {k.panelMac && <div><strong>MAC Panel:</strong> <span style={{ fontFamily: 'monospace' }}>{k.panelMac}</span></div>}
-                            </div>
-                          </div>
-                          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            {linkedGarden ? (
-                              <span className="is-badge is-badge-proceso" style={{ fontSize: '12px' }}>
-                                Instalado en #{linkedGarden.numero} {linkedGarden.nombre}
-                              </span>
-                            ) : (
-                              <span className="is-badge is-badge-instalado" style={{ fontSize: '12px' }}>
-                                Disponible en Taller
-                              </span>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setNewKitForm({
-                                  abonado: k.abonado,
-                                  simTipo: k.simTipo || 'propia_1100',
-                                  simIccid: k.simIccid || '',
-                                  panelMac: k.panelMac || '',
-                                  notas: k.notas || '',
-                                })
-                                window.scrollTo({ top: 0, behavior: 'smooth' })
-                                showToast(`Editando ${k.abonado} — escribe los últimos dígitos del Chip Alai arriba y guarda.`)
-                              }}
-                              className="is-btn is-btn-light"
-                              style={{ minHeight: '34px', padding: '5px 10px', fontSize: '12px' }}
-                              title="Editar Chip / MAC"
-                            >
-                              <Edit3 size={14} /> {k.simIccid ? 'Editar' : 'Agregar Chip'}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const next = preconfiguredKits.filter((x) => x.id !== k.id)
-                                setPreconfiguredKits(next)
-                                void saveCloudPreconfiguredKits(next)
-                                showToast(`Kit ${k.abonado} eliminado del pool.`)
-                              }}
-                              className="is-btn is-btn-light"
-                              style={{ minHeight: '34px', padding: '5px 8px', color: '#be123c' }}
-                              title="Eliminar kit"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
+                            )
+                          })}
                         </div>
-                      )
-                    })}
-                </div>
-              )}
+                        {renderPaginationBar()}
+                      </div>
+                    )}
+                  </>
+                )
+              })()}
             </div>
           </div>
         )}
@@ -3304,7 +3483,7 @@ export default function IntegraSantiagoHub() {
                           !matchedKit && ab.length >= 1
                             ? preconfiguredKits
                                 .filter((k) => k.abonado.trim().toUpperCase().includes(ab))
-                                .slice(0, 5)
+                                .sort((a, b) => a.abonado.localeCompare(b.abonado, undefined, { numeric: true }))
                             : []
 
                         return (
@@ -3359,8 +3538,9 @@ export default function IntegraSantiagoHub() {
                                 }}
                               >
                                 <div style={{ padding: '4px 9px', background: '#f1f5f9', fontSize: '11px', fontWeight: 700, color: '#475569' }}>
-                                  Kits Listos en Taller (toca para vincular automático):
+                                  Kits Listos en Taller ({kitSuggestions.length} coincidencias — toca para vincular automático):
                                 </div>
+                                <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
                                 {kitSuggestions.map((k) => {
                                   const usedIn = gardens.find(
                                     (other) =>
@@ -3409,6 +3589,7 @@ export default function IntegraSantiagoHub() {
                                     </button>
                                   )
                                 })}
+                                </div>
                               </div>
                             )}
                           </>
