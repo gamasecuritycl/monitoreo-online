@@ -223,6 +223,7 @@ export default function IntegraSantiagoHub() {
   const [kitsSearch, setKitsSearch] = useState('')
   const [kitsStatusFilter, setKitsStatusFilter] = useState<'todos' | 'disponibles' | 'vinculados' | 'incompletos'>('todos')
   const [kitsSort, setKitsSort] = useState<'recientes' | 'asc' | 'desc'>('recientes')
+  const [kitsDateFilter, setKitsDateFilter] = useState<string>('')
   const [kitsPage, setKitsPage] = useState(1)
   const [newKitForm, setNewKitForm] = useState<{
     abonado: string
@@ -3096,6 +3097,7 @@ export default function IntegraSantiagoHub() {
                       const m = lookupSimEntry(chipVal)
                       if (m) chipVal = formatSimValue(m)
                     }
+                    const nowIso = new Date().toISOString()
                     const existingIdx = preconfiguredKits.findIndex((k) => k.abonado.trim().toUpperCase() === ab)
                     const entry: PreconfiguredKit = {
                       id: existingIdx >= 0 ? preconfiguredKits[existingIdx].id : `kit-${Date.now()}`,
@@ -3104,7 +3106,8 @@ export default function IntegraSantiagoHub() {
                       simIccid: chipVal,
                       panelMac: newKitForm.panelMac.trim().toUpperCase(),
                       notas: newKitForm.notas.trim(),
-                      createdAt: new Date().toISOString(),
+                      createdAt: existingIdx >= 0 && preconfiguredKits[existingIdx].createdAt ? preconfiguredKits[existingIdx].createdAt : nowIso,
+                      ...(existingIdx >= 0 ? { updatedAt: nowIso } : {}),
                     }
                     const next = [
                       entry,
@@ -3128,6 +3131,80 @@ export default function IntegraSantiagoHub() {
                 const KITS_PER_PAGE = 30
                 const getLinkedGarden = (ab: string) =>
                   gardens.find((g) => (g.numeroAbonado || '').trim().toUpperCase() === ab.trim().toUpperCase())
+
+                const getKitChileDate = (iso?: string): string => {
+                  if (!iso) return 'Sin fecha'
+                  const d = new Date(iso)
+                  if (Number.isNaN(d.getTime())) return 'Sin fecha'
+                  return new Intl.DateTimeFormat('en-CA', {
+                    timeZone: 'America/Santiago',
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                  }).format(d)
+                }
+
+                const formatKitChileDateTime = (iso?: string): string => {
+                  if (!iso) return 'Sin fecha registrada'
+                  const d = new Date(iso)
+                  if (Number.isNaN(d.getTime())) return 'Sin fecha registrada'
+                  const fecha = new Intl.DateTimeFormat('es-CL', {
+                    timeZone: 'America/Santiago',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                  }).format(d)
+                  const hora = new Intl.DateTimeFormat('es-CL', {
+                    timeZone: 'America/Santiago',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                  }).format(d)
+                  return `${fecha} · ${hora} hrs`
+                }
+
+                const countsByDateMap = new Map<string, number>()
+                for (const k of preconfiguredKits) {
+                  const dayKey = getKitChileDate(k.createdAt)
+                  countsByDateMap.set(dayKey, (countsByDateMap.get(dayKey) || 0) + 1)
+                }
+                const availableDates = Array.from(countsByDateMap.entries()).sort((a, b) => b[0].localeCompare(a[0]))
+
+                const exportWorkshopLogCSV = () => {
+                  const headers = [
+                    'Fecha_Ingreso_Chile',
+                    'Hora_Ingreso_Chile',
+                    'Abonado',
+                    'Chip_Telefono_Alai',
+                    'MAC_Panel_Vetti',
+                    'Estado_Actual',
+                    'Jardin_Vinculado',
+                    'Ultima_Modificacion',
+                  ]
+                  const rows = preconfiguredKits.map((k) => {
+                    const linked = getLinkedGarden(k.abonado)
+                    const dt = formatKitChileDateTime(k.createdAt)
+                    const [fPart, hPart] = dt.includes('·') ? dt.split('·').map((s) => s.trim()) : [dt, '']
+                    return [
+                      fPart,
+                      hPart,
+                      k.abonado,
+                      k.simIccid || '',
+                      k.panelMac || '',
+                      linked ? 'Instalado en Jardín' : 'Disponible en Taller',
+                      linked ? `#${linked.numero} ${linked.nombre} (${linked.comuna})` : '',
+                      k.updatedAt ? formatKitChileDateTime(k.updatedAt) : '',
+                    ]
+                  })
+                  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
+                  const csv = '\uFEFF' + [headers.map(esc).join(';'), ...rows.map((r) => r.map(esc).join(';'))].join('\n')
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+                  const a = document.createElement('a')
+                  a.href = URL.createObjectURL(blob)
+                  a.download = `Registro_Ingreso_Taller_Integra_${new Date().toISOString().slice(0, 10)}.csv`
+                  a.click()
+                  URL.revokeObjectURL(a.href)
+                }
 
                 const totalCount = preconfiguredKits.length
                 const dispCount = preconfiguredKits.filter((k) => !getLinkedGarden(k.abonado)).length
@@ -3155,6 +3232,7 @@ export default function IntegraSantiagoHub() {
                 const filteredKits = preconfiguredKits
                   .filter((k) => {
                     const linked = getLinkedGarden(k.abonado)
+                    if (kitsDateFilter && getKitChileDate(k.createdAt) !== kitsDateFilter) return false
                     if (kitsStatusFilter === 'disponibles' && linked) return false
                     if (kitsStatusFilter === 'vinculados' && !linked) return false
                     if (kitsStatusFilter === 'incompletos' && k.simIccid?.trim() && k.panelMac?.trim()) return false
@@ -3268,6 +3346,88 @@ export default function IntegraSantiagoHub() {
                           <option value="asc">Orden: Abonado C800 → C902</option>
                           <option value="desc">Orden: Abonado C902 → C800</option>
                         </select>
+                        <button
+                          type="button"
+                          onClick={exportWorkshopLogCSV}
+                          className="is-btn is-btn-green"
+                          style={{ minHeight: '38px', padding: '6px 12px', fontSize: '12.5px' }}
+                          title="Descargar planilla Excel/CSV con fechas y horas de ingreso al taller"
+                        >
+                          <FileSpreadsheet size={15} /> Excel Registro Fechas
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* REGISTRO DE INGRESOS AL TALLER POR FECHA */}
+                    <div
+                      style={{
+                        marginBottom: '12px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        background: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' }}>
+                        <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#0b2545', textTransform: 'uppercase' }}>
+                          📅 Registro de Ingreso al Taller por Fecha (Hora Chile)
+                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ fontSize: '12px', color: '#475569', fontWeight: 600 }}>Filtrar día exacto:</span>
+                          <input
+                            type="date"
+                            value={kitsDateFilter}
+                            onChange={(e) => {
+                              setKitsDateFilter(e.target.value)
+                              setKitsPage(1)
+                            }}
+                            className="is-input"
+                            style={{ width: 'auto', minHeight: '32px', padding: '3px 8px', fontSize: '12px' }}
+                          />
+                          {kitsDateFilter && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setKitsDateFilter('')
+                                setKitsPage(1)
+                              }}
+                              className="is-btn is-btn-light"
+                              style={{ minHeight: '32px', padding: '3px 9px', fontSize: '12px' }}
+                            >
+                              Ver todas
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setKitsDateFilter('')
+                            setKitsPage(1)
+                          }}
+                          className={`is-btn ${kitsDateFilter === '' ? 'is-btn-blue' : 'is-btn-light'}`}
+                          style={{ minHeight: '32px', padding: '4px 10px', fontSize: '12px' }}
+                        >
+                          Todas las fechas ({totalCount})
+                        </button>
+                        {availableDates.map(([dayKey, count]) => {
+                          const displayDay = dayKey.includes('-') ? dayKey.split('-').reverse().join('-') : dayKey
+                          return (
+                            <button
+                              key={dayKey}
+                              type="button"
+                              onClick={() => {
+                                setKitsDateFilter(dayKey === kitsDateFilter ? '' : dayKey)
+                                setKitsPage(1)
+                              }}
+                              className={`is-btn ${kitsDateFilter === dayKey ? 'is-btn-blue' : 'is-btn-light'}`}
+                              style={{ minHeight: '32px', padding: '4px 10px', fontSize: '12px' }}
+                            >
+                              📅 {displayDay}: <strong style={{ marginLeft: '3px' }}>{count} kit{count === 1 ? '' : 's'}</strong>
+                            </button>
+                          )
+                        })}
                       </div>
                     </div>
 
@@ -3359,6 +3519,10 @@ export default function IntegraSantiagoHub() {
                                     ) : (
                                       <div style={{ fontSize: '12px', color: '#64748b' }}>MAC Panel: pendiente de anotar</div>
                                     )}
+                                    <div style={{ fontSize: '12px', color: '#0369a1', fontWeight: 700, marginTop: '2px' }}>
+                                      📅 Ingreso Taller: {formatKitChileDateTime(k.createdAt)}
+                                      {k.updatedAt ? ` · Editado: ${formatKitChileDateTime(k.updatedAt)}` : ''}
+                                    </div>
                                   </div>
                                 </div>
                                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>

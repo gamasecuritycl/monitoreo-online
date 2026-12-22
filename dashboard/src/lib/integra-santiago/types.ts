@@ -130,5 +130,6 @@ export interface PreconfiguredKit {
   panelMac: string // MAC Panel Vetti (opcional en taller)
   notas?: string
   createdAt: string
+  updatedAt?: string
 }
 

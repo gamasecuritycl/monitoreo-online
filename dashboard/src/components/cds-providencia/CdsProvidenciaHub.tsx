@@ -956,11 +956,23 @@ export default function CdsProvidenciaHub() {
                     </div>
                     {slice.map((k) => {
                       const u = usedInProv(k.abonado)
+                      const fechaTxt = k.createdAt
+                        ? new Date(k.createdAt).toLocaleString('es-CL', {
+                            timeZone: 'America/Santiago',
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false,
+                          })
+                        : 'Sin fecha'
                       return (
                         <div key={k.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '9px 12px', borderRadius: '10px', border: '1px solid #cbd5e1', background: u ? '#eef2ff' : '#f0fdf4', flexWrap: 'wrap', gap: '8px' }}>
                           <div>
                             <strong style={{ fontFamily: 'monospace', fontSize: '15px', marginRight: '10px' }}>{k.abonado}</strong>
                             <span style={{ fontSize: '13px' }}>Chip: {k.simIccid || 'Sin chip'} {k.panelMac ? `· MAC: ${k.panelMac}` : ''}</span>
+                            <div style={{ fontSize: '11.5px', color: '#0369a1', fontWeight: 700, marginTop: '2px' }}>📅 Ingreso Taller: {fechaTxt} hrs</div>
                           </div>
                           <span className={`is-badge ${u ? 'is-badge-proceso' : 'is-badge-instalado'}`} style={{ fontSize: '12px' }}>
                             {u ? `Providencia #${u.numero} ${u.nombre}` : 'En Taller / Integra'}
