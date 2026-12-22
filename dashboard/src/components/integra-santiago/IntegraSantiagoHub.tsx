@@ -222,7 +222,7 @@ export default function IntegraSantiagoHub() {
   const [preconfiguredKits, setPreconfiguredKits] = useState<PreconfiguredKit[]>([])
   const [kitsSearch, setKitsSearch] = useState('')
   const [kitsStatusFilter, setKitsStatusFilter] = useState<'todos' | 'disponibles' | 'vinculados' | 'incompletos'>('todos')
-  const [kitsSort, setKitsSort] = useState<'asc' | 'desc' | 'recientes'>('asc')
+  const [kitsSort, setKitsSort] = useState<'recientes' | 'asc' | 'desc'>('recientes')
   const [kitsPage, setKitsPage] = useState(1)
   const [newKitForm, setNewKitForm] = useState<{
     abonado: string
@@ -3106,11 +3106,12 @@ export default function IntegraSantiagoHub() {
                       notas: newKitForm.notas.trim(),
                       createdAt: new Date().toISOString(),
                     }
-                    const next =
-                      existingIdx >= 0
-                        ? preconfiguredKits.map((k, i) => (i === existingIdx ? entry : k))
-                        : [entry, ...preconfiguredKits]
+                    const next = [
+                      entry,
+                      ...preconfiguredKits.filter((_, i) => i !== existingIdx),
+                    ]
                     setPreconfiguredKits(next)
+                    setKitsPage(1)
                     void saveCloudPreconfiguredKits(next)
                     setNewKitForm({ abonado: '', simTipo: newKitForm.simTipo, simIccid: '', panelMac: '', notas: '' })
                     showToast(`Kit ${ab} guardado en la nube y listo para auto-vincular en terreno.`)
@@ -3168,7 +3169,10 @@ export default function IntegraSantiagoHub() {
                   })
                   .sort((a, b) => {
                     if (kitsSort === 'recientes') {
-                      return (b.createdAt || '').localeCompare(a.createdAt || '')
+                      if (a.createdAt && b.createdAt && a.createdAt !== b.createdAt) {
+                        return b.createdAt.localeCompare(a.createdAt)
+                      }
+                      return 0
                     }
                     const cmp = a.abonado.trim().localeCompare(b.abonado.trim(), undefined, { numeric: true, sensitivity: 'base' })
                     return kitsSort === 'asc' ? cmp : -cmp
@@ -3260,9 +3264,9 @@ export default function IntegraSantiagoHub() {
                           className="is-select"
                           style={{ width: 'auto', minWidth: '185px' }}
                         >
+                          <option value="recientes">Orden: Últimos ingresados primero</option>
                           <option value="asc">Orden: Abonado C800 → C902</option>
                           <option value="desc">Orden: Abonado C902 → C800</option>
-                          <option value="recientes">Orden: Últimos ingresados</option>
                         </select>
                       </div>
                     </div>

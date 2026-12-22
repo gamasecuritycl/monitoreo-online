@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
       fetch(
         `${supabaseUrl}/rest/v1/eventos_monitoreo?select=id,fecha_hora,cuenta,evento,nombre_abonado,zona,usuario&cuenta=ilike.${encodeURIComponent(
           rawCuenta
-        )}&order=id.desc&limit=12`,
+        )}&order=fecha_hora.desc,id.desc&limit=25`,
         { headers, cache: 'no-store' }
       ),
       fetch(
@@ -74,3 +74,4 @@ export async function GET(req: NextRequest) {
     )
   }
 }
+

@@ -128,7 +128,7 @@ export default function CdsProvidenciaHub() {
   // Taller Kits shared pool state (30 per page)
   const [kitsSearch, setKitsSearch] = useState('')
   const [kitsStatusFilter, setKitsStatusFilter] = useState<'todos' | 'disponibles' | 'vinculados' | 'incompletos'>('todos')
-  const [kitsSort, setKitsSort] = useState<'asc' | 'desc' | 'recientes'>('asc')
+  const [kitsSort, setKitsSort] = useState<'recientes' | 'asc' | 'desc'>('recientes')
   const [kitsPage, setKitsPage] = useState(1)
   const [newKitForm, setNewKitForm] = useState<{
     abonado: string
@@ -939,9 +939,9 @@ export default function CdsProvidenciaHub() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                       <input value={kitsSearch} onChange={(e) => { setKitsSearch(e.target.value); setKitsPage(1) }} placeholder="Filtrar Abonado, Chip o MAC..." className="is-input" style={{ maxWidth: '280px' }} />
                       <select value={kitsSort} onChange={(e) => setKitsSort(e.target.value as 'asc' | 'desc' | 'recientes')} className="is-select" style={{ width: 'auto' }}>
+                        <option value="recientes">Últimos ingresados primero</option>
                         <option value="asc">Orden: C800 → C999</option>
                         <option value="desc">Orden: C999 → C800</option>
-                        <option value="recientes">Últimos ingresados</option>
                       </select>
                     </div>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
