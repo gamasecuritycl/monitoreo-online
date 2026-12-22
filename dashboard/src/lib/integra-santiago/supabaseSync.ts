@@ -94,7 +94,13 @@ export async function loadCloudIntegraState(): Promise<CloudSyncResult> {
         ? (kitsRow.data as { kits: PreconfiguredKit[] }).kits
         : undefined
     const siliaItems: SiliaInventoryItem[] = rawSiliaRows
-      .filter((r) => r.id !== SHOPPING_CLOUD_ID && r.id !== AI_MEMORY_CLOUD_ID && r.id !== KITS_CLOUD_ID)
+      .filter(
+        (r) =>
+          !String(r.id || '').startsWith('__') &&
+          r.id !== SHOPPING_CLOUD_ID &&
+          r.id !== AI_MEMORY_CLOUD_ID &&
+          r.id !== KITS_CLOUD_ID
+      )
       .map((r) => r.data as SiliaInventoryItem)
       .filter(Boolean)
 

@@ -1244,6 +1244,27 @@ export default function IntegraSantiagoHub() {
                   Soporte IA Vetti
                   <ExternalLink size={12} />
                 </a>
+                <a
+                  href="/cds-providencia"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 11px',
+                    borderRadius: '999px',
+                    background: 'linear-gradient(135deg, #059669, #0d9488)',
+                    border: '1px solid rgba(255,255,255,0.38)',
+                    color: '#ffffff',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    textDecoration: 'none',
+                    cursor: 'pointer',
+                  }}
+                  title="Cambiar al portal operativo CDS Providencia (25 Establecimientos · ID 552975-84-LE26)"
+                >
+                  <Building2 size={13} />
+                  CDS Providencia (25)
+                </a>
                 <button
                   type="button"
                   onClick={handleLogout}
