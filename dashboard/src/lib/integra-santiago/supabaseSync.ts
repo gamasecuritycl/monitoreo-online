@@ -68,9 +68,13 @@ export async function loadCloudIntegraState(): Promise<CloudSyncResult> {
       gardens = INITIAL_INTEGRA_GARDENS.map((base) => {
         const cloud = byId.get(base.id)
         if (!cloud) return base
+        const isPending = cloud.estado === 'pendiente'
         return {
           ...base,
           ...cloud,
+          // Keep pending gardens synced with official updated schedule (Juan Pablo Toro 23-12)
+          prioridad: isPending ? base.prioridad : cloud.prioridad,
+          cuadrillaAsignada: isPending ? base.cuadrillaAsignada : cloud.cuadrillaAsignada,
           centroGestor: cloud.centroGestor || base.centroGestor || '',
           planCuadranteFono: cloud.planCuadranteFono || '',
         }
