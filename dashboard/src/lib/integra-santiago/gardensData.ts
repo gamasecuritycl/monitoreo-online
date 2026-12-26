@@ -1165,7 +1165,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 7 (Mié 23-12)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Lun 28-12 Bonus (Solo Alarma · Independencia)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1197,14 +1197,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7299 / 2 2737 4896"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -4493,7 +4493,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 7 (Mié 23-12)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Lun 28-12 Bonus (Solo Alarma · Independencia)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4525,14 +4525,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1778 / 2 2732 5087"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
