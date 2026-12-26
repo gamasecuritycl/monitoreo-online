@@ -589,7 +589,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Renca/Conchalí/Quilicura · Prio #19)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Lun 04-01 · Eje Norte · Prio #19)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -621,14 +621,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 4771 2453 / 2 2603 4235"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -653,7 +653,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Lampa/Colina · Prio #3)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Mar 29-12 · Lampa/Colina · Prio #3)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -685,14 +685,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1788"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -781,7 +781,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Maipú · Prio #25)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Mié 30-12 · Maipú · Prio #25)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -813,14 +813,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7322"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -1101,7 +1101,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Lampa/Colina · Prio #4)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Mar 29-12 · Lampa/Colina · Prio #4)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1133,14 +1133,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7335"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -1741,7 +1741,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Est.Central/Recoleta · Prio #5)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Jue 31-12 ½ día · Est.Central · Prio #5)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1773,14 +1773,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1790 / 2 2764 2198"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -1869,7 +1869,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Renca/Conchalí/Quilicura · Prio #27)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Lun 04-01 · Eje Norte · Prio #27)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -1901,14 +1901,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7331"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -2893,7 +2893,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Maipú · Prio #9)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Mié 30-12 · Maipú · Prio #9)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2925,14 +2925,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1799 / 2 2879 4500"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3149,7 +3149,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Maipú · Prio #7)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Mié 30-12 · Maipú · Prio #7)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3181,14 +3181,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7323"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3533,7 +3533,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Renca/Conchalí/Quilicura · Prio #13)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 5 (Mar 05-01 · Renca · Prio #13)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3565,14 +3565,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 6138 5424 / 2 2642 5318"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3789,7 +3789,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Est.Central/Recoleta · Prio #10)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Jue 31-12 ½ día · Est.Central · Prio #10)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3821,14 +3821,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7316"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -4045,7 +4045,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Renca/Conchalí/Quilicura · Prio #22)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 5 (Mar 05-01 · Renca · Prio #22)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4077,14 +4077,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7307 / 2 2641 2896"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -4365,7 +4365,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 3 (Maipú · Prio #8)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Mié 30-12 · Maipú · Prio #8)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4397,14 +4397,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7321 / 2 2534 2972"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -5005,7 +5005,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Est.Central/Recoleta · Prio #15)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Lun 04-01 · Eje Norte · Prio #15)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5037,14 +5037,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7304"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -5197,7 +5197,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Lampa/Colina · Prio #30)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Mar 29-12 · Lampa/Colina · Prio #30)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5229,14 +5229,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7338"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -5965,7 +5965,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 2 (Est.Central/Recoleta · Prio #28)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 4 (Lun 04-01 · Eje Norte · Prio #28)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5997,14 +5997,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 9139 1357 / 2 2683 8714"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -6157,7 +6157,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "zona_roja",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Lampa/Colina · Prio #26)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Día 1 (Mar 29-12 · Lampa/Colina · Prio #26)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -6189,14 +6189,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1802 / 2 2842 1025"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
