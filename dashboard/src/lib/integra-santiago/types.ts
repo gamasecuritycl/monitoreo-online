@@ -71,6 +71,9 @@ export interface IntegraGarden {
   fotoFachadaDataUrl?: string
   descripcionInmueble?: string
   entreCalles?: string
+  // Fotos de Etiqueta / Código QR de Cámaras Uniview (Opcional · NO excluyente, para asociación remota EZCloud)
+  cam1QrPhotoDataUrl?: string
+  cam2QrPhotoDataUrl?: string
   // Acta Digital firmada
   acta?: ActaRecord
   updatedAt?: string

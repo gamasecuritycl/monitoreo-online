@@ -219,6 +219,7 @@ export default function IntegraSantiagoHub() {
   const [authError, setAuthError] = useState('')
 
   const [activeTab, setActiveTab] = useState<'jardines' | 'silia' | 'reporte' | 'compras' | 'ia' | 'central' | 'kits'>('jardines')
+  const [qrLightbox, setQrLightbox] = useState<{ label: string; src: string } | null>(null)
   const [preconfiguredKits, setPreconfiguredKits] = useState<PreconfiguredKit[]>([])
   const [kitsSearch, setKitsSearch] = useState('')
   const [kitsStatusFilter, setKitsStatusFilter] = useState<'todos' | 'disponibles' | 'vinculados' | 'incompletos'>('todos')
@@ -808,6 +809,21 @@ export default function IntegraSantiagoHub() {
       showToast('Foto de fachada del inmueble cargada para Central / Tamara.')
     } catch {
       showToast('No se pudo procesar la foto de fachada. Intenta nuevamente.')
+    }
+  }
+
+  const handleCameraQrUpload = async (slot: 1 | 2, e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!draftGarden || !e.target.files?.length) return
+    const file = e.target.files[0]
+    try {
+      const compressed = await compressImageToDataUrl(file)
+      setDraftGarden({
+        ...draftGarden,
+        ...(slot === 1 ? { cam1QrPhotoDataUrl: compressed } : { cam2QrPhotoDataUrl: compressed }),
+      })
+      showToast(`Foto QR de Cámara ${slot} guardada (lista para escanear remotamente).`)
+    } catch {
+      showToast(`No se pudo procesar la foto QR de Cámara ${slot}.`)
     }
   }
 
@@ -4713,6 +4729,215 @@ export default function IntegraSantiagoHub() {
                         )}
                       </div>
                     </div>
+
+                    {/* Fotos Etiqueta / Código QR Cámaras Uniview (Opcional · NO excluyente) */}
+                    <div
+                      style={{
+                        marginTop: '10px',
+                        padding: '12px',
+                        borderRadius: '12px',
+                        border: '1px solid #bae6fd',
+                        background: '#f0f9ff',
+                      }}
+                    >
+                      <div style={{ fontSize: '12px', fontWeight: 800, color: '#0369a1', marginBottom: '4px' }}>
+                        📷 Fotos Etiqueta / Código QR Cámaras Uniview (Opcional · No Excluyente)
+                      </div>
+                      <div style={{ fontSize: '11px', color: '#334155', marginBottom: '10px' }}>
+                        Toma foto nítida al código QR de cada cámara para asociarla remotamente en EZCloud / EZStation desde la oficina.
+                      </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+                        {([1, 2] as const).map((slot) => {
+                          const qrSrc = slot === 1 ? draftGarden.cam1QrPhotoDataUrl : draftGarden.cam2QrPhotoDataUrl
+                          return (
+                            <div
+                              key={slot}
+                              style={{
+                                background: '#ffffff',
+                                border: '1px solid #cbd5e1',
+                                borderRadius: '10px',
+                                padding: '10px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '8px',
+                              }}
+                            >
+                              <div style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>
+                                Cámara {slot} ({slot === 1 ? 'Acceso Principal' : 'Interior / Patio'})
+                              </div>
+                              <label
+                                className="is-btn"
+                                style={{
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  gap: '6px',
+                                  background: '#0284c7',
+                                  color: '#fff',
+                                  fontSize: '12px',
+                                }}
+                              >
+                                <Camera size={15} />
+                                {qrSrc ? `Cambiar Foto QR Cám. ${slot}` : `Subir Foto QR Cám. ${slot}`}
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  capture="environment"
+                                  onChange={(e) => handleCameraQrUpload(slot, e)}
+                                  style={{ display: 'none' }}
+                                />
+                              </label>
+                              {qrSrc ? (
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                  <img
+                                    src={qrSrc}
+                                    alt={`QR Cámara ${slot}`}
+                                    onClick={() =>
+                                      setQrLightbox({
+                                        label: `${draftGarden.numeroAbonado || draftGarden.id} · ${draftGarden.nombre} — QR Cámara ${slot}`,
+                                        src: qrSrc,
+                                      })
+                                    }
+                                    style={{
+                                      width: '74px',
+                                      height: '74px',
+                                      objectFit: 'cover',
+                                      borderRadius: '8px',
+                                      border: '2px solid #0284c7',
+                                      cursor: 'zoom-in',
+                                    }}
+                                  />
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setQrLightbox({
+                                          label: `${draftGarden.numeroAbonado || draftGarden.id} · ${draftGarden.nombre} — QR Cámara ${slot}`,
+                                          src: qrSrc,
+                                        })
+                                      }
+                                      style={{
+                                        background: '#0f172a',
+                                        color: '#fff',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        padding: '5px 10px',
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      🔍 Ampliar QR
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setDraftGarden({
+                                          ...draftGarden,
+                                          ...(slot === 1 ? { cam1QrPhotoDataUrl: '' } : { cam2QrPhotoDataUrl: '' }),
+                                        })
+                                      }
+                                      style={{
+                                        background: '#fee2e2',
+                                        color: '#b91c1c',
+                                        border: 'none',
+                                        borderRadius: '8px',
+                                        padding: '4px 10px',
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                      }}
+                                    >
+                                      Quitar
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <span style={{ fontSize: '11px', color: '#64748b' }}>Sin foto QR aún (opcional)</span>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    {qrLightbox && (
+                      <div
+                        onClick={() => setQrLightbox(null)}
+                        style={{
+                          position: 'fixed',
+                          inset: 0,
+                          zIndex: 9999,
+                          background: 'rgba(2, 6, 23, 0.85)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '16px',
+                        }}
+                      >
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          style={{
+                            background: '#ffffff',
+                            borderRadius: '16px',
+                            padding: '18px',
+                            maxWidth: '540px',
+                            width: '100%',
+                            textAlign: 'center',
+                            boxShadow: '0 25px 50px rgba(0,0,0,0.45)',
+                          }}
+                        >
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#0f172a', marginBottom: '10px' }}>
+                            {qrLightbox.label}
+                          </div>
+                          <img
+                            src={qrLightbox.src}
+                            alt={qrLightbox.label}
+                            style={{
+                              maxWidth: '100%',
+                              maxHeight: '68vh',
+                              borderRadius: '10px',
+                              border: '2px solid #e2e8f0',
+                              objectFit: 'contain',
+                            }}
+                          />
+                          <div style={{ marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
+                            <a
+                              href={qrLightbox.src}
+                              download={`QR_${qrLightbox.label.replace(/[^a-zA-Z0-9_-]/g, '_')}.jpg`}
+                              style={{
+                                background: '#0284c7',
+                                color: '#fff',
+                                padding: '8px 14px',
+                                borderRadius: '10px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                              }}
+                            >
+                              📥 Descargar Foto QR
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => setQrLightbox(null)}
+                              style={{
+                                background: '#0f172a',
+                                color: '#fff',
+                                border: 'none',
+                                padding: '8px 16px',
+                                borderRadius: '10px',
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              Cerrar
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     <div>
                       <label className="is-label" style={{ color: '#312e81' }}>
