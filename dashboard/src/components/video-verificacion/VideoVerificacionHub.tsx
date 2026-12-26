@@ -19,6 +19,9 @@ import {
 
 const LOCAL_STORAGE_KEY = 'gama_video_verificacion_v1'
 const AUTH_STORAGE_KEY = 'gama_integra_santiago_auth_v1'
+const VIDEO_ROLE_STORAGE_KEY = 'gama_video_verificacion_role_v1'
+
+type VideoUserRole = 'admin' | 'monitora' | null
 
 interface MergedSubscriber extends SubscriberCameraRecord {
   prioridad?: IntegraGarden['prioridad']
@@ -32,6 +35,7 @@ function CameraViewerCard({
   abonado,
   go2rtcBaseUrl,
   reloadToken,
+  canEdit,
   onEdit,
 }: {
   slotNumber: 1 | 2
@@ -39,6 +43,7 @@ function CameraViewerCard({
   abonado: string
   go2rtcBaseUrl: string
   reloadToken: number
+  canEdit: boolean
   onEdit: () => void
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -151,13 +156,15 @@ function CameraViewerCard({
           >
             ⛶ Agrandar
           </button>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="rounded-lg bg-sky-600 hover:bg-sky-500 px-2.5 py-1.5 text-xs font-semibold text-white"
-          >
-            ⚙️ URL
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              className="rounded-lg bg-sky-600 hover:bg-sky-500 px-2.5 py-1.5 text-xs font-semibold text-white"
+            >
+              ⚙️ URL
+            </button>
+          )}
         </div>
       </div>
 
@@ -168,15 +175,19 @@ function CameraViewerCard({
             <div className="text-4xl mb-2">📷</div>
             <p className="text-base font-semibold text-slate-200 mb-1">Cámara {slotNumber} sin URL ingresada</p>
             <p className="text-xs text-slate-400 max-w-sm mb-4">
-              Ingresa la URL web, Snapshot, RTSP o Cloud ID de esta cámara para verla aquí en vivo.
+              {canEdit
+                ? 'Ingresa la URL web, Snapshot, RTSP o Cloud ID de esta cámara para verla aquí en vivo.'
+                : 'Cámara pendiente de configuración por Administración Técnica.'}
             </p>
-            <button
-              type="button"
-              onClick={onEdit}
-              className="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow"
-            >
-              + Ingresar URL de Cámara {slotNumber}
-            </button>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={onEdit}
+                className="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow"
+              >
+                + Ingresar URL de Cámara {slotNumber}
+              </button>
+            )}
           </div>
         ) : mode === 'rtsp' && !go2rtcWebUrl ? (
           <div className="flex flex-col items-center justify-center p-6 text-center max-w-md">
@@ -292,7 +303,9 @@ function CameraViewerCard({
 }
 
 export default function VideoVerificacionHub() {
-  const [authorized, setAuthorized] = useState(false)
+  const [role, setRole] = useState<VideoUserRole>(null)
+  const authorized = role !== null
+  const isAdmin = role === 'admin'
   const [password, setPassword] = useState('')
   const [authError, setAuthError] = useState('')
 
@@ -320,7 +333,12 @@ export default function VideoVerificacionHub() {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(AUTH_STORAGE_KEY) === 'ok') setAuthorized(true)
+      const savedRole = localStorage.getItem(VIDEO_ROLE_STORAGE_KEY)
+      if (savedRole === 'admin' || savedRole === 'monitora') {
+        setRole(savedRole)
+      } else if (localStorage.getItem(AUTH_STORAGE_KEY) === 'ok') {
+        setRole('admin')
+      }
       const cached = localStorage.getItem(LOCAL_STORAGE_KEY)
       if (cached) {
         const parsed = JSON.parse(cached) as VideoCloudSettings
@@ -448,6 +466,7 @@ export default function VideoVerificacionHub() {
   }
 
   const openEditModal = (sub: MergedSubscriber) => {
+    if (!isAdmin) return
     setIsNewRecord(false)
     setUniviewIp1('')
     setUniviewIp2('')
@@ -467,6 +486,7 @@ export default function VideoVerificacionHub() {
   }
 
   const openNewSubscriberModal = () => {
+    if (!isAdmin) return
     setIsNewRecord(true)
     setUniviewIp1('')
     setUniviewIp2('')
@@ -507,15 +527,32 @@ export default function VideoVerificacionHub() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
     const clean = password.trim()
-    if (clean === 'GamaAdmin2027' || clean === 'Gama2027' || clean === 'monitoreo2027') {
-      setAuthorized(true)
+    if (clean === 'GamaAdmin2027') {
+      setRole('admin')
       setAuthError('')
       try {
         localStorage.setItem(AUTH_STORAGE_KEY, 'ok')
+        localStorage.setItem(VIDEO_ROLE_STORAGE_KEY, 'admin')
+      } catch {}
+    } else if (clean === 'monitoreo2027' || clean === 'Gama2027') {
+      setRole('monitora')
+      setAuthError('')
+      try {
+        localStorage.setItem(VIDEO_ROLE_STORAGE_KEY, 'monitora')
       } catch {}
     } else {
-      setAuthError('Clave incorrecta. Usa la clave corporativa de Gama Seguridad.')
+      setAuthError('Clave incorrecta. Usa la clave de Monitoreo (solo visualización) o Administración.')
     }
+  }
+
+  const handleLogout = () => {
+    setRole(null)
+    setPassword('')
+    setEditingRecord(null)
+    setShowBridgeModal(false)
+    try {
+      localStorage.removeItem(VIDEO_ROLE_STORAGE_KEY)
+    } catch {}
   }
 
   if (!authorized) {
@@ -580,34 +617,54 @@ export default function VideoVerificacionHub() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/integra-santiago"
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
+            <span
+              className={`rounded-xl px-3 py-2 text-xs font-extrabold border ${
+                isAdmin
+                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                  : 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+              }`}
             >
-              🏫 Integra Santiago (102)
-            </Link>
-            <Link
-              href="/cds-providencia"
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
-            >
-              🏢 CDS Providencia (25)
-            </Link>
+              {isAdmin ? '🔑 Administrador' : '👁️ Monitoreo (Solo Ver)'}
+            </span>
+            {isAdmin && (
+              <>
+                <Link
+                  href="/integra-santiago"
+                  className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
+                >
+                  🏫 Integra Santiago (102)
+                </Link>
+                <Link
+                  href="/cds-providencia"
+                  className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
+                >
+                  🏢 CDS Providencia (25)
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBridgeDraft(settings.go2rtcBaseUrl || '')
+                    setShowBridgeModal(true)
+                  }}
+                  className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
+                >
+                  🌐 Puente RTSP {settings.go2rtcBaseUrl ? '✅' : ''}
+                </button>
+                <button
+                  type="button"
+                  onClick={openNewSubscriberModal}
+                  className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white shadow"
+                >
+                  + Nuevo Abonado / URL
+                </button>
+              </>
+            )}
             <button
               type="button"
-              onClick={() => {
-                setBridgeDraft(settings.go2rtcBaseUrl || '')
-                setShowBridgeModal(true)
-              }}
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
+              onClick={handleLogout}
+              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-rose-700 px-3 py-2 text-xs font-bold text-slate-200"
             >
-              🌐 Puente RTSP {settings.go2rtcBaseUrl ? '✅' : ''}
-            </button>
-            <button
-              type="button"
-              onClick={openNewSubscriberModal}
-              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white shadow"
-            >
-              + Nuevo Abonado / URL
+              Salir
             </button>
           </div>
         </div>
@@ -708,13 +765,15 @@ export default function VideoVerificacionHub() {
                 >
                   🔄 Recargar Ambas
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openEditModal(selectedSubscriber)}
-                  className="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-sm font-bold text-white"
-                >
-                  ✏️ Ingresar / Editar URLs
-                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(selectedSubscriber)}
+                    className="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2.5 text-sm font-bold text-white"
+                  >
+                    ✏️ Ingresar / Editar URLs
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSelectedId('')}
@@ -732,6 +791,7 @@ export default function VideoVerificacionHub() {
                 abonado={selectedSubscriber.abonado || selectedSubscriber.id}
                 go2rtcBaseUrl={settings.go2rtcBaseUrl}
                 reloadToken={reloadToken}
+                canEdit={isAdmin}
                 onEdit={() => openEditModal(selectedSubscriber)}
               />
               <CameraViewerCard
@@ -740,6 +800,7 @@ export default function VideoVerificacionHub() {
                 abonado={selectedSubscriber.abonado || selectedSubscriber.id}
                 go2rtcBaseUrl={settings.go2rtcBaseUrl}
                 reloadToken={reloadToken}
+                canEdit={isAdmin}
                 onEdit={() => openEditModal(selectedSubscriber)}
               />
             </div>
@@ -809,16 +870,18 @@ export default function VideoVerificacionHub() {
                     >
                       {count === 2 ? '🟢 2 Cámaras Listas' : count === 1 ? '🟡 1 Cámara' : '⚪ Sin URL'}
                     </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        openEditModal(s)
-                      }}
-                      className="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-1.5 text-xs font-bold text-white"
-                    >
-                      ⚙️ URLs
-                    </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openEditModal(s)
+                        }}
+                        className="rounded-lg bg-slate-800 hover:bg-sky-600 px-3 py-1.5 text-xs font-bold text-white"
+                      >
+                        ⚙️ URLs
+                      </button>
+                    )}
                   </div>
                 </div>
               )
@@ -834,7 +897,7 @@ export default function VideoVerificacionHub() {
       </main>
 
       {/* Modal para Ingresar / Editar URLs de Cámaras */}
-      {editingRecord && (
+      {isAdmin && editingRecord && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleSaveRecord}
@@ -1068,7 +1131,7 @@ export default function VideoVerificacionHub() {
       )}
 
       {/* Modal de Servidor Puente go2rtc */}
-      {showBridgeModal && (
+      {isAdmin && showBridgeModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl space-y-4">
             <h3 className="text-lg font-extrabold text-white">🌐 Servidor Puente RTSP → WebRTC (go2rtc)</h3>
