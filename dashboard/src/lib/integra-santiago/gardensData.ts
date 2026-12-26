@@ -237,14 +237,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 8926 0718"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -301,14 +301,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7315 / 2 2742 5257"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -557,14 +557,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7302 / 2 2622 0057"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -941,14 +941,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7332 / 2 2603 6325"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -1453,14 +1453,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3942 3955 (Juan Pablo Toro)"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -1709,14 +1709,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7333 / 2 2745 1160"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -2157,14 +2157,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7337 / 2 2842 2489"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -2221,14 +2221,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7303 / 2 2622 2892"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -2797,14 +2797,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 6193 9087"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -2861,14 +2861,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 9539 7078"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3245,14 +3245,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7334"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3309,14 +3309,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3988 7320"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3501,14 +3501,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1798"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3629,14 +3629,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7300 / 2 2622 4435"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -3693,14 +3693,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3924 1843 / +56 9 6300 7493"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -4717,14 +4717,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7310 / 2 2767 5291"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -5869,14 +5869,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7353 / 2 2642 2152"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -5933,14 +5933,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 4236 8708"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -6253,14 +6253,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 9536 6357"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -6317,14 +6317,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7308 / 2 2642 1234"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
@@ -6445,14 +6445,14 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     ],
     "contactos": [
       {
-        "nombre": "",
+        "nombre": "Teléfono Institucional Jardín",
         "cargo": "Directora",
-        "telefono": ""
+        "telefono": "+56 9 3922 7305 / 2 2767 5248"
       },
       {
-        "nombre": "",
-        "cargo": "Subrogante / Encargada",
-        "telefono": ""
+        "nombre": "Juan Pablo Toro (Integra RMNP)",
+        "cargo": "Jefe DAF / 2° Contacto",
+        "telefono": "+56 9 3942 3955"
       }
     ],
     "palabraVerificacion": "",
