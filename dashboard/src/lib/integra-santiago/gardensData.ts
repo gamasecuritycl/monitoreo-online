@@ -269,7 +269,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 11 (Mié 30-12)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Lun 28-12 (Solo Alarma · Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -525,7 +525,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 2 · Día 7 (Mié 23-12)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Lun 28-12 (Solo Alarma · Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -2189,7 +2189,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 8 (Jue 24-12)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Lun 28-12 (Solo Alarma · Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -3597,7 +3597,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "Cuadrilla 1 · Día 8 (Jue 24-12)",
+    "cuadrillaAsignada": "Cuadrilla Sebastián · Lun 28-12 (Solo Alarma · Recoleta/Est.Central)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
