@@ -706,17 +706,11 @@ export default function IntegraSantiagoHub() {
   const saveDraftGarden = (markInstalled = false) => {
     if (!draftGarden) return
     if (markInstalled) {
-      const hasFacadePhoto = Boolean((draftGarden.fotoFachadaDataUrl || '').trim())
       const descInmueble = (draftGarden.descripcionInmueble || '').trim()
       const entreCalles = (draftGarden.entreCalles || '').trim()
       const recName = (draftGarden.acta?.receptorNombre || '').trim()
       const recCargo = (draftGarden.acta?.receptorCargo || '').trim()
       const firma = (draftGarden.acta?.firmaDataUrl || '').trim()
-      if (!hasFacadePhoto) {
-        setDrawerTab('acta')
-        showToast('EXCLUYENTE: Debes subir la Foto del Inmueble por Fuera (fachada) para Central / Tamara antes de cerrar la orden.')
-        return
-      }
       if (entreCalles.length < 4) {
         setDrawerTab('acta')
         showToast('EXCLUYENTE: Debes indicar Entre qué Calles se encuentra el inmueble (para Central / Tamara) antes de cerrar la orden.')
@@ -4674,7 +4668,7 @@ export default function IntegraSantiagoHub() {
 
                     <div>
                       <label className="is-label" style={{ color: '#312e81' }}>
-                        Foto del Inmueble por Fuera / Fachada * (Excluyente)
+                        Foto del Inmueble por Fuera / Fachada (Opcional · No excluyente)
                       </label>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                         <label
@@ -4682,7 +4676,7 @@ export default function IntegraSantiagoHub() {
                           style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                         >
                           <Camera size={16} />
-                          {draftGarden.fotoFachadaDataUrl ? 'Cambiar Foto Fachada' : 'Tomar / Subir Foto Fachada *'}
+                          {draftGarden.fotoFachadaDataUrl ? 'Cambiar Foto Fachada' : 'Tomar / Subir Foto Fachada (Opcional)'}
                           <input
                             type="file"
                             accept="image/*"
@@ -4723,8 +4717,8 @@ export default function IntegraSantiagoHub() {
                             </button>
                           </div>
                         ) : (
-                          <span style={{ fontSize: '12px', fontWeight: 700, color: '#b91c1c' }}>
-                            Falta foto exterior del jardín
+                          <span style={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }}>
+                            Sin foto exterior aún (opcional)
                           </span>
                         )}
                       </div>
