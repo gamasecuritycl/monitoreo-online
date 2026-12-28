@@ -676,24 +676,85 @@ export default function IntegraSantiagoHub() {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
-    const q = norm(search.trim())
+
+    // Tolerant word match: prefix/substring OR 1-typo/transposition for words >= 4 chars (e.g. "acroiris" -> "arcoiris")
+    const isOneEditOrSwap = (a: string, b: string): boolean => {
+      if (a === b) return true
+      if (Math.abs(a.length - b.length) > 1) return false
+      // Adjacent transposition check (e.g. acroiris vs arcoiris)
+      if (a.length === b.length) {
+        let diffs: number[] = []
+        for (let i = 0; i < a.length; i++) {
+          if (a[i] !== b[i]) diffs.push(i)
+          if (diffs.length > 2) return false
+        }
+        if (diffs.length === 1) return true
+        if (diffs.length === 2) {
+          const [i, j] = diffs
+          return j === i + 1 && a[i] === b[j] && a[j] === b[i]
+        }
+        return false
+      }
+      // 1 insertion/deletion
+      const [shortStr, longStr] = a.length < b.length ? [a, b] : [b, a]
+      let i = 0
+      let j = 0
+      let skipped = false
+      while (i < shortStr.length && j < longStr.length) {
+        if (shortStr[i] === longStr[j]) {
+          i++
+          j++
+        } else if (!skipped) {
+          skipped = true
+          j++
+        } else {
+          return false
+        }
+      }
+      return true
+    }
+
+    const tokens = norm(search.trim())
+      .split(/\s+/)
+      .filter(Boolean)
+
     const filtered = gardens.filter((g) => {
       if (comunaFilter !== 'TODAS' && g.comuna !== comunaFilter) return false
       if (cuadrillaFilter !== 'TODAS' && !g.cuadrillaAsignada.startsWith(cuadrillaFilter)) return false
       if (statusFilter === 'instalado' && g.estado !== 'instalado') return false
       if (statusFilter === 'pendiente' && g.estado === 'instalado') return false
       if (priorityFilter !== 'TODAS' && g.prioridad !== priorityFilter) return false
-      if (!q) return true
-      return (
-        norm(g.nombre).includes(q) ||
-        norm(g.comuna).includes(q) ||
-        norm(g.direccion).includes(q) ||
-        norm(g.id).includes(q) ||
-        norm(g.centroGestor || '').includes(q) ||
-        norm(g.numeroAbonado).includes(q) ||
-        norm(g.cuadrillaAsignada).includes(q) ||
-        norm(g.planCuadrante).includes(q)
+      if (tokens.length === 0) return true
+
+      const haystack = norm(
+        [
+          `#${g.numero}`,
+          g.id,
+          g.nombre,
+          g.comuna,
+          g.direccion,
+          g.entreCalles || '',
+          g.descripcionInmueble || '',
+          g.centroGestor || '',
+          g.numeroAbonado || '',
+          g.acta?.panelSerial || '',
+          g.cuadrillaAsignada || '',
+          g.planCuadrante || '',
+        ].join(' ')
       )
+      const words = haystack.split(/[^a-z0-9]+/).filter(Boolean)
+
+      return tokens.every((tok) => {
+        if (haystack.includes(tok)) return true
+        if (tok.length >= 4) {
+          return words.some((w) => {
+            if (w.startsWith(tok)) return true
+            if (w.length >= tok.length && isOneEditOrSwap(tok, w.slice(0, tok.length))) return true
+            return isOneEditOrSwap(tok, w)
+          })
+        }
+        return false
+      })
     })
 
     const ts = (g: IntegraGarden) => (g.updatedAt ? new Date(g.updatedAt).getTime() || 0 : 0)
