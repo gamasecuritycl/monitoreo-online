@@ -5170,6 +5170,153 @@ export default function IntegraSantiagoHub() {
                           Abrir Cámaras en Vivo
                         </a>
                       </div>
+
+                      {/* Generador automático de scripts de configuración (MikroTik + DigitalOcean) */}
+                      <details
+                        style={{
+                          marginTop: '4px',
+                          background: '#ffffff',
+                          border: '1px solid #99f6e4',
+                          borderRadius: '10px',
+                          padding: '10px 12px',
+                        }}
+                      >
+                        <summary
+                          style={{
+                            cursor: 'pointer',
+                            fontSize: '12px',
+                            fontWeight: 800,
+                            color: '#0f766e',
+                            userSelect: 'none',
+                          }}
+                        >
+                          ⚙️ Scripts de Configuración Automática (MikroTik + Servidor DigitalOcean) — Jardín #{draftGarden.numero}
+                        </summary>
+                        {(() => {
+                          const n = draftGarden.numero
+                          const abClean = (draftGarden.numeroAbonado || `jardin${n}`)
+                            .trim()
+                            .toLowerCase()
+                            .replace(/[^a-z0-9_-]/g, '')
+                          const wgPub = (draftGarden.mikrotikWgPubKey || '').trim() || '<PEGAR_PUBLIC_KEY_DEL_MIKROTIK>'
+                          const mikrotikScript = [
+                            `/system identity set name="JARDIN-${n}-${(draftGarden.numeroAbonado || 'SN').trim().toUpperCase()}"`,
+                            `/interface wireless disable [find]`,
+                            `/interface wireguard add name=wg-gama listen-port=51820`,
+                            `/ip address add address=10.100.${n}.1/16 interface=wg-gama`,
+                            `/interface wireguard peers add interface=wg-gama public-key="YKaaDFfITCrDr9RGnr/AqHQszb93l8OHcwF8XNO1qRI=" endpoint-address=137.184.214.22 endpoint-port=51820 allowed-address=10.100.0.0/16 persistent-keepalive=25s`,
+                            `/interface list member add list=LAN interface=wg-gama`,
+                            `/ip address set [find interface=bridge] address=10.10.${n}.1/24 network=10.10.${n}.0`,
+                            `/ip pool set default-dhcp ranges=10.10.${n}.11-10.10.${n}.50`,
+                            `/ip dhcp-server network set [find] address=10.10.${n}.0/24 gateway=10.10.${n}.1 dns-server=8.8.8.8,1.1.1.1`,
+                            `/interface wireguard print`,
+                          ].join('\n')
+
+                          const serverScript = [
+                            `# Agregar Jardín #${n} (${draftGarden.nombre} · ${abClean.toUpperCase()}) en DigitalOcean 137.184.214.22`,
+                            `cat << 'EOF' >> /etc/wireguard/wg0.conf`,
+                            ``,
+                            `# Jardin ${n} - ${draftGarden.nombre} (${abClean.toUpperCase()})`,
+                            `[Peer]`,
+                            `PublicKey = ${wgPub}`,
+                            `AllowedIPs = 10.100.${n}.1/32, 10.10.${n}.0/24`,
+                            `EOF`,
+                            ``,
+                            `cat << 'EOF' >> /opt/go2rtc/go2rtc.yaml`,
+                            `  ${abClean}_cam1:`,
+                            `    - "rtsp://admin:GamaAdmin2027!@10.10.${n}.11:554/media/video2"`,
+                            `  ${abClean}_cam2:`,
+                            `    - "rtsp://admin:GamaAdmin2027!@10.10.${n}.12:554/media/video2"`,
+                            `EOF`,
+                            ``,
+                            `systemctl restart wg-quick@wg0 go2rtc`,
+                          ].join('\n')
+
+                          return (
+                            <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                              <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                  <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>
+                                    1) Pegar en Terminal del MikroTik (http://192.168.88.1):
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      navigator.clipboard?.writeText(mikrotikScript)
+                                      showToast(`Script MikroTik copiado para Jardín #${n}.`)
+                                    }}
+                                    style={{
+                                      background: '#0f172a',
+                                      color: '#fff',
+                                      border: 'none',
+                                      borderRadius: '6px',
+                                      padding: '4px 9px',
+                                      fontSize: '11px',
+                                      fontWeight: 700,
+                                      cursor: 'pointer',
+                                    }}
+                                  >
+                                    📋 Copiar MikroTik
+                                  </button>
+                                </div>
+                                <pre
+                                  style={{
+                                    background: '#0f172a',
+                                    color: '#e2e8f0',
+                                    padding: '8px 10px',
+                                    borderRadius: '8px',
+                                    fontSize: '11px',
+                                    overflowX: 'auto',
+                                    margin: 0,
+                                  }}
+                                >
+                                  {mikrotikScript}
+                                </pre>
+                              </div>
+
+                              <div>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                                  <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>
+                                    2) Pegar por SSH en DigitalOcean (137.184.214.22):
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      navigator.clipboard?.writeText(serverScript)
+                                      showToast(`Comando Servidor copiado para Jardín #${n}.`)
+                                    }}
+                                    style={{
+                                      background: '#1d4ed8',
+                                      color: '#fff',
+                                      border: 'none',
+                                      borderRadius: '6px',
+                                      padding: '4px 9px',
+                                      fontSize: '11px',
+                                      fontWeight: 700,
+                                      cursor: 'pointer',
+                                    }}
+                                  >
+                                    📋 Copiar Servidor
+                                  </button>
+                                </div>
+                                <pre
+                                  style={{
+                                    background: '#1e293b',
+                                    color: '#bae6fd',
+                                    padding: '8px 10px',
+                                    borderRadius: '8px',
+                                    fontSize: '11px',
+                                    overflowX: 'auto',
+                                    margin: 0,
+                                  }}
+                                >
+                                  {serverScript}
+                                </pre>
+                              </div>
+                            </div>
+                          )
+                        })()}
+                      </details>
                     </div>
 
                     {qrLightbox && (
