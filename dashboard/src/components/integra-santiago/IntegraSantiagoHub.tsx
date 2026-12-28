@@ -1445,13 +1445,9 @@ export default function IntegraSantiagoHub() {
               {stats.instalados} <span style={{ fontSize: '18px', color: '#64748b' }}>/ 102</span>
             </div>
           </div>
-          <div className="is-kpi amber hide-mobile">
-            <div className="is-kpi-label">En Proceso</div>
-            <div className="is-kpi-val" style={{ color: '#b45309' }}>{stats.enProceso}</div>
-          </div>
           <div className="is-kpi hide-mobile">
-            <div className="is-kpi-label">Pendientes</div>
-            <div className="is-kpi-val">{stats.pendientes}</div>
+            <div className="is-kpi-label">Pendientes de Instalación</div>
+            <div className="is-kpi-val">{stats.pendientes + stats.enProceso}</div>
           </div>
           <div className="is-kpi rose">
             <div className="is-kpi-label">Zona Roja</div>
@@ -1514,8 +1510,7 @@ export default function IntegraSantiagoHub() {
                   className="is-select"
                 >
                   <option value="TODOS">Todos los estados</option>
-                  <option value="pendiente">Pendiente</option>
-                  <option value="en_proceso">En Proceso</option>
+                  <option value="pendiente">Pendiente de Instalación</option>
                   <option value="instalado">Instalado</option>
                 </select>
                 <select
@@ -1556,12 +1551,10 @@ export default function IntegraSantiagoHub() {
                         className={`is-badge ${
                           g.estado === 'instalado'
                             ? 'is-badge-instalado'
-                            : g.estado === 'en_proceso'
-                            ? 'is-badge-proceso'
                             : 'is-badge-pendiente'
                         }`}
                       >
-                        {g.estado.replace('_', ' ')}
+                        {g.estado === 'instalado' ? 'INSTALADO' : 'PENDIENTE DE INSTALACIÓN'}
                       </span>
                     </div>
 
@@ -3827,18 +3820,22 @@ export default function IntegraSantiagoHub() {
                       </select>
                     </div>
                     <div>
-                      <label className="is-label">Estado</label>
-                      <select
-                        value={draftGarden.estado}
-                        onChange={(e) =>
-                          setDraftGarden({ ...draftGarden, estado: e.target.value as GardenStatus })
-                        }
-                        className="is-select"
+                      <label className="is-label">Estado (Automático según avance)</label>
+                      <div
+                        style={{
+                          padding: '10px 14px',
+                          borderRadius: '10px',
+                          fontWeight: 800,
+                          fontSize: '13.5px',
+                          background: draftGarden.estado === 'instalado' ? '#dcfce7' : '#fef3c7',
+                          color: draftGarden.estado === 'instalado' ? '#166534' : '#92400e',
+                          border: `1px solid ${draftGarden.estado === 'instalado' ? '#86efac' : '#fcd34d'}`,
+                        }}
                       >
-                        <option value="pendiente">Pendiente</option>
-                        <option value="en_proceso">En Proceso</option>
-                        <option value="instalado">Instalado</option>
-                      </select>
+                        {draftGarden.estado === 'instalado'
+                          ? '✅ INSTALADO'
+                          : '⏳ PENDIENTE DE INSTALACIÓN (se marca INSTALADO al cerrar orden)'}
+                      </div>
                     </div>
                   </div>
 
