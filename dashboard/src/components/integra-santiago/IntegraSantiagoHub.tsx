@@ -705,12 +705,20 @@ export default function IntegraSantiagoHub() {
 
   const saveDraftGarden = (markInstalled = false) => {
     if (!draftGarden) return
-    if (markInstalled) {
+    const hasSignature = Boolean((draftGarden.acta?.firmaDataUrl || '').trim())
+    const effectiveMarkInstalled = markInstalled || (!isAdmin && hasSignature)
+    if (effectiveMarkInstalled) {
+      const abonado = (draftGarden.numeroAbonado || '').trim()
       const descInmueble = (draftGarden.descripcionInmueble || '').trim()
       const entreCalles = (draftGarden.entreCalles || '').trim()
       const recName = (draftGarden.acta?.receptorNombre || '').trim()
       const recCargo = (draftGarden.acta?.receptorCargo || '').trim()
       const firma = (draftGarden.acta?.firmaDataUrl || '').trim()
+      if (abonado.length < 3) {
+        setDrawerTab('ficha')
+        showToast('EXCLUYENTE: Debes ingresar el N° de Abonado (ej. C871) antes de cerrar la orden como INSTALADO.')
+        return
+      }
       if (entreCalles.length < 4) {
         setDrawerTab('acta')
         showToast('EXCLUYENTE: Debes indicar Entre qué Calles se encuentra el inmueble (para Central / Tamara) antes de cerrar la orden.')
@@ -738,8 +746,8 @@ export default function IntegraSantiagoHub() {
       (userRole === 'admin' ? 'Administración Gama' : '')
     const updated: IntegraGarden = {
       ...draftGarden,
-      estado: markInstalled ? 'instalado' : draftGarden.estado,
-      instaladoPorCuadrilla: markInstalled
+      estado: effectiveMarkInstalled ? 'instalado' : draftGarden.estado,
+      instaladoPorCuadrilla: effectiveMarkInstalled
         ? finalTecnicos || draftGarden.instaladoPorCuadrilla || ''
         : draftGarden.instaladoPorCuadrilla,
       acta: draftGarden.acta
@@ -752,7 +760,7 @@ export default function IntegraSantiagoHub() {
     void saveCloudGarden(updated).then((ok) => setCloudOnline(ok))
 
     const panelSn = updated.acta?.panelSerial?.trim()
-    if (markInstalled && panelSn) {
+    if (effectiveMarkInstalled && panelSn) {
       setSiliaItems((prev) => {
         const exists = prev.find((i) => i.serial.toLowerCase() === panelSn.toLowerCase())
         if (exists) {
@@ -785,8 +793,8 @@ export default function IntegraSantiagoHub() {
     }
 
     showToast(
-      markInstalled
-        ? `Jardín #${updated.numero} (${updated.nombre}) marcado INSTALADO.`
+      effectiveMarkInstalled
+        ? `✅ Jardín #${updated.numero} (${updated.nombre}) cerrado como INSTALADO y enviado a Revisión de Administración.`
         : `Cambios guardados en Jardín #${updated.numero}.`
     )
   }
@@ -5101,19 +5109,27 @@ export default function IntegraSantiagoHub() {
               <div className="is-modal-footer-group" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  onClick={() => generateIntegraActaPdf(draftGarden)}
+                  onClick={() => {
+                    if (!isAdmin && draftGarden.estado !== 'instalado') {
+                      showToast('OBLIGATORIO: Primero presiona "Cerrar Orden y Marcar INSTALADO" para que aparezca en Administración, y luego descarga el PDF.')
+                      return
+                    }
+                    generateIntegraActaPdf(draftGarden)
+                  }}
                   className="is-btn is-btn-blue"
                 >
                   <Download size={17} />
                   PDF Acta
                 </button>
-                <button
-                  type="button"
-                  onClick={() => saveDraftGarden(false)}
-                  className="is-btn is-btn-light"
-                >
-                  Guardar Borrador
-                </button>
+                {(isAdmin || drawerTab !== 'acta') && (
+                  <button
+                    type="button"
+                    onClick={() => saveDraftGarden(false)}
+                    className="is-btn is-btn-light"
+                  >
+                    Guardar Borrador
+                  </button>
+                )}
               </div>
               <button
                 type="button"
@@ -5121,7 +5137,7 @@ export default function IntegraSantiagoHub() {
                 className="is-btn is-btn-green"
               >
                 <CheckCircle2 size={17} />
-                Guardar y Marcar INSTALADO
+                Cerrar Orden y Marcar INSTALADO
               </button>
             </div>
           </div>
