@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase'
 
 const SILIA_TABLE = 'integra_santiago_silia'
 const VIDEO_CLOUD_ID = '__VIDEO_VERIFICACION_CAMERAS__'
+export const DEFAULT_GAMA_VIDEO_SERVER = 'https://137-184-214-22.sslip.io'
 
 export type CameraStreamType = 'auto' | 'iframe' | 'hls' | 'mjpeg' | 'snapshot' | 'rtsp'
 
@@ -108,6 +109,75 @@ export async function saveVideoVerificacionCloud(settings: VideoCloudSettings): 
       { onConflict: 'id' }
     )
     return !error
+  } catch {
+    return false
+  }
+}
+
+export async function upsertGardenCamerasInVideoCloud(params: {
+  id: string
+  abonado: string
+  numero: number
+  nombre: string
+  comuna: string
+  direccion: string
+  cam1Url: string
+  cam2Url: string
+  mikrotikMac?: string
+  mikrotikWgPubKey?: string
+}): Promise<boolean> {
+  try {
+    const loaded = await loadVideoVerificacionCloud()
+    const base = (loaded.settings.go2rtcBaseUrl || DEFAULT_GAMA_VIDEO_SERVER).replace(/\/+$/, '')
+    const ab = params.abonado.trim().toUpperCase()
+    const cleanAb = ab.toLowerCase().replace(/[^a-z0-9_-]/g, '') || `jardin${params.numero}`
+    const url1 = (params.cam1Url || '').trim() || `${base}/stream.html?src=${cleanAb}_cam1`
+    const url2 = (params.cam2Url || '').trim() || `${base}/stream.html?src=${cleanAb}_cam2`
+    const existing = loaded.settings.records.find(
+      (r) => r.id === params.id || (ab && r.abonado.trim().toUpperCase() === ab)
+    )
+    const now = new Date().toISOString()
+    const nextRec: SubscriberCameraRecord = {
+      id: existing?.id || params.id,
+      abonado: ab || existing?.abonado || `IS-${params.numero}`,
+      nombre: params.nombre,
+      comuna: params.comuna,
+      direccion: params.direccion,
+      proyecto: 'Integra Santiago',
+      modelo: 'Uniview IPC2122SR3-PF40-B (MikroTik WireGuard 24/7)',
+      cam1: {
+        ...(existing?.cam1 || createEmptySlot('Cámara 1 — Acceso Principal')),
+        label: existing?.cam1?.label || 'Cámara 1 — Acceso Principal',
+        url: url1,
+        rtspUrl: `rtsp://admin:GamaAdmin2027!@10.10.${params.numero}.11:554/media/video2`,
+        usuario: 'admin',
+        tipo: 'auto',
+      },
+      cam2: {
+        ...(existing?.cam2 || createEmptySlot('Cámara 2 — Interior / Patio')),
+        label: existing?.cam2?.label || 'Cámara 2 — Interior / Patio',
+        url: url2,
+        rtspUrl: `rtsp://admin:GamaAdmin2027!@10.10.${params.numero}.12:554/media/video2`,
+        usuario: 'admin',
+        tipo: 'auto',
+      },
+      notas: [
+        `Subred MikroTik: 10.10.${params.numero}.0/24 (VPN 10.100.${params.numero}.1)`,
+        params.mikrotikMac ? `MAC MikroTik: ${params.mikrotikMac}` : '',
+        params.mikrotikWgPubKey ? `WG PubKey: ${params.mikrotikWgPubKey}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      updatedAt: now,
+    }
+
+    const filtered = loaded.settings.records.filter(
+      (r) => r.id !== nextRec.id && (!ab || r.abonado.trim().toUpperCase() !== ab)
+    )
+    return await saveVideoVerificacionCloud({
+      go2rtcBaseUrl: base,
+      records: [nextRec, ...filtered],
+    })
   } catch {
     return false
   }

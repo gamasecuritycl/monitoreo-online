@@ -74,6 +74,12 @@ export interface IntegraGarden {
   // Fotos de Etiqueta / Código QR de Cámaras Uniview (Opcional · NO excluyente, para asociación remota EZCloud)
   cam1QrPhotoDataUrl?: string
   cam2QrPhotoDataUrl?: string
+  // Asociación de Cámaras MikroTik + DigitalOcean 24/7 (Opcional · NO excluyente)
+  mikrotikMac?: string
+  mikrotikWgPubKey?: string
+  cam1StreamUrl?: string
+  cam2StreamUrl?: string
+  camarasAsociadas?: boolean
   // Acta Digital firmada
   acta?: ActaRecord
   updatedAt?: string

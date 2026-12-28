@@ -392,8 +392,24 @@ export default function VideoVerificacionHub() {
         direccion: saved?.direccion || g.direccion,
         proyecto: saved?.proyecto || 'Integra Santiago',
         modelo: saved?.modelo || 'Uniview IPC2122SR3-PF40-B (2MP PoE)',
-        cam1: saved?.cam1 || createEmptySlot('Acceso Principal'),
-        cam2: saved?.cam2 || createEmptySlot('Interior / Patio'),
+        cam1: saved?.cam1?.url
+          ? saved.cam1
+          : g.cam1StreamUrl
+          ? {
+              ...createEmptySlot('Cámara 1 — Acceso Principal'),
+              url: g.cam1StreamUrl,
+              rtspUrl: `rtsp://admin:GamaAdmin2027!@10.10.${g.numero}.11:554/media/video2`,
+            }
+          : saved?.cam1 || createEmptySlot('Acceso Principal'),
+        cam2: saved?.cam2?.url
+          ? saved.cam2
+          : g.cam2StreamUrl
+          ? {
+              ...createEmptySlot('Cámara 2 — Interior / Patio'),
+              url: g.cam2StreamUrl,
+              rtspUrl: `rtsp://admin:GamaAdmin2027!@10.10.${g.numero}.12:554/media/video2`,
+            }
+          : saved?.cam2 || createEmptySlot('Interior / Patio'),
         notas: saved?.notas || '',
         updatedAt: saved?.updatedAt || '',
         prioridad: g.prioridad,
@@ -437,6 +453,26 @@ export default function VideoVerificacionHub() {
     () => mergedSubscribers.find((s) => s.id === selectedId) || null,
     [mergedSubscribers, selectedId]
   )
+
+  // Auto-open garden cameras when arriving from /integra-santiago?abonado=C871 (or ?id=IS-018)
+  const autoSelectedFromUrlRef = useRef(false)
+  useEffect(() => {
+    if (autoSelectedFromUrlRef.current || mergedSubscribers.length === 0) return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const qAb = (params.get('abonado') || '').trim().toUpperCase()
+      const qId = (params.get('id') || '').trim()
+      if (!qAb && !qId) return
+      const match = mergedSubscribers.find(
+        (s) => (qId && s.id === qId) || (qAb && s.abonado.trim().toUpperCase() === qAb)
+      )
+      if (match) {
+        autoSelectedFromUrlRef.current = true
+        setSearchQuery(match.abonado || match.nombre)
+        setSelectedId(match.id)
+      }
+    } catch {}
+  }, [mergedSubscribers])
 
   const handleSearchEnter = (e: React.FormEvent) => {
     e.preventDefault()

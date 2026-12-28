@@ -43,6 +43,10 @@ import {
   exportSiliaInventoryToExcel,
 } from '@/lib/integra-santiago/exportExcel'
 import {
+  DEFAULT_GAMA_VIDEO_SERVER,
+  upsertGardenCamerasInVideoCloud,
+} from '@/lib/video-verificacion/videoSync'
+import {
   type AiMemoryNote,
   deleteCloudSiliaItem,
   loadCloudIntegraState,
@@ -1714,6 +1718,11 @@ export default function IntegraSantiagoHub() {
                       {g.acta?.requiereAdicionales && (
                         <span className="is-badge is-badge-post13">+ Adicionales</span>
                       )}
+                      {(g.camarasAsociadas || g.cam1StreamUrl) && (
+                        <span className="is-badge" style={{ background: '#dbeafe', color: '#1d4ed8', border: '1px solid #93c5fd' }}>
+                          <Camera size={13} /> Cámaras 24/7
+                        </span>
+                      )}
                     </div>
 
                     <p style={{ marginTop: '10px', fontSize: '15px', color: '#334155', fontWeight: 500 }}>
@@ -1763,6 +1772,23 @@ export default function IntegraSantiagoHub() {
                       <Edit3 size={17} color="#1d4ed8" />
                       Ficha
                     </button>
+                    {(g.camarasAsociadas || g.cam1StreamUrl || g.numeroAbonado) && (
+                      <a
+                        href={`/video-verificacion?abonado=${encodeURIComponent(g.numeroAbonado || '')}&id=${encodeURIComponent(g.id)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="is-btn"
+                        style={{
+                          background: g.camarasAsociadas || g.cam1StreamUrl ? '#0f172a' : '#f1f5f9',
+                          color: g.camarasAsociadas || g.cam1StreamUrl ? '#ffffff' : '#334155',
+                          border: '1px solid #cbd5e1',
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <Camera size={16} />
+                        Cámaras
+                      </a>
+                    )}
                     <button
                       onClick={() => openGarden(g, 'acta')}
                       className="is-btn is-btn-green is-btn-primary-full"
@@ -4991,6 +5017,158 @@ export default function IntegraSantiagoHub() {
                             </div>
                           )
                         })}
+                      </div>
+                    </div>
+
+                    {/* Asociación Directa de Cámaras MikroTik + Servidor 24/7 (DigitalOcean) */}
+                    <div
+                      style={{
+                        marginTop: '10px',
+                        padding: '12px',
+                        borderRadius: '12px',
+                        border: '1.5px solid #0f766e',
+                        background: '#f0fdfa',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                        <div>
+                          <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#115e59' }}>
+                            📹 Asociación de Cámaras 24/7 (MikroTik + Servidor DigitalOcean) · Opcional
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#334155', marginTop: '2px' }}>
+                            Subred asignada Jardín #{draftGarden.numero}: <strong>10.10.{draftGarden.numero}.11</strong> (Cám 1) y <strong>10.10.{draftGarden.numero}.12</strong> (Cám 2) · VPN <strong>10.100.{draftGarden.numero}.1</strong>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const abClean = (draftGarden.numeroAbonado || `jardin${draftGarden.numero}`)
+                              .trim()
+                              .toLowerCase()
+                              .replace(/[^a-z0-9_-]/g, '')
+                            setDraftGarden({
+                              ...draftGarden,
+                              cam1StreamUrl: `${DEFAULT_GAMA_VIDEO_SERVER}/stream.html?src=${abClean}_cam1`,
+                              cam2StreamUrl: `${DEFAULT_GAMA_VIDEO_SERVER}/stream.html?src=${abClean}_cam2`,
+                            })
+                            showToast(`URLs 24/7 generadas para ${draftGarden.numeroAbonado || draftGarden.nombre}.`)
+                          }}
+                          style={{
+                            background: '#0f766e',
+                            color: '#fff',
+                            border: 'none',
+                            borderRadius: '8px',
+                            padding: '6px 10px',
+                            fontSize: '11.5px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ⚡ Auto-generar URLs 24/7
+                        </button>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '8px' }}>
+                        <div>
+                          <label className="is-label" style={{ fontSize: '11px' }}>MAC MikroTik hAP lite (opcional)</label>
+                          <input
+                            value={draftGarden.mikrotikMac || ''}
+                            onChange={(e) => setDraftGarden({ ...draftGarden, mikrotikMac: e.target.value.toUpperCase() })}
+                            placeholder="Ej. 04:F4:1C:91:DA:38"
+                            className="is-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="is-label" style={{ fontSize: '11px' }}>Llave Pública WireGuard (opcional)</label>
+                          <input
+                            value={draftGarden.mikrotikWgPubKey || ''}
+                            onChange={(e) => setDraftGarden({ ...draftGarden, mikrotikWgPubKey: e.target.value.trim() })}
+                            placeholder="Pegar public-key del MikroTik"
+                            className="is-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="is-label" style={{ fontSize: '11px' }}>URL Stream Cámara 1 (Acceso Principal)</label>
+                          <input
+                            value={draftGarden.cam1StreamUrl || ''}
+                            onChange={(e) => setDraftGarden({ ...draftGarden, cam1StreamUrl: e.target.value.trim() })}
+                            placeholder={`${DEFAULT_GAMA_VIDEO_SERVER}/stream.html?src=..._cam1`}
+                            className="is-input"
+                          />
+                        </div>
+                        <div>
+                          <label className="is-label" style={{ fontSize: '11px' }}>URL Stream Cámara 2 (Interior / Patio)</label>
+                          <input
+                            value={draftGarden.cam2StreamUrl || ''}
+                            onChange={(e) => setDraftGarden({ ...draftGarden, cam2StreamUrl: e.target.value.trim() })}
+                            placeholder={`${DEFAULT_GAMA_VIDEO_SERVER}/stream.html?src=..._cam2`}
+                            className="is-input"
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ab = (draftGarden.numeroAbonado || '').trim().toUpperCase()
+                            if (!ab) {
+                              showToast('Primero ingresa el N° de Abonado (ej. C871) en la pestaña Ficha.')
+                              return
+                            }
+                            const abClean = ab.toLowerCase().replace(/[^a-z0-9_-]/g, '')
+                            const url1 = (draftGarden.cam1StreamUrl || '').trim() || `${DEFAULT_GAMA_VIDEO_SERVER}/stream.html?src=${abClean}_cam1`
+                            const url2 = (draftGarden.cam2StreamUrl || '').trim() || `${DEFAULT_GAMA_VIDEO_SERVER}/stream.html?src=${abClean}_cam2`
+                            const updated: IntegraGarden = {
+                              ...draftGarden,
+                              cam1StreamUrl: url1,
+                              cam2StreamUrl: url2,
+                              camarasAsociadas: true,
+                              updatedAt: new Date().toISOString(),
+                            }
+                            setDraftGarden(updated)
+                            setGardens((prev) => prev.map((g) => (g.id === updated.id ? updated : g)))
+                            const [okG, okV] = await Promise.all([
+                              saveCloudGarden(updated),
+                              upsertGardenCamerasInVideoCloud({
+                                id: updated.id,
+                                abonado: ab,
+                                numero: updated.numero,
+                                nombre: updated.nombre,
+                                comuna: updated.comuna,
+                                direccion: updated.direccion,
+                                cam1Url: url1,
+                                cam2Url: url2,
+                                mikrotikMac: updated.mikrotikMac,
+                                mikrotikWgPubKey: updated.mikrotikWgPubKey,
+                              }),
+                            ])
+                            setCloudOnline(okG && okV)
+                            showToast(
+                              okG && okV
+                                ? `✅ Cámaras de ${ab} (${updated.nombre}) asociadas y sincronizadas con Video-Verificación.`
+                                : '⚠️ Guardado local; revisa conexión a Supabase.'
+                            )
+                          }}
+                          className="is-btn is-btn-green"
+                          style={{ fontSize: '12.5px', padding: '8px 12px' }}
+                        >
+                          <CheckCircle2 size={15} />
+                          Asociar y Sincronizar con Video-Verificación
+                        </button>
+                        <a
+                          href={`/video-verificacion?abonado=${encodeURIComponent(draftGarden.numeroAbonado || '')}&id=${encodeURIComponent(draftGarden.id)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="is-btn is-btn-blue"
+                          style={{ fontSize: '12.5px', padding: '8px 12px', textDecoration: 'none' }}
+                        >
+                          <Camera size={15} />
+                          Abrir Cámaras en Vivo
+                        </a>
                       </div>
                     </div>
 
