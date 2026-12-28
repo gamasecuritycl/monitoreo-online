@@ -283,6 +283,9 @@ export default function IntegraSantiagoHub() {
   const [cuadrillaFilter, setCuadrillaFilter] = useState<'TODAS' | 'Cuadrilla 1' | 'Cuadrilla 2'>('TODAS')
   const [statusFilter, setStatusFilter] = useState<'TODOS' | GardenStatus>('TODOS')
   const [priorityFilter, setPriorityFilter] = useState<'TODAS' | GardenPriority>('TODAS')
+  const [sortBy, setSortBy] = useState<
+    'instalados_primero' | 'pendientes_primero' | 'recientes' | 'numero' | 'comuna' | 'abonado'
+  >('instalados_primero')
 
   // Selected Garden Modal
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -669,10 +672,11 @@ export default function IntegraSantiagoHub() {
 
   const filteredGardens = useMemo(() => {
     const q = search.trim().toLowerCase()
-    return gardens.filter((g) => {
+    const filtered = gardens.filter((g) => {
       if (comunaFilter !== 'TODAS' && g.comuna !== comunaFilter) return false
       if (cuadrillaFilter !== 'TODAS' && !g.cuadrillaAsignada.startsWith(cuadrillaFilter)) return false
-      if (statusFilter !== 'TODOS' && g.estado !== statusFilter) return false
+      if (statusFilter === 'instalado' && g.estado !== 'instalado') return false
+      if (statusFilter === 'pendiente' && g.estado === 'instalado') return false
       if (priorityFilter !== 'TODAS' && g.prioridad !== priorityFilter) return false
       if (!q) return true
       return (
@@ -686,7 +690,47 @@ export default function IntegraSantiagoHub() {
         g.planCuadrante.toLowerCase().includes(q)
       )
     })
-  }, [gardens, search, comunaFilter, cuadrillaFilter, statusFilter, priorityFilter])
+
+    const ts = (g: IntegraGarden) => (g.updatedAt ? new Date(g.updatedAt).getTime() || 0 : 0)
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'instalados_primero') {
+        const aInst = a.estado === 'instalado' ? 1 : 0
+        const bInst = b.estado === 'instalado' ? 1 : 0
+        if (aInst !== bInst) return bInst - aInst
+        if (aInst === 1) return ts(b) - ts(a)
+        const aHasAb = a.numeroAbonado?.trim() ? 1 : 0
+        const bHasAb = b.numeroAbonado?.trim() ? 1 : 0
+        if (aHasAb !== bHasAb) return bHasAb - aHasAb
+        return a.numero - b.numero
+      }
+      if (sortBy === 'pendientes_primero') {
+        const aPend = a.estado !== 'instalado' ? 1 : 0
+        const bPend = b.estado !== 'instalado' ? 1 : 0
+        if (aPend !== bPend) return bPend - aPend
+        const aZr = a.prioridad === 'zona_roja' ? 1 : 0
+        const bZr = b.prioridad === 'zona_roja' ? 1 : 0
+        if (aZr !== bZr) return bZr - aZr
+        return a.numero - b.numero
+      }
+      if (sortBy === 'recientes') {
+        const diff = ts(b) - ts(a)
+        return diff !== 0 ? diff : a.numero - b.numero
+      }
+      if (sortBy === 'comuna') {
+        const cmp = a.comuna.localeCompare(b.comuna, 'es')
+        return cmp !== 0 ? cmp : a.nombre.localeCompare(b.nombre, 'es')
+      }
+      if (sortBy === 'abonado') {
+        const aAb = (a.numeroAbonado || '').trim().toUpperCase()
+        const bAb = (b.numeroAbonado || '').trim().toUpperCase()
+        if (aAb && !bAb) return -1
+        if (!aAb && bAb) return 1
+        if (aAb && bAb) return aAb.localeCompare(bAb, 'es')
+        return a.numero - b.numero
+      }
+      return a.numero - b.numero
+    })
+  }, [gardens, search, comunaFilter, cuadrillaFilter, statusFilter, priorityFilter, sortBy])
 
   const openGarden = (g: IntegraGarden, tab: 'ficha' | 'acta' = 'ficha') => {
     setSelectedId(g.id)
@@ -1522,6 +1566,29 @@ export default function IntegraSantiagoHub() {
                   <option value="zona_roja">Zona Roja (33)</option>
                   <option value="estandar">Estándar</option>
                   <option value="vacaciones_post13">Vacaciones Post-13</option>
+                </select>
+                <select
+                  value={sortBy}
+                  onChange={(e) =>
+                    setSortBy(
+                      e.target.value as
+                        | 'instalados_primero'
+                        | 'pendientes_primero'
+                        | 'recientes'
+                        | 'numero'
+                        | 'comuna'
+                        | 'abonado'
+                    )
+                  }
+                  className="is-select"
+                  aria-label="Ordenar jardines"
+                >
+                  <option value="instalados_primero">Orden: Instalados primero</option>
+                  <option value="pendientes_primero">Orden: Pendientes primero</option>
+                  <option value="recientes">Orden: Últimos actualizados</option>
+                  <option value="abonado">Orden: N° Abonado</option>
+                  <option value="comuna">Orden: Comuna (A-Z)</option>
+                  <option value="numero">Orden: N° Jardín (1-102)</option>
                 </select>
               </div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: '#475569' }}>
