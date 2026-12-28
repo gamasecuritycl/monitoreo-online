@@ -671,7 +671,12 @@ export default function IntegraSantiagoHub() {
   }, [gardens])
 
   const filteredGardens = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const norm = (s: string) =>
+      (s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+    const q = norm(search.trim())
     const filtered = gardens.filter((g) => {
       if (comunaFilter !== 'TODAS' && g.comuna !== comunaFilter) return false
       if (cuadrillaFilter !== 'TODAS' && !g.cuadrillaAsignada.startsWith(cuadrillaFilter)) return false
@@ -680,14 +685,14 @@ export default function IntegraSantiagoHub() {
       if (priorityFilter !== 'TODAS' && g.prioridad !== priorityFilter) return false
       if (!q) return true
       return (
-        g.nombre.toLowerCase().includes(q) ||
-        g.comuna.toLowerCase().includes(q) ||
-        g.direccion.toLowerCase().includes(q) ||
-        g.id.toLowerCase().includes(q) ||
-        (g.centroGestor || '').toLowerCase().includes(q) ||
-        g.numeroAbonado.toLowerCase().includes(q) ||
-        g.cuadrillaAsignada.toLowerCase().includes(q) ||
-        g.planCuadrante.toLowerCase().includes(q)
+        norm(g.nombre).includes(q) ||
+        norm(g.comuna).includes(q) ||
+        norm(g.direccion).includes(q) ||
+        norm(g.id).includes(q) ||
+        norm(g.centroGestor || '').includes(q) ||
+        norm(g.numeroAbonado).includes(q) ||
+        norm(g.cuadrillaAsignada).includes(q) ||
+        norm(g.planCuadrante).includes(q)
       )
     })
 
