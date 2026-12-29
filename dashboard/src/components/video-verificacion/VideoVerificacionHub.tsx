@@ -670,6 +670,12 @@ export default function VideoVerificacionHub() {
             {isAdmin && (
               <>
                 <Link
+                  href="/preconfiguracion"
+                  className="rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/25 px-3 py-2 text-xs font-extrabold text-sky-200"
+                >
+                  ⚙️ Gestor Preconfiguración
+                </Link>
+                <Link
                   href="/integra-santiago"
                   className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
                 >
