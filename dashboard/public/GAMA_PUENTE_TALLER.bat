@@ -88,10 +88,9 @@ while ($listener.IsListening) {
             $abonado = if ($payload.abonado) { "$($payload.abonado)".Trim().ToUpper() } else { "KIT$n" }
             $nombre = if ($payload.nombre) { "$($payload.nombre)".Trim() } else { "Kit #$n ($abonado)" }
             $routerPass = if ($null -ne $payload.routerPass) { "$($payload.routerPass)".Trim() } else { '' }
-            $ipStart = if ($payload.ipStart -and [int]$payload.ipStart -ge 100 -and [int]$payload.ipStart -le 253) { [int]$payload.ipStart } else { 101 }
+            $ipStart = 201
             $cam1Ip = "192.168.88.$ipStart"
             $cam2Ip = "192.168.88.$($ipStart + 1)"
-            $poolEnd = [Math]::Min(254, $ipStart + 49)
 
             Write-Host "[$(Get-Date -Format 'HH:mm:ss')] Configurando KIT #$n ($abonado) ..." -ForegroundColor Cyan
 
@@ -129,17 +128,33 @@ while ($listener.IsListening) {
                 Invoke-Mt $headers 'POST' '/system/ntp/client/set' @{ enabled = 'yes'; servers = 'pool.ntp.org,time.cloudflare.com' } | Out-Null
             } catch {}
 
-            # 2. Pool DHCP 50 IPs (.101-.150) en 192.168.88.1 normal
+            # 2. Pool automatico sin colisiones: Camaras (.201-.202) + next-pool visitas/PC (.10-.99) todo en 192.168.88.1
             try {
                 $pools = @(Invoke-Mt $headers 'GET' '/ip/pool')
+                $visPool = $pools | Where-Object { $_.name -eq 'pool-visitas' } | Select-Object -First 1
+                if (-not $visPool) {
+                    Invoke-Mt $headers 'PUT' '/ip/pool' @{ name = 'pool-visitas'; ranges = '192.168.88.10-192.168.88.99' } | Out-Null
+                }
                 $defPool = $pools | Where-Object { $_.name -eq 'default-dhcp' } | Select-Object -First 1
                 if ($defPool) {
-                    Invoke-Mt $headers 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-192.168.88.$poolEnd" } | Out-Null
+                    Invoke-Mt $headers 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-$cam2Ip"; 'next-pool' = 'pool-visitas' } | Out-Null
                 }
                 $dServers = @(Invoke-Mt $headers 'GET' '/ip/dhcp-server')
                 foreach ($ds in $dServers) {
                     if ($ds.interface -eq 'bridge') {
-                        Invoke-Mt $headers 'PATCH' "/ip/dhcp-server/$($ds.'.id')" @{ 'lease-time' = '2m' } | Out-Null
+                        Invoke-Mt $headers 'PATCH' "/ip/dhcp-server/$($ds.'.id')" @{ 'lease-time' = '5m' } | Out-Null
+                    }
+                }
+                # Fijar cualquier PC/movil conectado ahora (que NO sea camara Uniview 48:EA:63) en .50+ para que nunca toque .201/.202
+                $pcOctet = 50
+                foreach ($l in @(Invoke-Mt $headers 'GET' '/ip/dhcp-server/lease')) {
+                    $lmac = "$($l.'mac-address')".ToUpper()
+                    if ($lmac -and (-not $lmac.StartsWith('48:EA:63')) -and ($l.address -eq $cam1Ip -or $l.address -eq $cam2Ip)) {
+                        try {
+                            Invoke-Mt $headers 'DELETE' "/ip/dhcp-server/lease/$($l.'.id')" | Out-Null
+                            Invoke-Mt $headers 'PUT' '/ip/dhcp-server/lease' @{ 'mac-address' = $lmac; address = "192.168.88.$pcOctet"; comment = 'PC-Taller' } | Out-Null
+                            $pcOctet++
+                        } catch {}
                     }
                 }
             } catch {}

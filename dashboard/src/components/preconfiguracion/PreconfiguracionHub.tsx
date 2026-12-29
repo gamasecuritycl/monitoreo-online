@@ -140,7 +140,6 @@ export default function PreconfiguracionHub() {
           abonado: abClean,
           nombre: gardenName,
           routerPass: routerPass.trim(),
-          ipStart: 101,
         }),
       })
       const data = await res.json()
@@ -254,20 +253,20 @@ export default function PreconfiguracionHub() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Minimal Header */}
-      <header className="border-b border-slate-800 bg-slate-900/90">
-        <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-2">
-          <div className="text-sm font-black text-white">⚙️ Configurar MikroTik</div>
-          <div className="flex items-center gap-2">
+      {/* Minimal Responsive Header */}
+      <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
+        <div className="mx-auto max-w-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm sm:text-base font-black text-white">⚙️ Configurar MikroTik</div>
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Link
               href="/video-verificacion"
-              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1.5 text-xs font-bold text-emerald-200"
+              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-emerald-200"
             >
-              📹 Ver Cámaras
+              📹 Cámaras
             </Link>
             <Link
               href="/integra-santiago"
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200"
+              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-slate-200"
             >
               🏫 Jardines
             </Link>
@@ -275,12 +274,12 @@ export default function PreconfiguracionHub() {
         </div>
       </header>
 
-      {/* Centered Single-Question Wizard */}
-      <main className="flex-1 flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-lg space-y-4">
+      {/* Centered Responsive Single-Question Wizard */}
+      <main className="flex-1 flex flex-col items-center justify-center px-3 py-5 sm:p-6">
+        <div className="w-full max-w-md sm:max-w-lg space-y-3.5 sm:space-y-4">
           {/* Compact Connection Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-bold">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs font-bold">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className={bridgeOnline ? 'text-emerald-300' : 'text-amber-300'}>
                 {bridgeOnline ? '🟢 Puente OK' : '🟡 Puente Apagado'}
               </span>
@@ -292,7 +291,7 @@ export default function PreconfiguracionHub() {
               <a
                 href="/GAMA_PUENTE_TALLER.bat"
                 download
-                className="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1 text-[11px] font-extrabold text-white"
+                className="w-full sm:w-auto text-center rounded-xl bg-sky-600 hover:bg-sky-500 px-3 py-2 sm:py-1.5 text-xs font-extrabold text-white"
               >
                 ⬇️ Abrir Puente Taller
               </a>
@@ -300,18 +299,18 @@ export default function PreconfiguracionHub() {
           </div>
 
           {/* Progress Dots */}
-          <div className="flex items-center justify-between px-2 text-xs font-bold text-slate-400">
+          <div className="flex items-center justify-between px-1 sm:px-2 text-[11px] sm:text-xs font-bold text-slate-400">
             <span className={step >= 1 ? 'text-emerald-300' : ''}>1. Kit</span>
-            <span className="h-px flex-1 mx-2 bg-slate-800" />
+            <span className="h-px flex-1 mx-1.5 sm:mx-2 bg-slate-800" />
             <span className={step >= 2 ? 'text-emerald-300' : ''}>2. Abonado</span>
-            <span className="h-px flex-1 mx-2 bg-slate-800" />
+            <span className="h-px flex-1 mx-1.5 sm:mx-2 bg-slate-800" />
             <span className={step >= 3 ? 'text-emerald-300' : ''}>3. Clave</span>
-            <span className="h-px flex-1 mx-2 bg-slate-800" />
+            <span className="h-px flex-1 mx-1.5 sm:mx-2 bg-slate-800" />
             <span className={step >= 4 ? 'text-emerald-300' : ''}>4. Listo</span>
           </div>
 
           {/* Wizard Card */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 shadow-2xl">
+          <div className="rounded-2xl sm:rounded-3xl border border-slate-800 bg-slate-900 p-5 sm:p-8 shadow-2xl">
             {/* PASO 1: Número de Kit */}
             {step === 1 && (
               <form
