@@ -227,52 +227,23 @@ try {
     Write-Host "  ERROR servidor (verifica Internet en Puerto 1): $($_.Exception.Message)" -ForegroundColor Red
 }
 
-# i) Aislar Wi-Fi (wlan1) y Puerto 4 (ether4) en red separada de mantenimiento (192.168.89.100+)
-#    Asi ningun PC/celular conectado por Wi-Fi o Puerto 4 le roba jamas las IPs a las 2 camaras!
-Write-Host '  -> Separando Wi-Fi y Puerto 4 en red de mantenimiento (192.168.89.100+)...' -ForegroundColor Gray
+# i) Apagar Wi-Fi del MikroTik y limpiar leases viejos para que las 2 camaras tomen .101 y .102
+#    sin que ningun PC/celular se conecte al Wi-Fi del MikroTik ni pierda Internet!
+Write-Host '  -> Apagando Wi-Fi del MikroTik y liberando IPs para las 2 camaras...' -ForegroundColor Gray
 try {
-    $bridges = Invoke-Mt 'GET' '/interface/bridge'
-    $bMant = $bridges | Where-Object { $_.name -eq 'bridge-mant' } | Select-Object -First 1
-    if (-not $bMant) {
-        Invoke-Mt 'PUT' '/interface/bridge' @{ name = 'bridge-mant' } | Out-Null
+    $wlans = Invoke-Mt 'GET' '/interface/wireless'
+    foreach ($w in $wlans) {
+        try { Invoke-Mt 'PATCH' "/interface/wireless/$($w.'.id')" @{ disabled = 'yes' } | Out-Null } catch {}
     }
-    $ips2 = Invoke-Mt 'GET' '/ip/address'
-    if (-not ($ips2 | Where-Object { $_.interface -eq 'bridge-mant' })) {
-        Invoke-Mt 'PUT' '/ip/address' @{ address = '192.168.89.1/24'; interface = 'bridge-mant' } | Out-Null
-    }
-    $members2 = Invoke-Mt 'GET' '/interface/list/member'
-    if (-not ($members2 | Where-Object { $_.list -eq 'LAN' -and $_.interface -eq 'bridge-mant' })) {
-        Invoke-Mt 'PUT' '/interface/list/member' @{ list = 'LAN'; interface = 'bridge-mant' } | Out-Null
-    }
-    $pools2 = Invoke-Mt 'GET' '/ip/pool'
-    if (-not ($pools2 | Where-Object { $_.name -eq 'pool-mant' })) {
-        Invoke-Mt 'PUT' '/ip/pool' @{ name = 'pool-mant'; ranges = '192.168.89.100-192.168.89.150' } | Out-Null
-    }
-    $nets = Invoke-Mt 'GET' '/ip/dhcp-server/network'
-    if (-not ($nets | Where-Object { $_.address -eq '192.168.89.0/24' })) {
-        Invoke-Mt 'PUT' '/ip/dhcp-server/network' @{ address = '192.168.89.0/24'; gateway = '192.168.89.1'; 'dns-server' = '8.8.8.8,1.1.1.1' } | Out-Null
-    }
-    $ds2 = Invoke-Mt 'GET' '/ip/dhcp-server'
-    if (-not ($ds2 | Where-Object { $_.name -eq 'dhcp-mant' })) {
-        Invoke-Mt 'PUT' '/ip/dhcp-server' @{ name = 'dhcp-mant'; interface = 'bridge-mant'; 'address-pool' = 'pool-mant'; disabled = 'no' } | Out-Null
-    }
-    # Mover ether4 y wlan1 a bridge-mant (puertos 2 y 3 quedan 100% exclusivos para las 2 camaras!)
-    $bPorts = Invoke-Mt 'GET' '/interface/bridge/port'
-    foreach ($bp in $bPorts) {
-        if ($bp.interface -in @('ether4', 'wlan1') -and $bp.bridge -ne 'bridge-mant') {
-            try { Invoke-Mt 'PATCH' "/interface/bridge/port/$($bp.'.id')" @{ bridge = 'bridge-mant' } | Out-Null } catch {}
-        }
-    }
-    # Limpiar leases DHCP viejos en bridge de camaras
     $leases = Invoke-Mt 'GET' '/ip/dhcp-server/lease'
     foreach ($l in $leases) {
-        if ($l.dynamic -eq 'true' -and $l.server -ne 'dhcp-mant') {
+        if ($l.dynamic -eq 'true') {
             try { Invoke-Mt 'DELETE' "/ip/dhcp-server/lease/$($l.'.id')" | Out-Null } catch {}
         }
     }
-    Write-Host '  OK: Wi-Fi y Puerto 4 aislados! Puertos 2 y 3 100% exclusivos para camaras.' -ForegroundColor Green
+    Write-Host "  OK: Wi-Fi apagado. Puertos 2 y 3 listos para Camara 1 ($cam1Ip) y Camara 2 ($cam2Ip)." -ForegroundColor Green
 } catch {
-    Write-Host "  Aviso red mantenimiento (no afecta camaras): $($_.Exception.Message)" -ForegroundColor DarkYellow
+    Write-Host "  Aviso Wi-Fi: $($_.Exception.Message)" -ForegroundColor DarkYellow
 }
 
 # Guardar log en el Escritorio
