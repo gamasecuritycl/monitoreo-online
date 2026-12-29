@@ -164,40 +164,22 @@ try {
 
 Write-Host "  OK: MikroTik programado! MAC=$mac" -ForegroundColor Green
 
-# 3. Registrar en DigitalOcean (si el PC tiene llave SSH)
+# 3. Registrar automaticamente en DigitalOcean via HTTPS (SIN SSH, funciona desde CUALQUIER PC)
 Write-Host "[3/4] Registrando Kit #$n en servidor DigitalOcean ($DO_IP)..." -ForegroundColor Yellow
-$sshKey = "$env:USERPROFILE\.ssh\gama_hetzner_ed25519"
 $doRegistered = $false
-if (Test-Path $sshKey) {
-    $bashScript = @(
-        "cat << 'EOF' >> /etc/wireguard/wg0.conf"
-        ""
-        "# KIT $n - $abonado"
-        "[Peer]"
-        "PublicKey = $wgPubKey"
-        "AllowedIPs = 10.100.$n.1/32"
-        "EOF"
-        "cat << 'EOF' >> /opt/go2rtc/go2rtc.yaml"
-        "  ${abSlug}_cam1:"
-        "    - ""rtsp://admin:123456@10.100.$n.1:5541/media/video2"""
-        "  ${abSlug}_cam2:"
-        "    - ""rtsp://admin:123456@10.100.$n.1:5542/media/video2"""
-        "EOF"
-        "systemctl restart wg-quick@wg0 go2rtc"
-        "echo DO_OK"
-    ) -join "`n"
-    $b64Script = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bashScript + "`n"))
-    $out = & ssh -i $sshKey -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$DO_IP" "echo $b64Script | base64 -d | bash" 2>&1
-    if ($out -match 'DO_OK') {
+try {
+    $apiHdr = @{ 'X-Gama-Token' = 'GamaKit2027!AutoSecret99'; 'Content-Type' = 'application/json' }
+    $apiBody = @{ numero = $n; abonado = $abonado; wgPubKey = $wgPubKey } | ConvertTo-Json -Compress
+    $apiRes = Invoke-RestMethod -Method POST -Uri "$DO_URL/gama-kit-api/register-kit" -Headers $apiHdr -Body $apiBody -TimeoutSec 15
+    if ($apiRes.ok -eq $true) {
         $doRegistered = $true
-        Write-Host '  OK: Registrado automaticamente en DigitalOcean!' -ForegroundColor Green
+        Write-Host '  OK: Registrado automaticamente en DigitalOcean (sin SSH)!' -ForegroundColor Green
     } else {
-        Write-Host "  Aviso SSH DigitalOcean: $out" -ForegroundColor DarkYellow
+        Write-Host "  Aviso DigitalOcean: $($apiRes | ConvertTo-Json -Compress)" -ForegroundColor DarkYellow
     }
-} else {
-    Write-Host '  INFO: Este PC no tiene llave SSH de DigitalOcean.' -ForegroundColor DarkYellow
-    Write-Host "        Copia esta WireGuard Public Key y pegala en https://www.gamasecurity.cl/preconfiguracion :" -ForegroundColor White
-    Write-Host "        $wgPubKey" -ForegroundColor Cyan
+} catch {
+    Write-Host "  Aviso DigitalOcean (verifica tener Internet en este PC): $($_.Exception.Message)" -ForegroundColor DarkYellow
+    Write-Host "  WireGuard Public Key: $wgPubKey" -ForegroundColor Cyan
 }
 
 # 4. Registrar en Supabase (gamasecurity.cl/video-verificacion)
