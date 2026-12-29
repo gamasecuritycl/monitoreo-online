@@ -5207,7 +5207,7 @@ export default function IntegraSantiagoHub() {
                             `/interface wireguard peers add interface=wg-gama public-key="YKaaDFfITCrDr9RGnr/AqHQszb93l8OHcwF8XNO1qRI=" endpoint-address=137.184.214.22 endpoint-port=51820 allowed-address=10.100.0.0/16 persistent-keepalive=25s`,
                             `/interface list member add list=LAN interface=wg-gama`,
                             `/ip address set [find interface=bridge] address=10.10.${n}.1/24 network=10.10.${n}.0`,
-                            `/ip pool set default-dhcp ranges=10.10.${n}.11-10.10.${n}.50`,
+                            `/ip pool set default-dhcp ranges=10.10.${n}.11-10.10.${n}.12`,
                             `/ip dhcp-server network set [find] address=10.10.${n}.0/24 gateway=10.10.${n}.1 dns-server=8.8.8.8,1.1.1.1`,
                             `/interface wireguard print`,
                           ].join('\n')
