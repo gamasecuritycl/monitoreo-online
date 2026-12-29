@@ -101,9 +101,9 @@ function Invoke-Mt($method, $path, $bodyObj = $null) {
     $uri = "http://192.168.88.1/rest$path"
     if ($null -ne $bodyObj) {
         $json = $bodyObj | ConvertTo-Json -Depth 5 -Compress
-        return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -Body $json -TimeoutSec 8
+        return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -Body $json -TimeoutSec 15
     }
-    return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -TimeoutSec 8
+    return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -TimeoutSec 15
 }
 
 Write-Host "[2/3] Programando MikroTik (192.168.88.1 + Camaras $cam1Ip-$cam2Ip + WireGuard + NAT)..." -ForegroundColor Yellow
@@ -131,12 +131,18 @@ try {
     }
 } catch { Write-Host "  Aviso pool DHCP: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
-# c) Interfaz WireGuard wg-gama
+# c) Interfaz WireGuard wg-gama (idempotente: nunca falla si ya existe)
 $wgs = @()
-try { $wgs = Invoke-Mt 'GET' '/interface/wireguard' } catch {}
+try { $wgs = @(Invoke-Mt 'GET' '/interface/wireguard') } catch {}
 $wg = $wgs | Where-Object { $_.name -eq 'wg-gama' } | Select-Object -First 1
 if (-not $wg) {
-    $wg = Invoke-Mt 'PUT' '/interface/wireguard' @{ name = 'wg-gama'; 'listen-port' = '51820' }
+    try {
+        $wg = Invoke-Mt 'PUT' '/interface/wireguard' @{ name = 'wg-gama'; 'listen-port' = '51820' }
+    } catch {
+        Start-Sleep -Seconds 1
+        $wgs = @(Invoke-Mt 'GET' '/interface/wireguard')
+        $wg = $wgs | Where-Object { $_.name -eq 'wg-gama' } | Select-Object -First 1
+    }
 }
 $wgPubKey = $wg.'public-key'
 Write-Host "  OK: WireGuard Public Key = $wgPubKey" -ForegroundColor Green
