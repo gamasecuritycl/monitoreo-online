@@ -21,12 +21,25 @@ Write-Host '   192.168.88.1 Normal | Camaras .101/.102 | Wi-Fi Encendido' -Foreg
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ''
 
-# 1. Pedir numero de Kit / Jardin, Abonado y rango IP camaras (>100)
-$numRaw = Read-Host '1) Ingresa el NUMERO de Kit o Jardin (1 al 102, ej: 18)'
-$n = 0
-if (-not [int]::TryParse($numRaw.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt 250) {
-    Write-Host 'ERROR: Debes ingresar un numero entre 1 y 250.' -ForegroundColor Red
-    return
+# 1. Consultar al servidor el siguiente numero de Kit libre (candado anti-duplicados)
+$suggestedKit = 1
+try {
+    $nk = Invoke-RestMethod -Method GET -Uri "$DO_URL/gama-kit-api/next-kit" -Headers @{ 'X-Gama-Token' = $GAMA_TOKEN } -TimeoutSec 6
+    if ($nk.ok -eq $true -and $nk.nextFree) {
+        $suggestedKit = [int]$nk.nextFree
+        Write-Host "  Servidor DigitalOcean: $($nk.usedCount) kit(s) registrados | Siguiente Kit LIBRE: #$suggestedKit" -ForegroundColor Green
+        Write-Host ''
+    }
+} catch {}
+
+# Pedir numero de Kit / Jardin, Abonado y rango IP camaras (>100)
+$numRaw = Read-Host "1) Ingresa el NUMERO de Kit o Jardin (Enter = #$suggestedKit libre)"
+$n = $suggestedKit
+if (-not [string]::IsNullOrWhiteSpace($numRaw)) {
+    if (-not [int]::TryParse($numRaw.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt 250) {
+        Write-Host 'ERROR: Debes ingresar un numero entre 1 y 250.' -ForegroundColor Red
+        return
+    }
 }
 
 $abRaw = Read-Host "2) Ingresa el Nro de ABONADO (ej: C871) o Enter para KIT$n"
@@ -236,6 +249,18 @@ try {
         }
     }
 } catch {
+    $errBody = ''
+    try {
+        $stream = $_.Exception.Response.GetResponseStream()
+        if ($stream) { $errBody = (New-Object System.IO.StreamReader($stream)).ReadToEnd() }
+    } catch {}
+    if ($errBody -match 'kit_duplicado') {
+        $errObj = $errBody | ConvertFrom-Json
+        Write-Host '' -ForegroundColor Red
+        Write-Host "  CANDADO ANTI-DUPLICADOS: $($errObj.message)" -ForegroundColor Red
+        Write-Host "  Vuelve a correr el .bat y presiona Enter para usar el Kit #$($errObj.nextFree) libre!" -ForegroundColor Yellow
+        return
+    }
     Write-Host "  ERROR servidor (verifica Internet en Puerto 1): $($_.Exception.Message)" -ForegroundColor Red
 }
 
