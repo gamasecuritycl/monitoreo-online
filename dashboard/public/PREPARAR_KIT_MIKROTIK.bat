@@ -1,7 +1,7 @@
 @echo off
 title GAMA SEGURIDAD - Preconfigurador Automatico MikroTik (1 Clic)
 color 0B
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$c = Get-Content -LiteralPath '%~f0' -Raw; $i = $c.IndexOf('###POWERSHELL_START###'); Invoke-Expression ($c.Substring($i + 22))"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$c = Get-Content -LiteralPath '%~f0' -Raw; $tag = '###POWERSHELL_START###'; $i = $c.LastIndexOf($tag); Invoke-Expression ($c.Substring($i + $tag.Length))"
 pause
 exit /b
 
