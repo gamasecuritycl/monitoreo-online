@@ -169,27 +169,30 @@ if ($wgIp) {
     Invoke-Mt 'PUT' '/ip/address' @{ address = "10.100.$n.1/16"; interface = 'wg-gama' } | Out-Null
 }
 
-# e) Peer DigitalOcean
-$peers = @()
-try { $peers = Invoke-Mt 'GET' '/interface/wireguard/peers' } catch {}
-$doPeer = $peers | Where-Object { $_.'public-key' -eq $DO_WG_PUB } | Select-Object -First 1
-if (-not $doPeer) {
-    Invoke-Mt 'PUT' '/interface/wireguard/peers' @{
-        interface = 'wg-gama'
-        'public-key' = $DO_WG_PUB
-        'endpoint-address' = $DO_IP
-        'endpoint-port' = '51820'
-        'allowed-address' = '10.100.0.0/16'
-        'persistent-keepalive' = '25s'
-    } | Out-Null
-}
+# e) Peer DigitalOcean (idempotente: ignora si ya existe)
+try {
+    $peers = @(Invoke-Mt 'GET' '/interface/wireguard/peers')
+    $doPeer = $peers | Where-Object { $_.'public-key' -eq $DO_WG_PUB } | Select-Object -First 1
+    if (-not $doPeer) {
+        Invoke-Mt 'PUT' '/interface/wireguard/peers' @{
+            interface = 'wg-gama'
+            'public-key' = $DO_WG_PUB
+            'endpoint-address' = $DO_IP
+            'endpoint-port' = '51820'
+            'allowed-address' = '10.100.0.0/16'
+            'persistent-keepalive' = '25s'
+        } | Out-Null
+    }
+} catch {}
 
-# f) Agregar wg-gama a lista LAN
-$members = Invoke-Mt 'GET' '/interface/list/member'
-$hasLan = $members | Where-Object { $_.list -eq 'LAN' -and $_.interface -eq 'wg-gama' } | Select-Object -First 1
-if (-not $hasLan) {
-    Invoke-Mt 'PUT' '/interface/list/member' @{ list = 'LAN'; interface = 'wg-gama' } | Out-Null
-}
+# f) Agregar wg-gama a lista LAN (idempotente: ignora si ya existe)
+try {
+    $members = @(Invoke-Mt 'GET' '/interface/list/member')
+    $hasLan = $members | Where-Object { $_.list -eq 'LAN' -and $_.interface -eq 'wg-gama' } | Select-Object -First 1
+    if (-not $hasLan) {
+        Invoke-Mt 'PUT' '/interface/list/member' @{ list = 'LAN'; interface = 'wg-gama' } | Out-Null
+    }
+} catch {}
 
 # g) NAT Port Forwarding: RTSP (5541/5542) + Hora Chile ONVIF automatica (8081/8082)
 $nats = @()
