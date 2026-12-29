@@ -128,18 +128,31 @@ try {
     Invoke-Mt 'POST' '/system/ntp/client/set' @{ enabled = 'yes'; servers = 'pool.ntp.org,time.cloudflare.com' } | Out-Null
 } catch {}
 
-# b) Pool DHCP abierto de 50 IPs (.101 a .150) en 192.168.88.1: las 2 camaras toman .101/.102 y cualquier PC/celular tiene IPs libres con Internet!
+# b) Detectar automaticamente camaras Uniview (48:EA:63) si ya estan enchufadas, o reservar .201/.202 + next-pool (.10-.99) para PCs
 try {
-    $pools = Invoke-Mt 'GET' '/ip/pool'
+    $detectedCams = @()
+    foreach ($l in @(Invoke-Mt 'GET' '/ip/dhcp-server/lease')) {
+        $lmac = "$($l.'mac-address')".ToUpper()
+        if ($lmac.StartsWith('48:EA:63') -and $l.address) {
+            if ($l.dynamic -eq 'true') {
+                try { Invoke-Mt 'POST' '/ip/dhcp-server/lease/make-static' @{ '.id' = $l.'.id' } | Out-Null } catch {}
+            }
+            $detectedCams += $l.address
+        }
+    }
+    if ($detectedCams.Count -ge 1) { $cam1Ip = $detectedCams[0] }
+    if ($detectedCams.Count -ge 2) { $cam2Ip = $detectedCams[1] }
+
+    $pools = @(Invoke-Mt 'GET' '/ip/pool')
+    if (-not ($pools | Where-Object { $_.name -eq 'pool-visitas' })) {
+        Invoke-Mt 'PUT' '/ip/pool' @{ name = 'pool-visitas'; ranges = '192.168.88.10-192.168.88.99' } | Out-Null
+    }
     $defPool = $pools | Where-Object { $_.name -eq 'default-dhcp' } | Select-Object -First 1
     if ($defPool) {
-        $poolEnd = [Math]::Min(254, $ipCam1Octet + 49)
-        Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-192.168.88.$poolEnd" } | Out-Null
-    }
-    $dhcpServers = Invoke-Mt 'GET' '/ip/dhcp-server'
-    foreach ($ds in $dhcpServers) {
-        if ($ds.interface -eq 'bridge') {
-            Invoke-Mt 'PATCH' "/ip/dhcp-server/$($ds.'.id')" @{ 'lease-time' = '2m' } | Out-Null
+        if ($detectedCams.Count -ge 2) {
+            Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = '192.168.88.10-192.168.88.99' } | Out-Null
+        } else {
+            Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-$cam2Ip"; 'next-pool' = 'pool-visitas' } | Out-Null
         }
     }
 } catch { Write-Host "  Aviso pool DHCP: $($_.Exception.Message)" -ForegroundColor DarkYellow }
