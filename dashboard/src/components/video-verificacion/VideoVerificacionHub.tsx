@@ -319,7 +319,12 @@ export default function VideoVerificacionHub() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterMode, setFilterMode] = useState<'all' | 'configured' | 'zona_roja'>('all')
   const [selectedId, setSelectedId] = useState<string>('')
+  const [activeCamView, setActiveCamView] = useState<'cam1' | 'cam2' | 'both'>('cam1')
   const [reloadToken, setReloadToken] = useState(1)
+
+  useEffect(() => {
+    setActiveCamView('cam1')
+  }, [selectedId])
 
   // Modal de edición / ingreso de URLs
   const [editingRecord, setEditingRecord] = useState<SubscriberCameraRecord | null>(null)
@@ -820,26 +825,91 @@ export default function VideoVerificacionHub() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <CameraViewerCard
-                slotNumber={1}
-                slot={selectedSubscriber.cam1}
-                abonado={selectedSubscriber.abonado || selectedSubscriber.id}
-                go2rtcBaseUrl={settings.go2rtcBaseUrl}
-                reloadToken={reloadToken}
-                canEdit={isAdmin}
-                onEdit={() => openEditModal(selectedSubscriber)}
-              />
-              <CameraViewerCard
-                slotNumber={2}
-                slot={selectedSubscriber.cam2}
-                abonado={selectedSubscriber.abonado || selectedSubscriber.id}
-                go2rtcBaseUrl={settings.go2rtcBaseUrl}
-                reloadToken={reloadToken}
-                canEdit={isAdmin}
-                onEdit={() => openEditModal(selectedSubscriber)}
-              />
-            </div>
+            {(() => {
+              const hasCam1 = Boolean((selectedSubscriber.cam1.url || selectedSubscriber.cam1.rtspUrl || '').trim())
+              const hasCam2 = Boolean((selectedSubscriber.cam2.url || selectedSubscriber.cam2.rtspUrl || '').trim())
+              const effectiveView: 'cam1' | 'cam2' | 'both' = !hasCam2
+                ? 'cam1'
+                : !hasCam1
+                ? 'cam2'
+                : activeCamView
+
+              return (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveCamView('cam1')}
+                        className={`rounded-xl px-4 py-2 text-sm font-extrabold transition ${
+                          effectiveView === 'cam1'
+                            ? 'bg-emerald-600 text-white shadow'
+                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }`}
+                      >
+                        📹 Cámara 1 {selectedSubscriber.cam1.label ? `· ${selectedSubscriber.cam1.label}` : ''}
+                      </button>
+                      {hasCam2 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setActiveCamView('cam2')}
+                            className={`rounded-xl px-4 py-2 text-sm font-extrabold transition ${
+                              effectiveView === 'cam2'
+                                ? 'bg-emerald-600 text-white shadow'
+                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                            }`}
+                          >
+                            📹 Cámara 2 {selectedSubscriber.cam2.label ? `· ${selectedSubscriber.cam2.label}` : ''}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveCamView('both')}
+                            className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
+                              effectiveView === 'both'
+                                ? 'bg-sky-600 text-white shadow'
+                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                            }`}
+                          >
+                            ⊞ Ver Ambas (1 + 2)
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {!hasCam2 && (
+                      <span className="text-xs text-slate-400">
+                        Solo Cámara 1 configurada {isAdmin ? '· (Puedes agregar Cámara 2 en "Ingresar / Editar URLs")' : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={effectiveView === 'both' ? 'grid grid-cols-1 lg:grid-cols-2 gap-5' : 'max-w-4xl mx-auto'}>
+                    {(effectiveView === 'cam1' || effectiveView === 'both') && (
+                      <CameraViewerCard
+                        slotNumber={1}
+                        slot={selectedSubscriber.cam1}
+                        abonado={selectedSubscriber.abonado || selectedSubscriber.id}
+                        go2rtcBaseUrl={settings.go2rtcBaseUrl}
+                        reloadToken={reloadToken}
+                        canEdit={isAdmin}
+                        onEdit={() => openEditModal(selectedSubscriber)}
+                      />
+                    )}
+                    {hasCam2 && (effectiveView === 'cam2' || effectiveView === 'both') && (
+                      <CameraViewerCard
+                        slotNumber={2}
+                        slot={selectedSubscriber.cam2}
+                        abonado={selectedSubscriber.abonado || selectedSubscriber.id}
+                        go2rtcBaseUrl={settings.go2rtcBaseUrl}
+                        reloadToken={reloadToken}
+                        canEdit={isAdmin}
+                        onEdit={() => openEditModal(selectedSubscriber)}
+                      />
+                    )}
+                  </div>
+                </>
+              )
+            })()}
 
             {selectedSubscriber.notas && (
               <div className="rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-xs text-slate-300">
