@@ -276,8 +276,8 @@ export async function upsertGardenCamerasInVideoCloud(params: {
       proyecto: 'Integra Santiago',
       modelo: 'Uniview IPC2122SR3-PF40-B (MikroTik WireGuard 24/7)',
       cam1: {
-        ...(existing?.cam1 || createEmptySlot('Cámara 1 — Acceso Principal')),
-        label: existing?.cam1?.label || 'Cámara 1 — Acceso Principal',
+        ...(existing?.cam1 || createEmptySlot('Cámara 1')),
+        label: 'Cámara 1',
         url: url1,
         rtspUrl: `rtsp://admin:123456@10.10.${params.numero}.11:554/media/video2`,
         usuario: 'admin',
@@ -285,8 +285,8 @@ export async function upsertGardenCamerasInVideoCloud(params: {
         tipo: 'auto',
       },
       cam2: {
-        ...(existing?.cam2 || createEmptySlot('Cámara 2 — Interior / Patio')),
-        label: existing?.cam2?.label || 'Cámara 2 — Interior / Patio',
+        ...(existing?.cam2 || createEmptySlot('Cámara 2')),
+        label: 'Cámara 2',
         url: url2,
         rtspUrl: `rtsp://admin:123456@10.10.${params.numero}.12:554/media/video2`,
         usuario: 'admin',

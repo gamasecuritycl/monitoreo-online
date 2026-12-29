@@ -1377,28 +1377,6 @@ export default function IntegraSantiagoHub() {
                   Soporte IA Vetti
                   <ExternalLink size={12} />
                 </a>
-                {isAdmin && (
-                  <a
-                    href="/preconfiguracion"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '5px 11px',
-                      borderRadius: '999px',
-                      background: 'linear-gradient(135deg, #0284c7, #2563eb)',
-                      border: '1px solid rgba(255,255,255,0.42)',
-                      color: '#ffffff',
-                      fontSize: '12px',
-                      fontWeight: 800,
-                      textDecoration: 'none',
-                      cursor: 'pointer',
-                    }}
-                    title="Abrir Panel Gestor de Preconfiguración MikroTik + Cámaras Plug & Play (102 Jardines)"
-                  >
-                    ⚙️ Gestor Preconfiguración
-                  </a>
-                )}
                 <a
                   href="/cds-providencia"
                   style={{

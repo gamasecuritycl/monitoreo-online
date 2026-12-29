@@ -110,7 +110,7 @@ function CameraViewerCard({
           />
           <div>
             <div className="text-base font-bold text-white leading-tight">
-              CÁMARA {slotNumber} · {slot.label || (slotNumber === 1 ? 'Acceso Principal' : 'Interior / Patio')}
+              CÁMARA {slotNumber}
             </div>
             <div className="text-xs text-slate-400">
               {effectiveUrl
@@ -319,11 +319,11 @@ export default function VideoVerificacionHub() {
   const [searchQuery, setSearchQuery] = useState('')
   const [filterMode, setFilterMode] = useState<'all' | 'configured' | 'zona_roja'>('all')
   const [selectedId, setSelectedId] = useState<string>('')
-  const [activeCamView, setActiveCamView] = useState<'cam1' | 'cam2' | 'both'>('cam1')
+  const [activeCamView, setActiveCamView] = useState<'cam1' | 'cam2' | 'both'>('both')
   const [reloadToken, setReloadToken] = useState(1)
 
   useEffect(() => {
-    setActiveCamView('cam1')
+    setActiveCamView('both')
   }, [selectedId])
 
   // Modal de edición / ingreso de URLs
@@ -401,20 +401,20 @@ export default function VideoVerificacionHub() {
           ? saved.cam1
           : g.cam1StreamUrl
           ? {
-              ...createEmptySlot('Cámara 1 — Acceso Principal'),
+              ...createEmptySlot('Cámara 1'),
               url: g.cam1StreamUrl,
-              rtspUrl: `rtsp://admin:GamaAdmin2027!@10.10.${g.numero}.11:554/media/video2`,
+              rtspUrl: `rtsp://admin:123456@10.10.${g.numero}.11:554/media/video2`,
             }
-          : saved?.cam1 || createEmptySlot('Acceso Principal'),
+          : saved?.cam1 || createEmptySlot('Cámara 1'),
         cam2: saved?.cam2?.url
           ? saved.cam2
           : g.cam2StreamUrl
           ? {
-              ...createEmptySlot('Cámara 2 — Interior / Patio'),
+              ...createEmptySlot('Cámara 2'),
               url: g.cam2StreamUrl,
-              rtspUrl: `rtsp://admin:GamaAdmin2027!@10.10.${g.numero}.12:554/media/video2`,
+              rtspUrl: `rtsp://admin:123456@10.10.${g.numero}.12:554/media/video2`,
             }
-          : saved?.cam2 || createEmptySlot('Interior / Patio'),
+          : saved?.cam2 || createEmptySlot('Cámara 2'),
         notas: saved?.notas || '',
         updatedAt: saved?.updatedAt || '',
         prioridad: g.prioridad,
@@ -519,8 +519,8 @@ export default function VideoVerificacionHub() {
       direccion: sub.direccion,
       proyecto: sub.proyecto,
       modelo: sub.modelo || 'Uniview IPC2122SR3-PF40-B (2MP PoE)',
-      cam1: { ...createEmptySlot('Acceso Principal'), ...sub.cam1 },
-      cam2: { ...createEmptySlot('Interior / Patio'), ...sub.cam2 },
+      cam1: { ...createEmptySlot('Cámara 1'), ...sub.cam1 },
+      cam2: { ...createEmptySlot('Cámara 2'), ...sub.cam2 },
       notas: sub.notas || '',
       updatedAt: sub.updatedAt || '',
     })
@@ -539,8 +539,8 @@ export default function VideoVerificacionHub() {
       direccion: '',
       proyecto: 'Integra Santiago',
       modelo: 'Uniview IPC2122SR3-PF40-B (2MP PoE)',
-      cam1: createEmptySlot('Acceso Principal'),
-      cam2: createEmptySlot('Interior / Patio'),
+      cam1: createEmptySlot('Cámara 1'),
+      cam2: createEmptySlot('Cámara 2'),
       notas: '',
       updatedAt: '',
     })
@@ -670,12 +670,6 @@ export default function VideoVerificacionHub() {
             {isAdmin && (
               <>
                 <Link
-                  href="/preconfiguracion"
-                  className="rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/25 px-3 py-2 text-xs font-extrabold text-sky-200"
-                >
-                  ⚙️ Gestor Preconfiguración
-                </Link>
-                <Link
                   href="/integra-santiago"
                   className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
                 >
@@ -687,16 +681,6 @@ export default function VideoVerificacionHub() {
                 >
                   🏢 CDS Providencia (25)
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBridgeDraft(settings.go2rtcBaseUrl || '')
-                    setShowBridgeModal(true)
-                  }}
-                  className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
-                >
-                  🌐 Puente RTSP {settings.go2rtcBaseUrl ? '✅' : ''}
-                </button>
                 <button
                   type="button"
                   onClick={openNewSubscriberModal}
@@ -735,8 +719,8 @@ export default function VideoVerificacionHub() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Digita el N° de Abonado (ej: C801) o nombre del jardín y presiona Enter..."
-                className="w-full rounded-xl border-2 border-slate-700 bg-slate-950 pl-12 pr-4 py-4 text-lg font-semibold text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                placeholder="Abonado (ej: C801) o jardín — al llegar alarma en Scorpion, escribe el abonado y presiona Enter..."
+                className="w-full rounded-xl border-2 border-slate-700 bg-slate-950 pl-12 pr-4 py-4 text-lg font-semibold text-white placeholder:text-slate-600 placeholder:font-normal placeholder:text-sm focus:border-sky-500 focus:outline-none"
                 autoFocus
               />
             </div>
@@ -781,9 +765,6 @@ export default function VideoVerificacionHub() {
               >
                 🔴 31 Prioritarios Integra
               </button>
-            </div>
-            <div className="text-xs text-slate-400">
-              Tip: Al llegar una alarma en Scorpion, escribe el abonado aquí y aprieta <strong>Enter</strong>.
             </div>
           </div>
         </section>
@@ -846,40 +827,38 @@ export default function VideoVerificacionHub() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setActiveCamView('cam1')}
+                        onClick={() => setActiveCamView('both')}
                         className={`rounded-xl px-4 py-2 text-sm font-extrabold transition ${
+                          effectiveView === 'both'
+                            ? 'bg-sky-600 text-white shadow'
+                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }`}
+                      >
+                        ⊞ Ver Ambas (1 + 2)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveCamView('cam1')}
+                        className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
                           effectiveView === 'cam1'
                             ? 'bg-emerald-600 text-white shadow'
                             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                         }`}
                       >
-                        📹 Cámara 1 {selectedSubscriber.cam1.label ? `· ${selectedSubscriber.cam1.label}` : ''}
+                        📹 Cámara 1
                       </button>
                       {hasCam2 && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setActiveCamView('cam2')}
-                            className={`rounded-xl px-4 py-2 text-sm font-extrabold transition ${
-                              effectiveView === 'cam2'
-                                ? 'bg-emerald-600 text-white shadow'
-                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                            }`}
-                          >
-                            📹 Cámara 2 {selectedSubscriber.cam2.label ? `· ${selectedSubscriber.cam2.label}` : ''}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActiveCamView('both')}
-                            className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
-                              effectiveView === 'both'
-                                ? 'bg-sky-600 text-white shadow'
-                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                            }`}
-                          >
-                            ⊞ Ver Ambas (1 + 2)
-                          </button>
-                        </>
+                        <button
+                          type="button"
+                          onClick={() => setActiveCamView('cam2')}
+                          className={`rounded-xl px-4 py-2 text-sm font-bold transition ${
+                            effectiveView === 'cam2'
+                              ? 'bg-emerald-600 text-white shadow'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          📹 Cámara 2
+                        </button>
                       )}
                     </div>
                     {!hasCam2 && (
