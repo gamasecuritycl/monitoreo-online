@@ -12,13 +12,12 @@ $ErrorActionPreference = 'Stop'
 $DO_IP = '137.184.214.22'
 $DO_WG_PUB = 'YKaaDFfITCrDr9RGnr/AqHQszb93l8OHcwF8XNO1qRI='
 $DO_URL = 'https://137-184-214-22.sslip.io'
-$SUPA_URL = 'https://onxwyrwmpjxtwlmjrosr.supabase.co/rest/v1/integra_santiago_silia?id=eq.__VIDEO_VERIFICACION_CAMERAS__'
-$SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ueHd5cndtcGp4dHdsbWpyb3NyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4Mjg1NTE0NCwiZXhwIjoyMDk4NDMxMTQ0fQ.mCg5_fItAU1LxAfvN2ZhETB6NfxO1U_ODZ1QwUICA1Q'
+$GAMA_TOKEN = 'GamaKit2027!AutoSecret99'
 
 Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host '   GAMA SEGURIDAD - PRECONFIGURADOR AUTOMATICO MIKROTIK     ' -ForegroundColor White
-Write-Host '   Modo 192.168.88.1 + Pool 2-IP (.11-.12) + Camaras 123456 ' -ForegroundColor Cyan
+Write-Host '   192.168.88.1 + Pool 2-IP (.11-.12) + Auto DigitalOcean   ' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ''
 
@@ -32,14 +31,11 @@ if (-not [int]::TryParse($numRaw.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt 250) {
 
 $abRaw = Read-Host "2) Ingresa el Nro de ABONADO (ej: C871) o Enter para KIT$n"
 $abonado = if ([string]::IsNullOrWhiteSpace($abRaw)) { "KIT$n" } else { $abRaw.Trim().ToUpper() }
-$abSlug = ($abonado.ToLower() -replace '[^a-z0-9_-]', '')
-if ([string]::IsNullOrWhiteSpace($abSlug)) { $abSlug = "kit$n" }
-
 $nombreRaw = Read-Host "3) Nombre del Jardin (opcional, o Enter para dejar $abonado)"
 $nombre = if ([string]::IsNullOrWhiteSpace($nombreRaw)) { "Kit #$n ($abonado)" } else { $nombreRaw.Trim() }
 
 Write-Host ''
-Write-Host "[1/4] Buscando MikroTik en 192.168.88.1..." -ForegroundColor Yellow
+Write-Host '[1/3] Buscando MikroTik en 192.168.88.1...' -ForegroundColor Yellow
 while (-not (Test-Connection -ComputerName '192.168.88.1' -Count 1 -Quiet)) {
     Write-Host '  -> No responde 192.168.88.1.' -ForegroundColor Red
     Write-Host '     Conecta tu PC al PUERTO 2 del MikroTik (o a su Wi-Fi de fabrica MikroTik-XXXXXX).' -ForegroundColor Gray
@@ -47,22 +43,38 @@ while (-not (Test-Connection -ComputerName '192.168.88.1' -Count 1 -Quiet)) {
 }
 Write-Host '  OK: MikroTik detectado en 192.168.88.1!' -ForegroundColor Green
 
-# Detectar credenciales REST (fabrica sin clave o GamaAdmin2027!)
-$routerPass = $null
-foreach ($tryPass in @('', 'GamaAdmin2027!')) {
+function Test-MtPass($passTry) {
     try {
-        $pair = "admin:$tryPass"
+        $pair = "admin:$passTry"
         $b64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes($pair))
         $hdr = @{ Authorization = "Basic $b64" }
         $res = Invoke-RestMethod -Uri 'http://192.168.88.1/rest/system/identity' -Headers $hdr -TimeoutSec 5
-        $routerPass = $tryPass
-        Write-Host "  OK: Acceso RouterOS verificado (identidad actual: $($res.name))." -ForegroundColor Green
-        break
-    } catch {}
+        return $res.name
+    } catch {
+        return $null
+    }
 }
 
-if ($null -eq $routerPass) {
-    $routerPass = Read-Host 'Ingresa la clave actual del usuario admin del MikroTik'
+# Detectar credenciales REST automaticamente o pedir con validacion (sin crashear con 401)
+$routerPass = $null
+foreach ($tryPass in @('', 'GamaAdmin2027!', 'E9FMK4XAR9')) {
+    $idName = Test-MtPass $tryPass
+    if ($null -ne $idName) {
+        $routerPass = $tryPass
+        Write-Host "  OK: Acceso RouterOS verificado (identidad actual: $idName)." -ForegroundColor Green
+        break
+    }
+}
+
+while ($null -eq $routerPass) {
+    $inputPass = Read-Host 'Ingresa la clave (Password) de la etiqueta del MikroTik'
+    $idName = Test-MtPass $inputPass.Trim()
+    if ($null -ne $idName) {
+        $routerPass = $inputPass.Trim()
+        Write-Host "  OK: Clave correcta! (identidad actual: $idName)." -ForegroundColor Green
+    } else {
+        Write-Host '  ERROR: Clave incorrecta (401). Revisa la etiqueta "Password" debajo del MikroTik (distinta a WiFi Key) y vuelve a intentar.' -ForegroundColor Red
+    }
 }
 
 $authB64 = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:$routerPass"))
@@ -77,17 +89,21 @@ function Invoke-Mt($method, $path, $bodyObj = $null) {
     return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -TimeoutSec 8
 }
 
-Write-Host "[2/4] Programando MikroTik (192.168.88.1 + Pool .11-.12 + WireGuard + NAT)..." -ForegroundColor Yellow
+Write-Host '[2/3] Programando MikroTik (192.168.88.1 + Pool .11-.12 + WireGuard + NAT)...' -ForegroundColor Yellow
 
 # a) Identidad
 Invoke-Mt 'POST' '/system/identity/set' @{ name = "KIT-$n-$abonado" } | Out-Null
 
-# b) Pool DHCP de solo 2 IPs (.11 y .12) manteniendo 192.168.88.1 de fabrica
+# b) Pool DHCP de solo 2 IPs (.11 y .12) manteniendo 192.168.88.1 de fabrica + lease-time corto 2m
 try {
     $pools = Invoke-Mt 'GET' '/ip/pool'
     $defPool = $pools | Where-Object { $_.name -eq 'default-dhcp' } | Select-Object -First 1
     if ($defPool) {
         Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = '192.168.88.11-192.168.88.12' } | Out-Null
+    }
+    $dhcpServers = Invoke-Mt 'GET' '/ip/dhcp-server'
+    foreach ($ds in $dhcpServers) {
+        Invoke-Mt 'PATCH' "/ip/dhcp-server/$($ds.'.id')" @{ 'lease-time' = '2m' } | Out-Null
     }
 } catch { Write-Host "  Aviso pool DHCP: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
@@ -162,85 +178,60 @@ try {
     if ($e1) { $mac = $e1.'mac-address' }
 } catch {}
 
+# Limpiar leases DHCP viejos para que las 2 camaras tomen .88.11 y .88.12 apenas se enchufen
+try {
+    $leases = Invoke-Mt 'GET' '/ip/dhcp-server/lease'
+    foreach ($l in $leases) {
+        if ($l.dynamic -eq 'true') {
+            try { Invoke-Mt 'DELETE' "/ip/dhcp-server/lease/$($l.'.id')" | Out-Null } catch {}
+        }
+    }
+} catch {}
+
 Write-Host "  OK: MikroTik programado! MAC=$mac" -ForegroundColor Green
 
-# 3. Registrar automaticamente en DigitalOcean via HTTPS (SIN SSH, funciona desde CUALQUIER PC)
-Write-Host "[3/4] Registrando Kit #$n en servidor DigitalOcean ($DO_IP)..." -ForegroundColor Yellow
+# 3. Registrar atomicamente en DigitalOcean + Video Verificacion 24/7 via HTTPS (SIN SSH!)
+Write-Host "[3/3] Registrando Kit #$n ($abonado) en DigitalOcean + Plataforma 24/7..." -ForegroundColor Yellow
 $doRegistered = $false
+$supaOk = $false
 try {
-    $apiHdr = @{ 'X-Gama-Token' = 'GamaKit2027!AutoSecret99'; 'Content-Type' = 'application/json' }
-    $apiBody = @{ numero = $n; abonado = $abonado; wgPubKey = $wgPubKey } | ConvertTo-Json -Compress
-    $apiRes = Invoke-RestMethod -Method POST -Uri "$DO_URL/gama-kit-api/register-kit" -Headers $apiHdr -Body $apiBody -TimeoutSec 15
-    if ($apiRes.ok -eq $true) {
-        $doRegistered = $true
-        Write-Host '  OK: Registrado automaticamente en DigitalOcean (sin SSH)!' -ForegroundColor Green
-    } else {
-        Write-Host "  Aviso DigitalOcean: $($apiRes | ConvertTo-Json -Compress)" -ForegroundColor DarkYellow
-    }
-} catch {
-    Write-Host "  Aviso DigitalOcean (verifica tener Internet en este PC): $($_.Exception.Message)" -ForegroundColor DarkYellow
-    Write-Host "  WireGuard Public Key: $wgPubKey" -ForegroundColor Cyan
-}
-
-# 4. Registrar en Supabase (gamasecurity.cl/video-verificacion)
-Write-Host "[4/4] Asociando en plataforma https://www.gamasecurity.cl/video-verificacion ..." -ForegroundColor Yellow
-try {
-    $sHdr = @{ apikey = $SUPA_KEY; Authorization = "Bearer $SUPA_KEY"; 'Content-Type' = 'application/json' }
-    $rows = Invoke-RestMethod -Method GET -Uri $SUPA_URL -Headers $sHdr -TimeoutSec 10
-    $data = $rows[0].data
-    $records = @($data.records | Where-Object { ($_.abonado -as [string]).ToUpper() -ne $abonado })
-    $newRec = @{
-        id = "KIT-$n"
+    $apiHdr = @{ 'X-Gama-Token' = $GAMA_TOKEN; 'Content-Type' = 'application/json; charset=utf-8' }
+    $apiJson = @{
+        numero = $n
         abonado = $abonado
         nombre = $nombre
-        comuna = 'Integra Santiago'
-        direccion = "Kit #$n (192.168.88.1 · VPN 10.100.$n.1)"
-        proyecto = 'Integra Santiago'
-        modelo = 'Uniview IPC2122SR3-PF40-B (MikroTik 192.168.88.x Plug & Play)'
-        cam1 = @{
-            label = 'Camara 1 - Fabrica (.88.11)'
-            url = "$DO_URL/stream.html?src=${abSlug}_cam1"
-            rtspUrl = "rtsp://admin:123456@10.100.$n.1:5541/media/video2"
-            cloudId = ''
-            usuario = 'admin'
-            clave = '123456'
-            tipo = 'auto'
-            refreshSec = 2
+        mac = $mac
+        wgPubKey = $wgPubKey
+    } | ConvertTo-Json -Compress
+    $apiBytes = [Text.Encoding]::UTF8.GetBytes($apiJson)
+    $apiRes = Invoke-RestMethod -Method POST -Uri "$DO_URL/gama-kit-api/register-kit" -Headers $apiHdr -Body $apiBytes -TimeoutSec 20
+    if ($apiRes.ok -eq $true) {
+        $doRegistered = $true
+        $supaOk = ($apiRes.supabaseOk -eq $true)
+        Write-Host '  OK: DigitalOcean (WireGuard + go2rtc) actualizado!' -ForegroundColor Green
+        if ($supaOk) {
+            Write-Host '  OK: Abonado y 2 camaras visibles en https://www.gamasecurity.cl/video-verificacion !' -ForegroundColor Green
+        } else {
+            Write-Host "  Aviso plataforma web: $($apiRes.supabaseErr)" -ForegroundColor DarkYellow
         }
-        cam2 = @{
-            label = 'Camara 2 - Fabrica (.88.12)'
-            url = "$DO_URL/stream.html?src=${abSlug}_cam2"
-            rtspUrl = "rtsp://admin:123456@10.100.$n.1:5542/media/video2"
-            cloudId = ''
-            usuario = 'admin'
-            clave = '123456'
-            tipo = 'auto'
-            refreshSec = 2
-        }
-        notas = "MAC MikroTik: $mac | WG PubKey: $wgPubKey"
-        updatedAt = (Get-Date).ToUniversalTime().ToString('o')
     }
-    $data.records = @($newRec) + $records
-    $patchBody = @{ data = $data; updated_at = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json -Depth 10
-    Invoke-RestMethod -Method PATCH -Uri $SUPA_URL -Headers ($sHdr + @{ Prefer = 'return=minimal' }) -Body $patchBody -TimeoutSec 10 | Out-Null
-    Write-Host '  OK: Asociado en Video Verificacion 24/7!' -ForegroundColor Green
 } catch {
-    Write-Host "  Aviso Supabase: $($_.Exception.Message)" -ForegroundColor DarkYellow
+    Write-Host "  ERROR de conexion con servidor (verifica Internet en Puerto 1 del MikroTik): $($_.Exception.Message)" -ForegroundColor Red
 }
 
 # Guardar log en el Escritorio
 $logFile = "$env:USERPROFILE\Desktop\REGISTRO_KITS_MIKROTIK.txt"
-$logLine = "$(Get-Date -Format 'yyyy-MM-dd HH:mm') | KIT #$n | Abonado: $abonado | MAC: $mac | WG: $wgPubKey | DO: $doRegistered"
+$logLine = "$(Get-Date -Format 'yyyy-MM-dd HH:mm') | KIT #$n | Abonado: $abonado | MAC: $mac | WG: $wgPubKey | DO: $doRegistered | Web: $supaOk"
 Add-Content -Path $logFile -Value $logLine -Encoding UTF8
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
 Write-Host "   LISTO!! PEGA ETIQUETA EN LA CAJA:  KIT #$n ($abonado)    " -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Green
-Write-Host '  En el Jardin (30 segundos, CERO configuracion):' -ForegroundColor White
-Write-Host '   - PUERTO 1 -> Cable al Router de Integra' -ForegroundColor Cyan
-Write-Host '   - PUERTO 2 -> Camara 1 (caja sellada 123456) + 12V 2A' -ForegroundColor Cyan
-Write-Host '   - PUERTO 3 -> Camara 2 (caja sellada 123456) + 12V 2A' -ForegroundColor Cyan
+Write-Host '  IMPORTANTE: Desconecta tu PC del MikroTik y enchufa las 2 camaras:' -ForegroundColor Yellow
+Write-Host '   - PUERTO 1 -> Cable al Router de Integra (Internet)' -ForegroundColor Cyan
+Write-Host '   - PUERTO 2 -> Camara 1 (fabrica 123456) -> 192.168.88.11' -ForegroundColor Cyan
+Write-Host '   - PUERTO 3 -> Camara 2 (fabrica 123456) -> 192.168.88.12' -ForegroundColor Cyan
 Write-Host ''
-Write-Host "  Ver en vivo: https://www.gamasecurity.cl/video-verificacion" -ForegroundColor Yellow
+Write-Host '  Ver en vivo: https://www.gamasecurity.cl/video-verificacion' -ForegroundColor White
 Write-Host "  Registro guardado en: $logFile" -ForegroundColor Gray
