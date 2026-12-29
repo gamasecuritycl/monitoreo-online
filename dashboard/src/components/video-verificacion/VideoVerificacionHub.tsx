@@ -266,8 +266,8 @@ function CameraViewerCard({
         )}
       </div>
 
-      {/* Pie informativo */}
-      {effectiveUrl && (
+      {/* Pie informativo (solo visible para Administrador, oculto en Monitoreo) */}
+      {canEdit && effectiveUrl && (
         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950 px-4 py-2 text-xs text-slate-400 border-t border-slate-800">
           <span className="truncate max-w-[65%] font-mono" title={effectiveUrl}>
             {effectiveUrl}
@@ -896,7 +896,7 @@ export default function VideoVerificacionHub() {
               )
             })()}
 
-            {selectedSubscriber.notas && (
+            {isAdmin && selectedSubscriber.notas && (
               <div className="rounded-xl bg-slate-950 border border-slate-800 px-4 py-2.5 text-xs text-slate-300">
                 <strong className="text-sky-400">Notas técnicas del recinto:</strong> {selectedSubscriber.notas}
               </div>
