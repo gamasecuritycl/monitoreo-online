@@ -1,65 +1,62 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { loadCloudIntegraState, saveCloudGarden } from '@/lib/integra-santiago/supabaseSync'
 import { INITIAL_INTEGRA_GARDENS } from '@/lib/integra-santiago/gardensData'
 import type { IntegraGarden } from '@/lib/integra-santiago/types'
 import {
-  buildDigitalOceanServerScript,
-  buildMikrotikRouterScript,
   DEFAULT_GAMA_VIDEO_SERVER,
-  GAMA_DO_SERVER_IP,
   loadPreconfigManagerCloud,
-  normalizeAbonadoSlug,
   savePreconfigManagerCloud,
-  upsertGardenCamerasInVideoCloud,
   type GardenPreconfigEntry,
   type PreconfigStage,
 } from '@/lib/video-verificacion/videoSync'
 
 const AUTH_STORAGE_KEY = 'gama_integra_santiago_auth_v1'
 const LOCAL_PRECONFIG_KEY = 'gama_mikrotik_preconfig_v1'
+const BRIDGE_URL = 'http://127.0.0.1:7788'
+const GAMA_API_TOKEN = 'GamaKit2027!AutoSecret99'
 
 type FilterMode =
   | 'all'
   | 'instalados_sin_kit'
   | 'pendiente'
   | 'router_programado'
-  | 'despachado'
   | 'en_linea'
   | 'zona_roja'
 
+interface ServerKitInfo {
+  numero: number
+  abonado: string
+}
+
 const STAGE_META: Record<
   PreconfigStage,
-  { label: string; short: string; badgeClass: string; activeBtn: string; icon: string }
+  { label: string; short: string; badgeClass: string; icon: string }
 > = {
   pendiente: {
     label: 'Pendiente Taller',
     short: 'Pendiente',
     badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
-    activeBtn: 'bg-slate-700 text-white border-slate-400',
     icon: '⏳',
   },
   router_programado: {
-    label: 'Router Programado',
+    label: 'Kit Programado',
     short: 'Programado',
     badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
-    activeBtn: 'bg-sky-600 text-white border-sky-300',
-    icon: '🛠️',
+    icon: '✅',
   },
   despachado: {
-    label: 'Despachado a Terreno',
+    label: 'Despachado',
     short: 'Despachado',
     badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-    activeBtn: 'bg-amber-600 text-white border-amber-300',
     icon: '🚚',
   },
   en_linea: {
     label: 'En Línea 24/7',
     short: 'En Línea',
     badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-    activeBtn: 'bg-emerald-600 text-white border-emerald-300',
     icon: '🟢',
   },
 }
@@ -75,16 +72,11 @@ function normText(s: string): string {
 function buildDefaultEntry(garden: IntegraGarden): GardenPreconfigEntry {
   const hasWg = Boolean((garden.mikrotikWgPubKey || '').trim())
   const isAssociated = Boolean(garden.camarasAsociadas)
-  const inferredStage: PreconfigStage = isAssociated
-    ? 'en_linea'
-    : hasWg
-      ? 'router_programado'
-      : 'pendiente'
   return {
     gardenId: garden.id,
     numero: garden.numero,
     abonado: (garden.numeroAbonado || '').trim().toUpperCase(),
-    stage: inferredStage,
+    stage: isAssociated ? 'en_linea' : hasWg ? 'router_programado' : 'pendiente',
     mikrotikMac: garden.mikrotikMac || '',
     mikrotikSerial: '',
     mikrotikWgPubKey: garden.mikrotikWgPubKey || '',
@@ -103,18 +95,38 @@ export default function PreconfiguracionHub() {
 
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
   const [entries, setEntries] = useState<Record<string, GardenPreconfigEntry>>({})
-  const [cloudOnline, setCloudOnline] = useState(true)
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
 
+  // Live Local Bridge status (http://127.0.0.1:7788)
+  const [bridgeOnline, setBridgeOnline] = useState(false)
+  const [mikrotikReachable, setMikrotikReachable] = useState(false)
+
+  // Live DigitalOcean central registry (anti-duplicate brain)
+  const [nextFreeKit, setNextFreeKit] = useState<number>(1)
+  const [serverUsedKits, setServerUsedKits] = useState<ServerKitInfo[]>([])
+  const [serverOnline, setServerOnline] = useState(false)
+
+  // Filters & selection
   const [search, setSearch] = useState('')
   const [filterMode, setFilterMode] = useState<FilterMode>('all')
   const [selectedGardenId, setSelectedGardenId] = useState<string>(INITIAL_INTEGRA_GARDENS[0]?.id || 'IS-001')
 
-  // Editable draft for the currently selected garden
-  const [draft, setDraft] = useState<GardenPreconfigEntry | null>(null)
-  const [copiedKey, setCopiedKey] = useState<string>('')
+  // Simple 1-click form fields
+  const [kitNumberInput, setKitNumberInput] = useState<string>('1')
+  const [abonadoInput, setAbonadoInput] = useState<string>('')
+  const [routerPassInput, setRouterPassInput] = useState<string>('')
+  const [ipStartInput, setIpStartInput] = useState<string>('101')
+
+  // Live execution state
+  const [configuring, setConfiguring] = useState(false)
+  const [configResult, setConfigResult] = useState<{
+    type: 'success' | 'error'
+    message: string
+    kitNum?: number
+    abonado?: string
+    mac?: string
+  } | null>(null)
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -135,7 +147,56 @@ export default function PreconfiguracionHub() {
     } catch {}
   }, [])
 
-  // Load gardens + preconfig state from Supabase
+  // Fetch central DigitalOcean next-kit & used kits list
+  const refreshServerKits = useCallback(async () => {
+    try {
+      const res = await fetch(`${DEFAULT_GAMA_VIDEO_SERVER}/gama-kit-api/next-kit`, {
+        headers: { 'X-Gama-Token': GAMA_API_TOKEN },
+        cache: 'no-store',
+      })
+      if (res.ok) {
+        const data = await res.json()
+        if (data?.ok) {
+          setServerOnline(true)
+          const nf = Number(data.nextFree) || 1
+          setNextFreeKit(nf)
+          setServerUsedKits(Array.isArray(data.used) ? data.used : [])
+          setKitNumberInput((prev) => (prev ? prev : String(nf)))
+          return nf
+        }
+      }
+    } catch {}
+    setServerOnline(false)
+    return null
+  }, [])
+
+  // Poll local workshop bridge (127.0.0.1:7788) every 4s
+  const checkBridge = useCallback(async () => {
+    try {
+      const ctrl = new AbortController()
+      const timer = setTimeout(() => ctrl.abort(), 2500)
+      const res = await fetch(`${BRIDGE_URL}/status`, { signal: ctrl.signal, cache: 'no-store' })
+      clearTimeout(timer)
+      if (res.ok) {
+        const data = await res.json()
+        setBridgeOnline(true)
+        setMikrotikReachable(Boolean(data?.mikrotikReachable))
+        return
+      }
+    } catch {}
+    setBridgeOnline(false)
+    setMikrotikReachable(false)
+  }, [])
+
+  useEffect(() => {
+    if (!authorized) return
+    checkBridge()
+    refreshServerKits()
+    const id = setInterval(checkBridge, 4000)
+    return () => clearInterval(id)
+  }, [authorized, checkBridge, refreshServerKits])
+
+  // Load 102 gardens + cloud preconfig entries
   useEffect(() => {
     if (!authorized) return
     let mounted = true
@@ -148,35 +209,22 @@ export default function PreconfiguracionHub() {
       if (!mounted) return
       const loadedGardens = integraRes.gardens.length > 0 ? integraRes.gardens : INITIAL_INTEGRA_GARDENS
       setGardens(loadedGardens)
-      setCloudOnline(integraRes.online && preconfigRes.online)
 
-      // Merge cloud preconfig entries with garden defaults
       const merged: Record<string, GardenPreconfigEntry> = {}
       for (const g of loadedGardens) {
         const base = buildDefaultEntry(g)
         const saved = preconfigRes.entries[g.id]
-        merged[g.id] = saved
-          ? {
-              ...base,
-              ...saved,
-              abonado: saved.abonado || base.abonado,
-              mikrotikMac: saved.mikrotikMac || base.mikrotikMac,
-              mikrotikWgPubKey: saved.mikrotikWgPubKey || base.mikrotikWgPubKey,
-            }
-          : base
+        merged[g.id] = saved ? { ...base, ...saved, abonado: saved.abonado || base.abonado } : base
       }
       setEntries(merged)
       try {
         localStorage.setItem(LOCAL_PRECONFIG_KEY, JSON.stringify(merged))
       } catch {}
 
-      // Default selection: first installed garden without cameras, else #1
       const firstPriority =
         loadedGardens.find((g) => g.estado === 'instalado' && merged[g.id]?.stage === 'pendiente') ||
         loadedGardens[0]
-      if (firstPriority) {
-        setSelectedGardenId(firstPriority.id)
-      }
+      if (firstPriority) setSelectedGardenId(firstPriority.id)
       setLoading(false)
     })()
     return () => {
@@ -189,68 +237,45 @@ export default function PreconfiguracionHub() {
     [gardens, selectedGardenId]
   )
 
-  // Keep draft synced when selecting another garden
+  // Update simple form when selecting another garden
   useEffect(() => {
     if (!selectedGarden) return
     const current = entries[selectedGarden.id] || buildDefaultEntry(selectedGarden)
-    setDraft(current)
-  }, [selectedGarden, entries])
+    setAbonadoInput((current.abonado || selectedGarden.numeroAbonado || '').trim().toUpperCase())
+    setKitNumberInput(String(nextFreeKit))
+    setConfigResult(null)
+  }, [selectedGarden, entries, nextFreeKit])
 
-  // KPI counters
   const stats = useMemo(() => {
     let pendiente = 0
-    let router_programado = 0
-    let despachado = 0
-    let en_linea = 0
+    let programado = 0
+    let enLinea = 0
     let instaladosSinKit = 0
     for (const g of gardens) {
       const e = entries[g.id] || buildDefaultEntry(g)
       if (e.stage === 'pendiente') pendiente++
-      else if (e.stage === 'router_programado') router_programado++
-      else if (e.stage === 'despachado') despachado++
-      else if (e.stage === 'en_linea') en_linea++
-      if (g.estado === 'instalado' && e.stage === 'pendiente') {
-        instaladosSinKit++
-      }
+      else if (e.stage === 'router_programado' || e.stage === 'despachado') programado++
+      else if (e.stage === 'en_linea') enLinea++
+      if (g.estado === 'instalado' && e.stage === 'pendiente') instaladosSinKit++
     }
-    const avanzados = router_programado + despachado + en_linea
-    const pct = gardens.length > 0 ? Math.round((avanzados / gardens.length) * 100) : 0
-    return { pendiente, router_programado, despachado, en_linea, instaladosSinKit, avanzados, pct }
+    return { pendiente, programado, enLinea, instaladosSinKit }
   }, [gardens, entries])
 
-  // Filtered garden list
   const filteredGardens = useMemo(() => {
     const tokens = normText(search).split(/\s+/).filter(Boolean)
     return gardens.filter((g) => {
       const e = entries[g.id] || buildDefaultEntry(g)
-      if (filterMode === 'instalados_sin_kit' && !(g.estado === 'instalado' && e.stage === 'pendiente')) {
-        return false
-      }
+      if (filterMode === 'instalados_sin_kit' && !(g.estado === 'instalado' && e.stage === 'pendiente')) return false
       if (filterMode === 'zona_roja' && g.prioridad !== 'zona_roja') return false
-      if (
-        (filterMode === 'pendiente' ||
-          filterMode === 'router_programado' ||
-          filterMode === 'despachado' ||
-          filterMode === 'en_linea') &&
-        e.stage !== filterMode
-      ) {
+      if (filterMode === 'pendiente' && e.stage !== 'pendiente') return false
+      if (filterMode === 'router_programado' && e.stage !== 'router_programado' && e.stage !== 'despachado')
         return false
-      }
+      if (filterMode === 'en_linea' && e.stage !== 'en_linea') return false
       if (tokens.length === 0) return true
-      const haystack = normText(
-        `#${g.numero} ${g.numero} ${g.id} ${g.nombre} ${g.comuna} ${g.direccion} ${e.abonado} ${g.numeroAbonado} ${e.mikrotikMac} ${e.mikrotikSerial} ${e.cam1Serial} ${e.cam2Serial}`
-      )
+      const haystack = normText(`#${g.numero} ${g.nombre} ${g.comuna} ${g.direccion} ${e.abonado} ${g.numeroAbonado}`)
       return tokens.every((t) => haystack.includes(t))
     })
   }, [gardens, entries, search, filterMode])
-
-  const copyText = (text: string, key: string, label: string) => {
-    navigator.clipboard?.writeText(text).then(() => {
-      setCopiedKey(key)
-      showToast(`📋 ${label} copiado al portapapeles`)
-      setTimeout(() => setCopiedKey(''), 2000)
-    })
-  }
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
@@ -261,7 +286,7 @@ export default function PreconfiguracionHub() {
         localStorage.setItem(AUTH_STORAGE_KEY, 'ok')
       } catch {}
     } else {
-      setAuthError('Clave incorrecta. Usa la clave de Administrador.')
+      setAuthError('Clave incorrecta.')
     }
   }
 
@@ -273,280 +298,164 @@ export default function PreconfiguracionHub() {
     } catch {}
   }
 
-  const handleDownloadRsc = () => {
-    if (!selectedGarden || !draft) return
-    const script = buildMikrotikRouterScript({
-      numero: selectedGarden.numero,
-      abonado: draft.abonado,
-    })
-    const slug = normalizeAbonadoSlug(draft.abonado, selectedGarden.numero).toUpperCase()
-    const blob = new Blob([script + '\n'], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `JARDIN_${selectedGarden.numero}_${slug}.rsc`
-    a.click()
-    URL.revokeObjectURL(url)
-    showToast(`⬇️ Archivo JARDIN_${selectedGarden.numero}_${slug}.rsc descargado`)
-  }
+  // THE 1-CLICK GREEN BUTTON: configures MikroTik + DigitalOcean (with anti-duplicate) + Supabase!
+  const handleConfigureNow = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedGarden) return
+    const kitNum = parseInt(kitNumberInput.trim(), 10)
+    if (isNaN(kitNum) || kitNum < 1 || kitNum > 250) {
+      setConfigResult({ type: 'error', message: 'El número de Kit debe estar entre 1 y 250.' })
+      return
+    }
+    const abClean = abonadoInput.trim().toUpperCase() || `KIT${kitNum}`
+    const ipStart = parseInt(ipStartInput.trim(), 10) || 101
 
-  const handleSaveAndSync = async (overrideStage?: PreconfigStage) => {
-    if (!selectedGarden || !draft) return
-    setSaving(true)
-    const now = new Date().toISOString()
-    const nextStage = overrideStage || draft.stage
-    const abUpper = (draft.abonado || selectedGarden.numeroAbonado || '').trim().toUpperCase()
-    const abSlug = normalizeAbonadoSlug(abUpper, selectedGarden.numero)
-    const baseServer = DEFAULT_GAMA_VIDEO_SERVER.replace(/\/+$/, '')
-    const cam1Url = `${baseServer}/stream.html?src=${abSlug}_cam1`
-    const cam2Url = `${baseServer}/stream.html?src=${abSlug}_cam2`
-
-    const nextEntry: GardenPreconfigEntry = {
-      ...draft,
-      abonado: abUpper,
-      stage: nextStage,
-      updatedAt: now,
+    if (!bridgeOnline) {
+      setConfigResult({
+        type: 'error',
+        message:
+          'Primero abre "GAMA_PUENTE_TALLER.bat" en este PC (botón azul arriba) para que la página pueda conectarse al MikroTik.',
+      })
+      return
     }
 
-    const nextEntries = {
-      ...entries,
-      [selectedGarden.id]: nextEntry,
-    }
-    setEntries(nextEntries)
-    setDraft(nextEntry)
+    setConfiguring(true)
+    setConfigResult(null)
     try {
-      localStorage.setItem(LOCAL_PRECONFIG_KEY, JSON.stringify(nextEntries))
-    } catch {}
+      const res = await fetch(`${BRIDGE_URL}/configure`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          numero: kitNum,
+          abonado: abClean,
+          nombre: selectedGarden.nombre,
+          routerPass: routerPassInput.trim(),
+          ipStart,
+        }),
+      })
+      const data = await res.json()
 
-    const updatedGarden: IntegraGarden = {
-      ...selectedGarden,
-      numeroAbonado: abUpper || selectedGarden.numeroAbonado,
-      mikrotikMac: nextEntry.mikrotikMac.trim(),
-      mikrotikWgPubKey: nextEntry.mikrotikWgPubKey.trim(),
-      cam1StreamUrl: cam1Url,
-      cam2StreamUrl: cam2Url,
-      camarasAsociadas: nextStage !== 'pendiente',
-      updatedAt: now,
+      if (!res.ok || !data?.ok) {
+        setConfigResult({
+          type: 'error',
+          message: data?.error || 'No se pudo configurar el MikroTik. Revisa la conexión y clave.',
+        })
+        if (data?.nextFree) {
+          setKitNumberInput(String(data.nextFree))
+        }
+        setConfiguring(false)
+        return
+      }
+
+      // Persist workshop state + garden record in Supabase
+      const now = new Date().toISOString()
+      const nextEntry: GardenPreconfigEntry = {
+        ...(entries[selectedGarden.id] || buildDefaultEntry(selectedGarden)),
+        abonado: abClean,
+        stage: 'router_programado',
+        mikrotikMac: data.mac || '',
+        mikrotikWgPubKey: data.wgPubKey || '',
+        updatedAt: now,
+      }
+      const nextEntries = { ...entries, [selectedGarden.id]: nextEntry }
+      setEntries(nextEntries)
+      try {
+        localStorage.setItem(LOCAL_PRECONFIG_KEY, JSON.stringify(nextEntries))
+      } catch {}
+
+      const updatedGarden: IntegraGarden = {
+        ...selectedGarden,
+        numeroAbonado: abClean || selectedGarden.numeroAbonado,
+        mikrotikMac: data.mac || '',
+        mikrotikWgPubKey: data.wgPubKey || '',
+        cam1StreamUrl: data.cam1 || '',
+        cam2StreamUrl: data.cam2 || '',
+        camarasAsociadas: true,
+        updatedAt: now,
+      }
+      setGardens((prev) => prev.map((g) => (g.id === updatedGarden.id ? updatedGarden : g)))
+
+      await Promise.all([savePreconfigManagerCloud(nextEntries), saveCloudGarden(updatedGarden)])
+
+      const nf = await refreshServerKits()
+      if (nf) setKitNumberInput(String(nf))
+
+      setConfigResult({
+        type: 'success',
+        kitNum,
+        abonado: abClean,
+        mac: data.mac,
+        message: `¡LISTO! KIT #${kitNum} (${abClean}) configurado, con hora oficial de Chile y asociado en Video Verificación 24/7. Ya puedes enchufar las 2 cámaras nuevas en Puertos 2 y 3.`,
+      })
+      showToast(`✅ KIT #${kitNum} (${abClean}) listo!`)
+    } catch {
+      setConfigResult({
+        type: 'error',
+        message: 'Se perdió la conexión con el Puente de Taller. Verifica que GAMA_PUENTE_TALLER.bat siga abierto.',
+      })
     }
-    setGardens((prev) => prev.map((g) => (g.id === updatedGarden.id ? updatedGarden : g)))
-
-    const [okPreconfig, okGarden, okVideo] = await Promise.all([
-      savePreconfigManagerCloud(nextEntries),
-      saveCloudGarden(updatedGarden),
-      upsertGardenCamerasInVideoCloud({
-        id: updatedGarden.id,
-        abonado: abUpper || `IS-${updatedGarden.numero}`,
-        numero: updatedGarden.numero,
-        nombre: updatedGarden.nombre,
-        comuna: updatedGarden.comuna,
-        direccion: updatedGarden.direccion,
-        cam1Url,
-        cam2Url,
-        mikrotikMac: nextEntry.mikrotikMac.trim(),
-        mikrotikWgPubKey: nextEntry.mikrotikWgPubKey.trim(),
-      }),
-    ])
-
-    setSaving(false)
-    const allOk = okPreconfig && okGarden && okVideo
-    setCloudOnline(allOk)
-    showToast(
-      allOk
-        ? `✅ Jardín #${selectedGarden.numero} (${abUpper || selectedGarden.nombre}) guardado y asociado en Video Verificación 24/7`
-        : `⚠️ Guardado local (revisar conexión nube para Jardín #${selectedGarden.numero})`
-    )
+    setConfiguring(false)
   }
 
   const handlePrintSticker = () => {
-    if (!selectedGarden || !draft) return
-    const n = selectedGarden.numero
-    const ab = (draft.abonado || selectedGarden.numeroAbonado || `IS-${n}`).trim().toUpperCase()
-    const win = window.open('', '_blank', 'width=640,height=520')
-    if (!win) {
-      showToast('⚠️ Permite ventanas emergentes para imprimir la etiqueta.')
-      return
-    }
+    if (!selectedGarden) return
+    const kNum = configResult?.kitNum || parseInt(kitNumberInput, 10) || nextFreeKit
+    const ab = (abonadoInput || selectedGarden.numeroAbonado || `KIT${kNum}`).trim().toUpperCase()
+    const ip1 = parseInt(ipStartInput, 10) || 101
+    const win = window.open('', '_blank', 'width=600,height=480')
+    if (!win) return
     win.document.write(`<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <title>Etiqueta Kit MikroTik — Jardín #${n} (${ab})</title>
-  <style>
-    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 18px; background: #fff; color: #0f172a; }
-    .card { border: 3px solid #0f172a; border-radius: 12px; padding: 16px; max-width: 540px; }
-    .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
-    .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; }
-    .badge { background: #0f172a; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 18px; font-weight: 900; }
-    .garden { font-size: 20px; font-weight: 900; margin: 0 0 4px; }
-    .sub { font-size: 13px; color: #334155; margin: 0 0 12px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; font-size: 12px; }
-    .box { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px; background: #f8fafc; }
-    .box b { display: block; font-size: 10px; text-transform: uppercase; color: #475569; margin-bottom: 2px; }
-    .ports { border: 2px solid #0284c7; background: #f0f9ff; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-    .ports h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; color: #0369a1; }
-    .ports ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; }
-    .warn { background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 8px; font-size: 11.5px; font-weight: 700; text-align: center; }
-    @media print { .no-print { display: none; } body { margin: 0; } }
-  </style>
-</head>
-<body>
+<html lang="es"><head><meta charset="utf-8" /><title>Etiqueta KIT #${kNum} (${ab})</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 16px; color: #0f172a; }
+  .card { border: 3px solid #0f172a; border-radius: 12px; padding: 16px; max-width: 520px; }
+  .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
+  .badge { background: #0f172a; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 20px; font-weight: 900; }
+  .ports { border: 2px solid #0284c7; background: #f0f9ff; border-radius: 8px; padding: 10px; margin: 10px 0; }
+  .warn { background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 8px; font-size: 12px; font-weight: 800; text-align: center; }
+  @media print { .no-print { display: none; } }
+</style></head><body>
   <div class="card">
     <div class="top">
-      <div>
-        <div class="brand">GAMA SEGURIDAD · KIT PLUG &amp; PLAY 24/7</div>
-        <div style="font-size:11px;color:#475569;">MikroTik hAP lite + 2 Cámaras Uniview (Fábrica 123456)</div>
-      </div>
-      <div class="badge">#${n} · ${ab}</div>
+      <div><b>GAMA SEGURIDAD · KIT CÁMARAS 24/7</b><br/><small>100% Plug &amp; Play · Clave Fábrica 123456</small></div>
+      <div class="badge">KIT #${kNum} · ${ab}</div>
     </div>
-    <div class="garden">${selectedGarden.nombre}</div>
-    <div class="sub">${selectedGarden.comuna} · ${selectedGarden.direccion}</div>
-    <div class="grid">
-      <div class="box"><b>Subred LAN / VPN</b>10.10.${n}.0/24 · VPN 10.100.${n}.1</div>
-      <div class="box"><b>MAC / Serie MikroTik</b>${draft.mikrotikMac || '—'} ${draft.mikrotikSerial ? '/ ' + draft.mikrotikSerial : ''}</div>
-      <div class="box"><b>Serie Cámara 1 (.11)</b>${draft.cam1Serial || 'Sin registrar (caja sellada)'}</div>
-      <div class="box"><b>Serie Cámara 2 (.12)</b>${draft.cam2Serial || 'Sin registrar (caja sellada)'}</div>
-    </div>
+    <h2 style="margin:0 0 4px;">${selectedGarden.nombre}</h2>
+    <div style="font-size:13px;color:#475569;margin-bottom:8px;">${selectedGarden.comuna} · ${selectedGarden.direccion}</div>
     <div class="ports">
-      <h3>Conexión en Terreno (30 segundos)</h3>
-      <ul>
-        <li><b>PUERTO 1 (Internet):</b> Cable de red al Router de Integra.</li>
-        <li><b>PUERTO 2:</b> Cámara 1 (toma IP <b>10.10.${n}.11</b> automático) + Transformador 12V.</li>
-        <li><b>PUERTO 3:</b> Cámara 2 (toma IP <b>10.10.${n}.12</b> automático) + Transformador 12V.</li>
+      <b>Conexión en Terreno (30 segundos):</b>
+      <ul style="margin:6px 0 0;padding-left:18px;line-height:1.6;">
+        <li><b>PUERTO 1:</b> Cable al Router de Integra (Internet)</li>
+        <li><b>PUERTO 2:</b> Cámara 1 (192.168.88.${ip1}) + Transformador 12V 2A</li>
+        <li><b>PUERTO 3:</b> Cámara 2 (192.168.88.${ip1 + 1}) + Transformador 12V 2A</li>
       </ul>
     </div>
-    <div class="warn">NO CAMBIAR CLAVES NI CONFIGURAR CÁMARAS · ENCHUFAR Y AVISAR A CENTRAL</div>
+    <div class="warn">NO ABRIR NI CAMBIAR CLAVES DE CÁMARAS · ENCHUFAR Y LISTO</div>
   </div>
-  <div class="no-print" style="margin-top:14px;">
-    <button onclick="window.print()" style="padding:10px 18px;font-weight:700;background:#0f172a;color:#fff;border:none;border-radius:8px;cursor:pointer;">🖨️ Imprimir Etiqueta</button>
-  </div>
-</body>
-</html>`)
+  <div class="no-print" style="margin-top:12px;"><button onclick="window.print()" style="padding:10px 18px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir Etiqueta</button></div>
+</body></html>`)
     win.document.close()
   }
-
-  const handleExportCsv = () => {
-    const headers = [
-      'Numero',
-      'ID',
-      'Jardin',
-      'Comuna',
-      'Abonado',
-      'Alarma_Estado',
-      'Preconfig_Estado',
-      'LAN_Subred',
-      'VPN_IP',
-      'MikroTik_MAC',
-      'MikroTik_Serie',
-      'WG_PublicKey',
-      'Cam1_Serie',
-      'Cam2_Serie',
-      'Responsable',
-      'URL_Cam1',
-      'URL_Cam2',
-      'Notas',
-    ]
-    const baseServer = DEFAULT_GAMA_VIDEO_SERVER.replace(/\/+$/, '')
-    const rows = gardens.map((g) => {
-      const e = entries[g.id] || buildDefaultEntry(g)
-      const ab = (e.abonado || g.numeroAbonado || '').trim().toUpperCase()
-      const slug = normalizeAbonadoSlug(ab, g.numero)
-      return [
-        g.numero,
-        g.id,
-        g.nombre,
-        g.comuna,
-        ab,
-        g.estado,
-        STAGE_META[e.stage].label,
-        `10.10.${g.numero}.0/24`,
-        `10.100.${g.numero}.1`,
-        e.mikrotikMac,
-        e.mikrotikSerial,
-        e.mikrotikWgPubKey,
-        e.cam1Serial,
-        e.cam2Serial,
-        e.responsable,
-        `${baseServer}/stream.html?src=${slug}_cam1`,
-        `${baseServer}/stream.html?src=${slug}_cam2`,
-        e.notasTaller,
-      ]
-        .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
-        .join(';')
-    })
-    const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `PRECONFIGURACION_MIKROTIK_102_JARDINES_${new Date().toISOString().slice(0, 10)}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-    showToast('📊 Planilla CSV de los 102 kits descargada')
-  }
-
-  // Scripts for currently selected garden
-  const mikrotikScript = useMemo(() => {
-    if (!selectedGarden || !draft) return ''
-    return buildMikrotikRouterScript({
-      numero: selectedGarden.numero,
-      abonado: draft.abonado || selectedGarden.numeroAbonado,
-    })
-  }, [selectedGarden, draft])
-
-  const digitalOceanScript = useMemo(() => {
-    if (!selectedGarden || !draft) return ''
-    return buildDigitalOceanServerScript({
-      numero: selectedGarden.numero,
-      nombre: selectedGarden.nombre,
-      abonado: draft.abonado || selectedGarden.numeroAbonado,
-      wgPubKey: draft.mikrotikWgPubKey,
-    })
-  }, [selectedGarden, draft])
-
-  const digitalOceanOneLinerPs = useMemo(() => {
-    if (!selectedGarden || !draft) return ''
-    const n = selectedGarden.numero
-    const abClean = normalizeAbonadoSlug(draft.abonado || selectedGarden.numeroAbonado, n)
-    const wgPub = (draft.mikrotikWgPubKey || '').trim() || '<PEGAR_PUBLIC_KEY_DEL_MIKROTIK>'
-    const safeName = (selectedGarden.nombre || `Jardin ${n}`).replace(/['"]/g, '')
-    const remoteCmd = `printf '\\n# Jardin ${n} - ${safeName} (${abClean.toUpperCase()})\\n[Peer]\\nPublicKey = ${wgPub}\\nAllowedIPs = 10.100.${n}.1/32, 10.10.${n}.0/24\\n' >> /etc/wireguard/wg0.conf && printf '  ${abClean}_cam1:\\n    - \"rtsp://admin:123456@10.10.${n}.11:554/media/video2\"\\n  ${abClean}_cam2:\\n    - \"rtsp://admin:123456@10.10.${n}.12:554/media/video2\"\\n' >> /opt/go2rtc/go2rtc.yaml && systemctl restart wg-quick@wg0 go2rtc && echo OK_JARDIN_${n}`
-    return `ssh -i "$env:USERPROFILE\\.ssh\\gama_hetzner_ed25519" root@${GAMA_DO_SERVER_IP} "${remoteCmd.replace(/"/g, '\\"')}"`
-  }, [selectedGarden, draft])
-
-  const isWgKeyValid = Boolean(draft?.mikrotikWgPubKey && draft.mikrotikWgPubKey.trim().length >= 42)
 
   if (!authorized) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-11 w-11 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-2xl">
-              ⚙️
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold text-white">Gestor de Preconfiguración</h1>
-              <p className="text-xs text-slate-400">Taller MikroTik hAP lite + Cámaras Plug &amp; Play (102 Jardines)</p>
-            </div>
-          </div>
+          <h1 className="text-xl font-extrabold text-white mb-1">⚙️ Preconfiguración 1-Clic</h1>
+          <p className="text-xs text-slate-400 mb-4">Plataforma de Taller Gama Seguridad (MikroTik + Cámaras 24/7)</p>
           <form onSubmit={handleLogin} className="space-y-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">Clave Administrador Gama</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Ingresa clave de taller / admin"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
-                autoFocus
-              />
-            </div>
-            {authError && <p className="text-xs font-semibold text-rose-400">{authError}</p>}
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-sky-600 hover:bg-sky-500 py-2.5 text-sm font-extrabold text-white shadow"
-            >
-              Ingresar al Panel de Taller
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Clave Administrador"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+              autoFocus
+            />
+            {authError && <p className="text-xs text-rose-400 font-bold">{authError}</p>}
+            <button type="submit" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-extrabold text-white">
+              Ingresar
             </button>
           </form>
         </div>
@@ -556,40 +465,16 @@ export default function PreconfiguracionHub() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Header */}
+      {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
-        <div className="mx-auto max-w-[1600px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-xl">
-              ⚙️
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-extrabold text-white">Gestor de Preconfiguración · Taller MikroTik</h1>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
-                    cloudOnline
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                      : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                  }`}
-                >
-                  {cloudOnline ? '☁️ Nube Sincronizada' : '⚠️ Modo Local'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                Modo Fábrica 102 Jardines · Pool 2-IP (.11-.12) · Cámaras selladas <code className="text-emerald-300">admin / 123456</code> · DigitalOcean <code className="text-sky-300">{GAMA_DO_SERVER_IP}</code>
-              </p>
-            </div>
+        <div className="mx-auto max-w-[1440px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg font-black text-white">⚡ Preconfiguración 1-Clic · MikroTik &amp; Cámaras</h1>
+            <p className="text-xs text-slate-400">
+              Sin código ni consola · Control central anti-duplicados · Cámaras selladas de fábrica (<code className="text-emerald-300">123456</code>)
+            </p>
           </div>
-
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
-            >
-              📊 Exportar CSV (102)
-            </button>
             <Link
               href="/integra-santiago"
               className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
@@ -613,118 +498,86 @@ export default function PreconfiguracionHub() {
         </div>
       </header>
 
-      {/* Toast */}
       {toast && (
         <div className="fixed bottom-4 right-4 z-50 rounded-xl border border-emerald-500/40 bg-slate-900 px-4 py-3 text-xs font-bold text-emerald-200 shadow-2xl">
           {toast}
         </div>
       )}
 
-      {/* KPI Strip */}
-      <section className="mx-auto w-full max-w-[1600px] px-4 pt-4">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <button
-            type="button"
-            onClick={() => setFilterMode('instalados_sin_kit')}
-            className={`text-left rounded-xl border p-3 transition ${
-              filterMode === 'instalados_sin_kit'
-                ? 'border-amber-400 bg-amber-500/20'
-                : 'border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/15'
-            }`}
-          >
-            <div className="text-[11px] font-bold uppercase text-amber-300">🔥 Prioridad (Alarma Instalada)</div>
-            <div className="mt-1 text-2xl font-black text-white">{stats.instaladosSinKit}</div>
-            <div className="text-[11px] text-amber-200/80">Sin router programado aún</div>
-          </button>
+      {/* Live Connection Status Bar */}
+      <section className="mx-auto w-full max-w-[1440px] px-4 pt-4">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold border ${
+                bridgeOnline
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border-amber-500/40 bg-amber-500/15 text-amber-200'
+              }`}
+            >
+              {bridgeOnline ? '🟢 Puente Taller Conectado' : '🟡 Puente Taller Apagado'}
+            </span>
+            <span
+              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold border ${
+                mikrotikReachable
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  : 'border-slate-700 bg-slate-800 text-slate-400'
+              }`}
+            >
+              {mikrotikReachable ? '🟢 MikroTik Detectado (192.168.88.1)' : '⚪ Conecta tu PC al MikroTik'}
+            </span>
+            <span
+              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold border ${
+                serverOnline
+                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
+                  : 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+              }`}
+            >
+              {serverOnline
+                ? `☁️ Central: ${serverUsedKits.length} Kit(s) activos · Siguiente libre: #${nextFreeKit}`
+                : '⚠️ Sin conexión con Central'}
+            </span>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setFilterMode('pendiente')}
-            className={`text-left rounded-xl border p-3 transition ${
-              filterMode === 'pendiente'
-                ? 'border-slate-400 bg-slate-800'
-                : 'border-slate-800 bg-slate-900 hover:bg-slate-800/70'
-            }`}
-          >
-            <div className="text-[11px] font-bold uppercase text-slate-400">⏳ Pendientes Taller</div>
-            <div className="mt-1 text-2xl font-black text-white">{stats.pendiente}</div>
-            <div className="text-[11px] text-slate-400">De {gardens.length} jardines</div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterMode('router_programado')}
-            className={`text-left rounded-xl border p-3 transition ${
-              filterMode === 'router_programado'
-                ? 'border-sky-400 bg-sky-500/20'
-                : 'border-slate-800 bg-slate-900 hover:bg-slate-800/70'
-            }`}
-          >
-            <div className="text-[11px] font-bold uppercase text-sky-400">🛠️ Router Programado</div>
-            <div className="mt-1 text-2xl font-black text-sky-300">{stats.router_programado}</div>
-            <div className="text-[11px] text-slate-400">Listos en bodega</div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterMode('despachado')}
-            className={`text-left rounded-xl border p-3 transition ${
-              filterMode === 'despachado'
-                ? 'border-amber-400 bg-amber-500/20'
-                : 'border-slate-800 bg-slate-900 hover:bg-slate-800/70'
-            }`}
-          >
-            <div className="text-[11px] font-bold uppercase text-amber-400">🚚 Despachado a Terreno</div>
-            <div className="mt-1 text-2xl font-black text-amber-300">{stats.despachado}</div>
-            <div className="text-[11px] text-slate-400">En cuadrilla / caja rotulada</div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setFilterMode('en_linea')}
-            className={`text-left rounded-xl border p-3 transition ${
-              filterMode === 'en_linea'
-                ? 'border-emerald-400 bg-emerald-500/20'
-                : 'border-slate-800 bg-slate-900 hover:bg-slate-800/70'
-            }`}
-          >
-            <div className="text-[11px] font-bold uppercase text-emerald-400">🟢 En Línea 24/7</div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-2xl font-black text-emerald-300">{stats.en_linea}</span>
-              <span className="text-xs font-bold text-slate-400">({stats.pct}% avance)</span>
-            </div>
-            <div className="text-[11px] text-slate-400">Cámaras verificadas</div>
-          </button>
+          {!bridgeOnline && (
+            <a
+              href="/GAMA_PUENTE_TALLER.bat"
+              download
+              className="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-extrabold text-white shadow"
+            >
+              ⬇️ Descargar Puente Taller (abrir 1 vez y minimizar)
+            </a>
+          )}
         </div>
       </section>
 
-      {/* Main 2-Column Workspace */}
-      <main className="mx-auto w-full max-w-[1600px] px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left Column: Garden Queue */}
-        <section className="lg:col-span-4 rounded-2xl border border-slate-800 bg-slate-900 flex flex-col max-h-[calc(100vh-230px)]">
+      {/* Main 2 Columns */}
+      <main className="mx-auto w-full max-w-[1440px] px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: Simple 102 Gardens List */}
+        <section className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900 flex flex-col max-h-[calc(100vh-210px)]">
           <div className="p-3 border-b border-slate-800 space-y-2.5">
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar #N, jardín, comuna, abonado (ej. C871) o MAC..."
+              placeholder="Buscar jardín, comuna o abonado (ej. C871)..."
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
             />
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
                   ['all', `Todos (${gardens.length})`],
-                  ['instalados_sin_kit', `Alarma OK (${stats.instaladosSinKit})`],
+                  ['instalados_sin_kit', `🔥 Alarma OK (${stats.instaladosSinKit})`],
+                  ['router_programado', `✅ Programados (${stats.programado})`],
+                  ['en_linea', `🟢 En Línea (${stats.enLinea})`],
                   ['zona_roja', '🔴 Zona Roja'],
-                  ['router_programado', '🛠️ Programados'],
-                  ['en_linea', '🟢 En Línea'],
                 ] as [FilterMode, string][]
               ).map(([mode, label]) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => setFilterMode(mode)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border transition ${
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
                     filterMode === mode
                       ? 'bg-sky-600 text-white border-sky-400'
                       : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
@@ -738,28 +591,26 @@ export default function PreconfiguracionHub() {
 
           <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70">
             {loading ? (
-              <div className="p-6 text-center text-xs text-slate-400">Cargando 102 jardines desde la nube...</div>
-            ) : filteredGardens.length === 0 ? (
-              <div className="p-6 text-center text-xs text-slate-400">No hay jardines con este filtro.</div>
+              <div className="p-6 text-center text-xs text-slate-400">Cargando jardines...</div>
             ) : (
               filteredGardens.map((g) => {
                 const e = entries[g.id] || buildDefaultEntry(g)
                 const meta = STAGE_META[e.stage]
-                const isSelected = selectedGarden?.id === g.id
+                const active = selectedGarden?.id === g.id
                 const ab = (e.abonado || g.numeroAbonado || '').trim().toUpperCase()
                 return (
                   <button
                     key={g.id}
                     type="button"
                     onClick={() => setSelectedGardenId(g.id)}
-                    className={`w-full text-left px-3 py-2.5 transition flex items-start justify-between gap-2 ${
-                      isSelected
-                        ? 'bg-sky-500/15 border-l-4 border-l-sky-400'
+                    className={`w-full text-left px-3 py-2.5 transition flex items-center justify-between gap-2 ${
+                      active
+                        ? 'bg-emerald-500/15 border-l-4 border-l-emerald-400'
                         : 'hover:bg-slate-800/60 border-l-4 border-l-transparent'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="flex items-center gap-1.5">
                         <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-black text-sky-300">
                           #{g.numero}
                         </span>
@@ -769,20 +620,15 @@ export default function PreconfiguracionHub() {
                           </span>
                         )}
                         {g.estado === 'instalado' && (
-                          <span className="rounded bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                             Alarma OK
                           </span>
                         )}
-                        {g.prioridad === 'zona_roja' && <span className="text-[10px]">🔴</span>}
                       </div>
                       <div className="mt-1 text-xs font-extrabold text-white truncate">{g.nombre}</div>
-                      <div className="text-[11px] text-slate-400 truncate">
-                        {g.comuna} · LAN 10.10.{g.numero}.0/24
-                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">{g.comuna}</div>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${meta.badgeClass}`}
-                    >
+                    <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${meta.badgeClass}`}>
                       {meta.icon} {meta.short}
                     </span>
                   </button>
@@ -792,311 +638,168 @@ export default function PreconfiguracionHub() {
           </div>
         </section>
 
-        {/* Right Column: 4-Step Workshop Station */}
-        <section className="lg:col-span-8 space-y-4">
-          {selectedGarden && draft ? (
-            <>
-              {/* Garden Banner & Auto Network Map */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="rounded-lg bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-xs font-black text-sky-300">
-                        JARDÍN #{selectedGarden.numero} ({selectedGarden.id})
-                      </span>
-                      {selectedGarden.estado === 'instalado' && (
-                        <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-xs font-bold text-emerald-300">
-                          ✅ Alarma Instalada
-                        </span>
-                      )}
-                      {selectedGarden.prioridad === 'zona_roja' && (
-                        <span className="rounded-lg bg-rose-500/15 border border-rose-500/40 px-2.5 py-1 text-xs font-bold text-rose-300">
-                          🔴 Zona Roja
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="mt-2 text-xl font-black text-white">{selectedGarden.nombre}</h2>
-                    <p className="text-xs text-slate-400">
-                      {selectedGarden.comuna} · {selectedGarden.direccion}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handlePrintSticker}
-                      className="rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 text-xs font-extrabold text-amber-200"
-                    >
-                      🏷️ Imprimir Etiqueta Caja
-                    </button>
-                    <Link
-                      href={`/video-verificacion?abonado=${encodeURIComponent(draft.abonado || selectedGarden.numeroAbonado || '')}&id=${encodeURIComponent(selectedGarden.id)}`}
-                      target="_blank"
-                      className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-extrabold text-emerald-200"
-                    >
-                      📹 Probar en Vivo
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Auto Network Map */}
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Subred LAN MikroTik</div>
-                    <div className="text-xs font-black text-sky-300 font-mono mt-0.5">
-                      10.10.{selectedGarden.numero}.0/24
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">IP Túnel WireGuard</div>
-                    <div className="text-xs font-black text-indigo-300 font-mono mt-0.5">
-                      10.100.{selectedGarden.numero}.1
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Pool 2-IP Plug &amp; Play</div>
-                    <div className="text-xs font-black text-emerald-300 font-mono mt-0.5">
-                      .11 (Cam1) · .12 (Cam2)
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">Clave Fábrica Cámaras</div>
-                    <div className="text-xs font-black text-amber-300 font-mono mt-0.5">
-                      admin / 123456
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* PASO 1: Kit Info & Stage */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-extrabold text-white">
-                    1️⃣ Identificación del Kit y Estado en Taller
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(['pendiente', 'router_programado', 'despachado', 'en_linea'] as PreconfigStage[]).map(
-                      (st) => {
-                        const meta = STAGE_META[st]
-                        const active = draft.stage === st
-                        return (
-                          <button
-                            key={st}
-                            type="button"
-                            onClick={() => setDraft({ ...draft, stage: st })}
-                            className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
-                              active
-                                ? meta.activeBtn
-                                : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-600'
-                            }`}
-                          >
-                            {meta.icon} {meta.short}
-                          </button>
-                        )
-                      }
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">N° Abonado (Scorpion)</label>
-                    <input
-                      value={draft.abonado}
-                      onChange={(e) => setDraft({ ...draft, abonado: e.target.value.toUpperCase() })}
-                      placeholder="Ej. C871"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-emerald-300 uppercase focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">MAC MikroTik hAP lite</label>
-                    <input
-                      value={draft.mikrotikMac}
-                      onChange={(e) => setDraft({ ...draft, mikrotikMac: e.target.value.toUpperCase() })}
-                      placeholder="Ej. 04:F4:1C:91:DA:38"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-white focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Serie MikroTik (Etiqueta)</label>
-                    <input
-                      value={draft.mikrotikSerial}
-                      onChange={(e) => setDraft({ ...draft, mikrotikSerial: e.target.value.toUpperCase() })}
-                      placeholder="Ej. HK60AJJ5WTD/r3"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-white focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Serie Cámara 1 (de la caja sellada)</label>
-                    <input
-                      value={draft.cam1Serial}
-                      onChange={(e) => setDraft({ ...draft, cam1Serial: e.target.value })}
-                      placeholder="Opcional · sin abrir caja"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-white focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Serie Cámara 2 (de la caja sellada)</label>
-                    <input
-                      value={draft.cam2Serial}
-                      onChange={(e) => setDraft({ ...draft, cam2Serial: e.target.value })}
-                      placeholder="Opcional · sin abrir caja"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-white focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">Responsable Taller</label>
-                    <input
-                      value={draft.responsable}
-                      onChange={(e) => setDraft({ ...draft, responsable: e.target.value })}
-                      placeholder="Ej. Andrés Alzamora"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* PASO 2: MikroTik Script */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-white">
-                      2️⃣ Script MikroTik hAP lite (RouterOS v7 · Plug &amp; Play)
-                    </h3>
-                    <p className="text-[11px] text-slate-400">
-                      Conectar PC al Puerto 2 del MikroTik nuevo → abrir WinBox o{' '}
-                      <code className="text-sky-300">http://192.168.88.1</code> → Terminal → Pegar todo este bloque.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => copyText(mikrotikScript, 'mk', `Script MikroTik #${selectedGarden.numero}`)}
-                      className="rounded-xl bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-extrabold text-white"
-                    >
-                      {copiedKey === 'mk' ? '✅ Copiado' : '📋 Copiar Script'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadRsc}
-                      className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200"
-                    >
-                      ⬇️ Descargar .rsc
-                    </button>
-                  </div>
-                </div>
-                <pre className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-[11px] font-mono text-sky-200 overflow-x-auto leading-relaxed">
-                  {mikrotikScript}
-                </pre>
-              </div>
-
-              {/* PASO 3: WireGuard Public Key + DigitalOcean Command */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
+        {/* Right: 1-Click Zero-Code Configurator */}
+        <section className="lg:col-span-7 space-y-4">
+          {selectedGarden && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">
-                    3️⃣ Pegar Llave Pública WireGuard → Registrar en Servidor DigitalOcean ({GAMA_DO_SERVER_IP})
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    La última línea del MikroTik imprime la <code className="text-amber-300">public-key</code>. Pégala aquí y el comando del servidor se arma solo.
+                  <span className="rounded-lg bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-xs font-black text-sky-300">
+                    JARDÍN #{selectedGarden.numero}
+                  </span>
+                  <h2 className="mt-2 text-2xl font-black text-white">{selectedGarden.nombre}</h2>
+                  <p className="text-xs text-slate-400">
+                    {selectedGarden.comuna} · {selectedGarden.direccion}
                   </p>
                 </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold text-slate-300">WireGuard Public Key del MikroTik</label>
-                    {isWgKeyValid ? (
-                      <span className="text-[11px] font-bold text-emerald-400">✅ Formato válido</span>
-                    ) : (
-                      <span className="text-[11px] text-amber-400">Pendiente pegar llave (44 caracteres)</span>
-                    )}
-                  </div>
-                  <input
-                    value={draft.mikrotikWgPubKey}
-                    onChange={(e) => setDraft({ ...draft, mikrotikWgPubKey: e.target.value.trim() })}
-                    placeholder="Ej. CdnN4RskWz6QAEVKo2I3ZWQwmWKrqAuZBprdI77q2Xo="
-                    className={`w-full rounded-xl border bg-slate-950 px-3 py-2.5 text-xs font-mono text-white focus:outline-none ${
-                      isWgKeyValid ? 'border-emerald-500/60' : 'border-amber-500/50 focus:border-sky-500'
-                    }`}
-                  />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handlePrintSticker}
+                    className="rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 text-xs font-extrabold text-amber-200"
+                  >
+                    🏷️ Imprimir Etiqueta
+                  </button>
+                  <Link
+                    href={`/video-verificacion?abonado=${encodeURIComponent(abonadoInput || selectedGarden.numeroAbonado || '')}`}
+                    target="_blank"
+                    className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-extrabold text-emerald-200"
+                  >
+                    📹 Ver Cámaras
+                  </Link>
                 </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-slate-400">
-                    Comando para DigitalOcean (agrega túnel WireGuard + 2 cámaras fábrica 123456):
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(digitalOceanScript, 'do_bash', `Bloque Bash DigitalOcean #${selectedGarden.numero}`)
-                      }
-                      className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-extrabold text-white"
-                    >
-                      {copiedKey === 'do_bash' ? '✅ Copiado' : '📋 Copiar Bloque SSH'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(
-                          digitalOceanOneLinerPs,
-                          'do_ps',
-                          `Comando PowerShell 1-Clic #${selectedGarden.numero}`
-                        )
-                      }
-                      className="rounded-xl border border-indigo-500/40 bg-indigo-500/20 hover:bg-indigo-500/30 px-3 py-1.5 text-xs font-extrabold text-indigo-200"
-                    >
-                      {copiedKey === 'do_ps' ? '✅ Copiado' : '⚡ Copiar 1-Clic PowerShell'}
-                    </button>
-                  </div>
-                </div>
-
-                <pre className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-[11px] font-mono text-emerald-200 overflow-x-auto leading-relaxed">
-                  {digitalOceanScript}
-                </pre>
               </div>
 
-              {/* PASO 4: Notes & Save Actions */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex-1 min-w-[220px]">
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      4️⃣ Observaciones de Taller / Entrega a Cuadrilla
+              <form onSubmit={handleConfigureNow} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
+                      1. Número de Kit (Automático sin repetir)
                     </label>
                     <input
-                      value={draft.notasTaller}
-                      onChange={(e) => setDraft({ ...draft, notasTaller: e.target.value })}
-                      placeholder="Ej. Entregado a Sebastián Torres con 2 transformadores 12V + caja rotulada"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-sky-500 focus:outline-none"
+                      type="number"
+                      min={1}
+                      max={250}
+                      value={kitNumberInput}
+                      onChange={(e) => setKitNumberInput(e.target.value)}
+                      className="w-full rounded-xl border border-sky-500/50 bg-slate-950 px-3.5 py-3 text-base font-black text-sky-300 focus:border-sky-400 focus:outline-none"
+                      required
                     />
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Siguiente número libre en la central: <b className="text-emerald-300">#{nextFreeKit}</b>
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
+                      2. Número de Abonado (Scorpion)
+                    </label>
+                    <input
+                      type="text"
+                      value={abonadoInput}
+                      onChange={(e) => setAbonadoInput(e.target.value.toUpperCase())}
+                      placeholder="Ej. C871"
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-base font-black text-emerald-300 uppercase focus:border-emerald-400 focus:outline-none"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
+                      3. Clave &quot;Password&quot; de la etiqueta del MikroTik
+                    </label>
+                    <input
+                      type="text"
+                      value={routerPassInput}
+                      onChange={(e) => setRouterPassInput(e.target.value)}
+                      placeholder="Ej. 3K4AY3LN6F (distinta a WiFi Key)"
+                      className="w-full rounded-xl border border-amber-500/50 bg-slate-950 px-3.5 py-3 text-sm font-mono font-bold text-white focus:border-amber-400 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">
+                      4. IP inicial de cámaras (sobre .100)
+                    </label>
+                    <input
+                      type="number"
+                      min={100}
+                      max={253}
+                      value={ipStartInput}
+                      onChange={(e) => setIpStartInput(e.target.value)}
+                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm font-mono font-bold text-white focus:border-sky-400 focus:outline-none"
+                    />
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      Cámara 1 = <code>.88.{parseInt(ipStartInput, 10) || 101}</code> · Cámara 2 ={' '}
+                      <code>.88.{(parseInt(ipStartInput, 10) || 101) + 1}</code>
+                    </p>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <div className="text-[11px] text-slate-400">
-                    Al guardar se actualiza automáticamente <b>Integra Santiago</b> + <b>Video Verificación 24/7</b> en Supabase.
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleSaveAndSync('router_programado')}
-                      className="rounded-xl border border-sky-500/40 bg-sky-500/20 hover:bg-sky-500/30 px-4 py-2.5 text-xs font-extrabold text-sky-200 disabled:opacity-50"
-                    >
-                      🛠️ Marcar Programado y Guardar
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleSaveAndSync()}
-                      className="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg disabled:opacity-50"
-                    >
-                      {saving ? '⏳ Guardando...' : '💾 Guardar y Asociar en Plataforma 24/7'}
-                    </button>
-                  </div>
+                <button
+                  type="submit"
+                  disabled={configuring}
+                  className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 py-4 text-base font-black text-white shadow-xl transition"
+                >
+                  {configuring
+                    ? '⏳ Configurando MikroTik, Reloj de Chile y Central 24/7...'
+                    : `⚡ CONFIGURAR MIKROTIK AHORA (KIT #${kitNumberInput || nextFreeKit})`}
+                </button>
+              </form>
+
+              {configResult && (
+                <div
+                  className={`rounded-xl border p-4 text-sm font-bold ${
+                    configResult.type === 'success'
+                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
+                      : 'border-rose-500/50 bg-rose-500/15 text-rose-200'
+                  }`}
+                >
+                  {configResult.message}
                 </div>
+              )}
+
+              {/* Simple 3-step visual reminder */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5 text-xs text-slate-300 space-y-1">
+                <div className="font-extrabold text-white">📌 Orden rápido en taller (20 segundos):</div>
+                <div>1. Conecta Internet al <b>Puerto 1</b> del MikroTik nuevo y tu PC al MikroTik (Wi-Fi o cable).</div>
+                <div>2. Aprieta el botón verde <b>CONFIGURAR MIKROTIK AHORA</b> de arriba.</div>
+                <div>3. Al salir verde, enchufa las <b>2 cámaras nuevas selladas (123456)</b> en <b>Puertos 2 y 3</b> y pega la etiqueta.</div>
               </div>
-            </>
-          ) : null}
+            </div>
+          )}
+
+          {/* Central Active Kits Registry (Live from DigitalOcean) */}
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-extrabold text-white">
+                ☁️ Kits Activos en Servidor Central ({serverUsedKits.length})
+              </h3>
+              <button
+                type="button"
+                onClick={refreshServerKits}
+                className="rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-200"
+              >
+                🔄 Actualizar
+              </button>
+            </div>
+            {serverUsedKits.length === 0 ? (
+              <p className="text-xs text-slate-400">Aún no hay kits registrados en la central.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {serverUsedKits.map((k) => (
+                  <Link
+                    key={k.numero}
+                    href={`/video-verificacion?abonado=${encodeURIComponent(k.abonado)}`}
+                    target="_blank"
+                    className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-extrabold text-emerald-200"
+                  >
+                    🟢 KIT #{k.numero} · {k.abonado}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       </main>
     </div>
