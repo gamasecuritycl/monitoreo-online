@@ -17,11 +17,11 @@ $GAMA_TOKEN = 'GamaKit2027!AutoSecret99'
 Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host '   GAMA SEGURIDAD - PRECONFIGURADOR AUTOMATICO MIKROTIK     ' -ForegroundColor White
-Write-Host '   192.168.88.1 + Pool 2-IP (.11-.12) + Auto DigitalOcean   ' -ForegroundColor Cyan
+Write-Host '   Camaras en Puertos 2 y 3 (.101/.102) | Wi-Fi/P4 Aislado  ' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ''
 
-# 1. Pedir numero de Kit / Jardin y Abonado
+# 1. Pedir numero de Kit / Jardin, Abonado y rango IP camaras (>100)
 $numRaw = Read-Host '1) Ingresa el NUMERO de Kit o Jardin (1 al 102, ej: 18)'
 $n = 0
 if (-not [int]::TryParse($numRaw.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt 250) {
@@ -31,14 +31,33 @@ if (-not [int]::TryParse($numRaw.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt 250) {
 
 $abRaw = Read-Host "2) Ingresa el Nro de ABONADO (ej: C871) o Enter para KIT$n"
 $abonado = if ([string]::IsNullOrWhiteSpace($abRaw)) { "KIT$n" } else { $abRaw.Trim().ToUpper() }
+
 $nombreRaw = Read-Host "3) Nombre del Jardin (opcional, o Enter para dejar $abonado)"
 $nombre = if ([string]::IsNullOrWhiteSpace($nombreRaw)) { "Kit #$n ($abonado)" } else { $nombreRaw.Trim() }
 
+$ipBaseRaw = Read-Host '4) IP inicial para Camaras sobre .100 (Enter = 101 -> usa .101 y .102)'
+$ipCam1Octet = 101
+if (-not [string]::IsNullOrWhiteSpace($ipBaseRaw)) {
+    $parsedIp = 0
+    if ([int]::TryParse($ipBaseRaw.Trim(), [ref]$parsedIp) -and $parsedIp -ge 100 -and $parsedIp -le 253) {
+        $ipCam1Octet = $parsedIp
+    } else {
+        Write-Host '   Aviso: valor fuera de 100..253, usando 101 (.101 y .102).' -ForegroundColor DarkYellow
+    }
+}
+$ipCam2Octet = $ipCam1Octet + 1
+$cam1Ip = "192.168.88.$ipCam1Octet"
+$cam2Ip = "192.168.88.$ipCam2Octet"
+
 Write-Host ''
+Write-Host "  -> Camara 1 (Puerto 2): $cam1Ip | Camara 2 (Puerto 3): $cam2Ip" -ForegroundColor Cyan
+Write-Host '  -> Wi-Fi y Puerto 4 (PC/Celular): red separada 192.168.89.100+ (NUNCA choca con camaras)' -ForegroundColor Cyan
+Write-Host ''
+
 Write-Host '[1/3] Buscando MikroTik en 192.168.88.1...' -ForegroundColor Yellow
 while (-not (Test-Connection -ComputerName '192.168.88.1' -Count 1 -Quiet)) {
     Write-Host '  -> No responde 192.168.88.1.' -ForegroundColor Red
-    Write-Host '     Conecta tu PC al PUERTO 2 del MikroTik (o a su Wi-Fi de fabrica MikroTik-XXXXXX).' -ForegroundColor Gray
+    Write-Host '     Conecta tu PC al PUERTO 2 o 4 del MikroTik (o a su Wi-Fi MikroTik-XXXXXX).' -ForegroundColor Gray
     Read-Host '     Presiona ENTER para volver a intentar'
 }
 Write-Host '  OK: MikroTik detectado en 192.168.88.1!' -ForegroundColor Green
@@ -55,7 +74,6 @@ function Test-MtPass($passTry) {
     }
 }
 
-# Detectar credenciales REST automaticamente o pedir con validacion (sin crashear con 401)
 $routerPass = $null
 foreach ($tryPass in @('', 'GamaAdmin2027!', 'E9FMK4XAR9')) {
     $idName = Test-MtPass $tryPass
@@ -73,7 +91,7 @@ while ($null -eq $routerPass) {
         $routerPass = $inputPass.Trim()
         Write-Host "  OK: Clave correcta! (identidad actual: $idName)." -ForegroundColor Green
     } else {
-        Write-Host '  ERROR: Clave incorrecta (401). Revisa la etiqueta "Password" debajo del MikroTik (distinta a WiFi Key) y vuelve a intentar.' -ForegroundColor Red
+        Write-Host '  ERROR: Clave incorrecta (401). Revisa la etiqueta "Password" debajo del MikroTik (distinta a WiFi Key).' -ForegroundColor Red
     }
 }
 
@@ -89,21 +107,23 @@ function Invoke-Mt($method, $path, $bodyObj = $null) {
     return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -TimeoutSec 8
 }
 
-Write-Host '[2/3] Programando MikroTik (192.168.88.1 + Pool .11-.12 + WireGuard + NAT)...' -ForegroundColor Yellow
+Write-Host "[2/3] Programando MikroTik (Camaras $cam1Ip-$cam2Ip + WireGuard + NAT + Wi-Fi Aislado)..." -ForegroundColor Yellow
 
 # a) Identidad
 Invoke-Mt 'POST' '/system/identity/set' @{ name = "KIT-$n-$abonado" } | Out-Null
 
-# b) Pool DHCP de solo 2 IPs (.11 y .12) manteniendo 192.168.88.1 de fabrica + lease-time corto 2m
+# b) Pool DHCP de solo 2 IPs sobre .100 para las 2 camaras (Puertos 2 y 3) + lease corto 2m
 try {
     $pools = Invoke-Mt 'GET' '/ip/pool'
     $defPool = $pools | Where-Object { $_.name -eq 'default-dhcp' } | Select-Object -First 1
     if ($defPool) {
-        Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = '192.168.88.11-192.168.88.12' } | Out-Null
+        Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-$cam2Ip" } | Out-Null
     }
     $dhcpServers = Invoke-Mt 'GET' '/ip/dhcp-server'
     foreach ($ds in $dhcpServers) {
-        Invoke-Mt 'PATCH' "/ip/dhcp-server/$($ds.'.id')" @{ 'lease-time' = '2m' } | Out-Null
+        if ($ds.interface -eq 'bridge') {
+            Invoke-Mt 'PATCH' "/ip/dhcp-server/$($ds.'.id')" @{ 'lease-time' = '2m' } | Out-Null
+        }
     }
 } catch { Write-Host "  Aviso pool DHCP: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
@@ -141,22 +161,24 @@ if (-not $doPeer) {
     } | Out-Null
 }
 
-# f) Agregar wg-gama a lista LAN (permite trafico desde servidor DigitalOcean)
+# f) Agregar wg-gama a lista LAN
 $members = Invoke-Mt 'GET' '/interface/list/member'
 $hasLan = $members | Where-Object { $_.list -eq 'LAN' -and $_.interface -eq 'wg-gama' } | Select-Object -First 1
 if (-not $hasLan) {
     Invoke-Mt 'PUT' '/interface/list/member' @{ list = 'LAN'; interface = 'wg-gama' } | Out-Null
 }
 
-# g) NAT Port Forwarding: 5541 -> 192.168.88.11:554 (Cam 1) y 5542 -> 192.168.88.12:554 (Cam 2)
+# g) NAT Port Forwarding actualizado al rango elegido (.101 y .102)
 $nats = @()
 try { $nats = Invoke-Mt 'GET' '/ip/firewall/nat' } catch {}
 foreach ($rule in @(
-    @{ comment = 'GAMA-CAM1'; dstPort = '5541'; toAddr = '192.168.88.11' },
-    @{ comment = 'GAMA-CAM2'; dstPort = '5542'; toAddr = '192.168.88.12' }
+    @{ comment = 'GAMA-CAM1'; dstPort = '5541'; toAddr = $cam1Ip },
+    @{ comment = 'GAMA-CAM2'; dstPort = '5542'; toAddr = $cam2Ip }
 )) {
     $exists = $nats | Where-Object { $_.comment -eq $rule.comment } | Select-Object -First 1
-    if (-not $exists) {
+    if ($exists) {
+        Invoke-Mt 'PATCH' "/ip/firewall/nat/$($exists.'.id')" @{ 'to-addresses' = $rule.toAddr } | Out-Null
+    } else {
         Invoke-Mt 'PUT' '/ip/firewall/nat' @{
             chain = 'dstnat'
             'in-interface' = 'wg-gama'
@@ -178,19 +200,7 @@ try {
     if ($e1) { $mac = $e1.'mac-address' }
 } catch {}
 
-# Limpiar leases DHCP viejos para que las 2 camaras tomen .88.11 y .88.12 apenas se enchufen
-try {
-    $leases = Invoke-Mt 'GET' '/ip/dhcp-server/lease'
-    foreach ($l in $leases) {
-        if ($l.dynamic -eq 'true') {
-            try { Invoke-Mt 'DELETE' "/ip/dhcp-server/lease/$($l.'.id')" | Out-Null } catch {}
-        }
-    }
-} catch {}
-
-Write-Host "  OK: MikroTik programado! MAC=$mac" -ForegroundColor Green
-
-# 3. Registrar atomicamente en DigitalOcean + Video Verificacion 24/7 via HTTPS (SIN SSH!)
+# h) Registrar primero en DigitalOcean + Plataforma 24/7 ANTES de aislar Wi-Fi/P4
 Write-Host "[3/3] Registrando Kit #$n ($abonado) en DigitalOcean + Plataforma 24/7..." -ForegroundColor Yellow
 $doRegistered = $false
 $supaOk = $false
@@ -211,27 +221,74 @@ try {
         Write-Host '  OK: DigitalOcean (WireGuard + go2rtc) actualizado!' -ForegroundColor Green
         if ($supaOk) {
             Write-Host '  OK: Abonado y 2 camaras visibles en https://www.gamasecurity.cl/video-verificacion !' -ForegroundColor Green
-        } else {
-            Write-Host "  Aviso plataforma web: $($apiRes.supabaseErr)" -ForegroundColor DarkYellow
         }
     }
 } catch {
-    Write-Host "  ERROR de conexion con servidor (verifica Internet en Puerto 1 del MikroTik): $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "  ERROR servidor (verifica Internet en Puerto 1): $($_.Exception.Message)" -ForegroundColor Red
+}
+
+# i) Aislar Wi-Fi (wlan1) y Puerto 4 (ether4) en red separada de mantenimiento (192.168.89.100+)
+#    Asi ningun PC/celular conectado por Wi-Fi o Puerto 4 le roba jamas las IPs a las 2 camaras!
+Write-Host '  -> Separando Wi-Fi y Puerto 4 en red de mantenimiento (192.168.89.100+)...' -ForegroundColor Gray
+try {
+    $bridges = Invoke-Mt 'GET' '/interface/bridge'
+    $bMant = $bridges | Where-Object { $_.name -eq 'bridge-mant' } | Select-Object -First 1
+    if (-not $bMant) {
+        Invoke-Mt 'PUT' '/interface/bridge' @{ name = 'bridge-mant' } | Out-Null
+    }
+    $ips2 = Invoke-Mt 'GET' '/ip/address'
+    if (-not ($ips2 | Where-Object { $_.interface -eq 'bridge-mant' })) {
+        Invoke-Mt 'PUT' '/ip/address' @{ address = '192.168.89.1/24'; interface = 'bridge-mant' } | Out-Null
+    }
+    $members2 = Invoke-Mt 'GET' '/interface/list/member'
+    if (-not ($members2 | Where-Object { $_.list -eq 'LAN' -and $_.interface -eq 'bridge-mant' })) {
+        Invoke-Mt 'PUT' '/interface/list/member' @{ list = 'LAN'; interface = 'bridge-mant' } | Out-Null
+    }
+    $pools2 = Invoke-Mt 'GET' '/ip/pool'
+    if (-not ($pools2 | Where-Object { $_.name -eq 'pool-mant' })) {
+        Invoke-Mt 'PUT' '/ip/pool' @{ name = 'pool-mant'; ranges = '192.168.89.100-192.168.89.150' } | Out-Null
+    }
+    $nets = Invoke-Mt 'GET' '/ip/dhcp-server/network'
+    if (-not ($nets | Where-Object { $_.address -eq '192.168.89.0/24' })) {
+        Invoke-Mt 'PUT' '/ip/dhcp-server/network' @{ address = '192.168.89.0/24'; gateway = '192.168.89.1'; 'dns-server' = '8.8.8.8,1.1.1.1' } | Out-Null
+    }
+    $ds2 = Invoke-Mt 'GET' '/ip/dhcp-server'
+    if (-not ($ds2 | Where-Object { $_.name -eq 'dhcp-mant' })) {
+        Invoke-Mt 'PUT' '/ip/dhcp-server' @{ name = 'dhcp-mant'; interface = 'bridge-mant'; 'address-pool' = 'pool-mant'; disabled = 'no' } | Out-Null
+    }
+    # Mover ether4 y wlan1 a bridge-mant (puertos 2 y 3 quedan 100% exclusivos para las 2 camaras!)
+    $bPorts = Invoke-Mt 'GET' '/interface/bridge/port'
+    foreach ($bp in $bPorts) {
+        if ($bp.interface -in @('ether4', 'wlan1') -and $bp.bridge -ne 'bridge-mant') {
+            try { Invoke-Mt 'PATCH' "/interface/bridge/port/$($bp.'.id')" @{ bridge = 'bridge-mant' } | Out-Null } catch {}
+        }
+    }
+    # Limpiar leases DHCP viejos en bridge de camaras
+    $leases = Invoke-Mt 'GET' '/ip/dhcp-server/lease'
+    foreach ($l in $leases) {
+        if ($l.dynamic -eq 'true' -and $l.server -ne 'dhcp-mant') {
+            try { Invoke-Mt 'DELETE' "/ip/dhcp-server/lease/$($l.'.id')" | Out-Null } catch {}
+        }
+    }
+    Write-Host '  OK: Wi-Fi y Puerto 4 aislados! Puertos 2 y 3 100% exclusivos para camaras.' -ForegroundColor Green
+} catch {
+    Write-Host "  Aviso red mantenimiento (no afecta camaras): $($_.Exception.Message)" -ForegroundColor DarkYellow
 }
 
 # Guardar log en el Escritorio
 $logFile = "$env:USERPROFILE\Desktop\REGISTRO_KITS_MIKROTIK.txt"
-$logLine = "$(Get-Date -Format 'yyyy-MM-dd HH:mm') | KIT #$n | Abonado: $abonado | MAC: $mac | WG: $wgPubKey | DO: $doRegistered | Web: $supaOk"
+$logLine = "$(Get-Date -Format 'yyyy-MM-dd HH:mm') | KIT #$n | Abonado: $abonado | CamIPs: $cam1Ip-$cam2Ip | MAC: $mac | WG: $wgPubKey | DO: $doRegistered | Web: $supaOk"
 Add-Content -Path $logFile -Value $logLine -Encoding UTF8
 
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
 Write-Host "   LISTO!! PEGA ETIQUETA EN LA CAJA:  KIT #$n ($abonado)    " -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Green
-Write-Host '  IMPORTANTE: Desconecta tu PC del MikroTik y enchufa las 2 camaras:' -ForegroundColor Yellow
-Write-Host '   - PUERTO 1 -> Cable al Router de Integra (Internet)' -ForegroundColor Cyan
-Write-Host '   - PUERTO 2 -> Camara 1 (fabrica 123456) -> 192.168.88.11' -ForegroundColor Cyan
-Write-Host '   - PUERTO 3 -> Camara 2 (fabrica 123456) -> 192.168.88.12' -ForegroundColor Cyan
+Write-Host '  Mapa de Puertos del MikroTik (CERO conflictos con PCs):' -ForegroundColor White
+Write-Host '   - PUERTO 1 -> Router de Integra (Internet)' -ForegroundColor Cyan
+Write-Host "   - PUERTO 2 -> Camara 1 (fabrica 123456) -> $cam1Ip" -ForegroundColor Cyan
+Write-Host "   - PUERTO 3 -> Camara 2 (fabrica 123456) -> $cam2Ip" -ForegroundColor Cyan
+Write-Host '   - PUERTO 4 / Wi-Fi -> Mantenimiento / PC (192.168.89.100+)' -ForegroundColor Yellow
 Write-Host ''
 Write-Host '  Ver en vivo: https://www.gamasecurity.cl/video-verificacion' -ForegroundColor White
 Write-Host "  Registro guardado en: $logFile" -ForegroundColor Gray
