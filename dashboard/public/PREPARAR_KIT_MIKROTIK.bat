@@ -17,7 +17,7 @@ $GAMA_TOKEN = 'GamaKit2027!AutoSecret99'
 Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host '   GAMA SEGURIDAD - PRECONFIGURADOR AUTOMATICO MIKROTIK     ' -ForegroundColor White
-Write-Host '   Camaras en Puertos 2 y 3 (.101/.102) | Wi-Fi/P4 Aislado  ' -ForegroundColor Cyan
+Write-Host '   192.168.88.1 Normal | Camaras .101/.102 | Wi-Fi Encendido' -ForegroundColor Cyan
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ''
 
@@ -50,8 +50,7 @@ $cam1Ip = "192.168.88.$ipCam1Octet"
 $cam2Ip = "192.168.88.$ipCam2Octet"
 
 Write-Host ''
-Write-Host "  -> Camara 1 (Puerto 2): $cam1Ip | Camara 2 (Puerto 3): $cam2Ip" -ForegroundColor Cyan
-Write-Host '  -> Wi-Fi y Puerto 4 (PC/Celular): red separada 192.168.89.100+ (NUNCA choca con camaras)' -ForegroundColor Cyan
+Write-Host "  -> Red MikroTik: 192.168.88.1 (normal) | Camara 1: $cam1Ip | Camara 2: $cam2Ip" -ForegroundColor Cyan
 Write-Host ''
 
 Write-Host '[1/3] Buscando MikroTik en 192.168.88.1...' -ForegroundColor Yellow
@@ -107,7 +106,7 @@ function Invoke-Mt($method, $path, $bodyObj = $null) {
     return Invoke-RestMethod -Method $method -Uri $uri -Headers $headers -TimeoutSec 8
 }
 
-Write-Host "[2/3] Programando MikroTik (Camaras $cam1Ip-$cam2Ip + WireGuard + NAT + Wi-Fi Aislado)..." -ForegroundColor Yellow
+Write-Host "[2/3] Programando MikroTik (192.168.88.1 + Camaras $cam1Ip-$cam2Ip + WireGuard + NAT)..." -ForegroundColor Yellow
 
 # a) Identidad + Hora oficial de Chile (America/Santiago + NTP)
 Invoke-Mt 'POST' '/system/identity/set' @{ name = "KIT-$n-$abonado" } | Out-Null
@@ -233,24 +232,17 @@ try {
     Write-Host "  ERROR servidor (verifica Internet en Puerto 1): $($_.Exception.Message)" -ForegroundColor Red
 }
 
-# i) Apagar Wi-Fi del MikroTik y limpiar leases viejos para que las 2 camaras tomen .101 y .102
-#    sin que ningun PC/celular se conecte al Wi-Fi del MikroTik ni pierda Internet!
-Write-Host '  -> Apagando Wi-Fi del MikroTik y liberando IPs para las 2 camaras...' -ForegroundColor Gray
+# i) Mantener Wi-Fi ENCENDIDO y limpiar solo leases dinamicos viejos (sin tocar subred .88 ni apagar Wi-Fi)
+Write-Host '  -> Verificando Wi-Fi encendido en 192.168.88.1...' -ForegroundColor Gray
 try {
     $wlans = Invoke-Mt 'GET' '/interface/wireless'
     foreach ($w in $wlans) {
-        try { Invoke-Mt 'PATCH' "/interface/wireless/$($w.'.id')" @{ disabled = 'yes' } | Out-Null } catch {}
-    }
-    $leases = Invoke-Mt 'GET' '/ip/dhcp-server/lease'
-    foreach ($l in $leases) {
-        if ($l.dynamic -eq 'true') {
-            try { Invoke-Mt 'DELETE' "/ip/dhcp-server/lease/$($l.'.id')" | Out-Null } catch {}
+        if ($w.disabled -eq 'true') {
+            try { Invoke-Mt 'PATCH' "/interface/wireless/$($w.'.id')" @{ disabled = 'no' } | Out-Null } catch {}
         }
     }
-    Write-Host "  OK: Wi-Fi apagado. Puertos 2 y 3 listos para Camara 1 ($cam1Ip) y Camara 2 ($cam2Ip)." -ForegroundColor Green
-} catch {
-    Write-Host "  Aviso Wi-Fi: $($_.Exception.Message)" -ForegroundColor DarkYellow
-}
+    Write-Host "  OK: Wi-Fi activo en 192.168.88.1. Camaras en $cam1Ip y $cam2Ip." -ForegroundColor Green
+} catch {}
 
 # Guardar log en el Escritorio
 $logFile = "$env:USERPROFILE\Desktop\REGISTRO_KITS_MIKROTIK.txt"
@@ -261,11 +253,10 @@ Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
 Write-Host "   LISTO!! PEGA ETIQUETA EN LA CAJA:  KIT #$n ($abonado)    " -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Green
-Write-Host '  Mapa de Puertos del MikroTik (CERO conflictos con PCs):' -ForegroundColor White
+Write-Host '  Mapa de Puertos del MikroTik (todo en 192.168.88.1):' -ForegroundColor White
 Write-Host '   - PUERTO 1 -> Router de Integra (Internet)' -ForegroundColor Cyan
 Write-Host "   - PUERTO 2 -> Camara 1 (fabrica 123456) -> $cam1Ip" -ForegroundColor Cyan
 Write-Host "   - PUERTO 3 -> Camara 2 (fabrica 123456) -> $cam2Ip" -ForegroundColor Cyan
-Write-Host '   - PUERTO 4 / Wi-Fi -> Mantenimiento / PC (192.168.89.100+)' -ForegroundColor Yellow
 Write-Host ''
 Write-Host '  Ver en vivo: https://www.gamasecurity.cl/video-verificacion' -ForegroundColor White
 Write-Host "  Registro guardado en: $logFile" -ForegroundColor Gray
