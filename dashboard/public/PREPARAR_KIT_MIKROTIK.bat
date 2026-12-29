@@ -169,8 +169,25 @@ Write-Host "[3/4] Registrando Kit #$n en servidor DigitalOcean ($DO_IP)..." -For
 $sshKey = "$env:USERPROFILE\.ssh\gama_hetzner_ed25519"
 $doRegistered = $false
 if (Test-Path $sshKey) {
-    $remoteCmd = "printf '\n# KIT $n - $abonado\n[Peer]\nPublicKey = $wgPubKey\nAllowedIPs = 10.100.$n.1/32\n' >> /etc/wireguard/wg0.conf && printf '  ${abSlug}_cam1:\n    - ""rtsp://admin:123456@10.100.$n.1:5541/media/video2""\n  ${abSlug}_cam2:\n    - ""rtsp://admin:123456@10.100.$n.1:5542/media/video2""\n' >> /opt/go2rtc/go2rtc.yaml && systemctl restart wg-quick@wg0 go2rtc && echo DO_OK"
-    $out = & ssh -i $sshKey -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$DO_IP" $remoteCmd 2>&1
+    $bashScript = @(
+        "cat << 'EOF' >> /etc/wireguard/wg0.conf"
+        ""
+        "# KIT $n - $abonado"
+        "[Peer]"
+        "PublicKey = $wgPubKey"
+        "AllowedIPs = 10.100.$n.1/32"
+        "EOF"
+        "cat << 'EOF' >> /opt/go2rtc/go2rtc.yaml"
+        "  ${abSlug}_cam1:"
+        "    - ""rtsp://admin:123456@10.100.$n.1:5541/media/video2"""
+        "  ${abSlug}_cam2:"
+        "    - ""rtsp://admin:123456@10.100.$n.1:5542/media/video2"""
+        "EOF"
+        "systemctl restart wg-quick@wg0 go2rtc"
+        "echo DO_OK"
+    ) -join "`n"
+    $b64Script = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bashScript + "`n"))
+    $out = & ssh -i $sshKey -o StrictHostKeyChecking=no -o ConnectTimeout=8 "root@$DO_IP" "echo $b64Script | base64 -d | bash" 2>&1
     if ($out -match 'DO_OK') {
         $doRegistered = $true
         Write-Host '  OK: Registrado automaticamente en DigitalOcean!' -ForegroundColor Green
