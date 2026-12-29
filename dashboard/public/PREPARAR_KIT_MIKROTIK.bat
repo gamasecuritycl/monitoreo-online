@@ -109,8 +109,12 @@ function Invoke-Mt($method, $path, $bodyObj = $null) {
 
 Write-Host "[2/3] Programando MikroTik (Camaras $cam1Ip-$cam2Ip + WireGuard + NAT + Wi-Fi Aislado)..." -ForegroundColor Yellow
 
-# a) Identidad
+# a) Identidad + Hora oficial de Chile (America/Santiago + NTP)
 Invoke-Mt 'POST' '/system/identity/set' @{ name = "KIT-$n-$abonado" } | Out-Null
+try {
+    Invoke-Mt 'POST' '/system/clock/set' @{ 'time-zone-name' = 'America/Santiago' } | Out-Null
+    Invoke-Mt 'POST' '/system/ntp/client/set' @{ enabled = 'yes'; servers = 'pool.ntp.org,time.cloudflare.com' } | Out-Null
+} catch {}
 
 # b) Pool DHCP de solo 2 IPs sobre .100 para las 2 camaras (Puertos 2 y 3) + lease corto 2m
 try {
@@ -168,16 +172,18 @@ if (-not $hasLan) {
     Invoke-Mt 'PUT' '/interface/list/member' @{ list = 'LAN'; interface = 'wg-gama' } | Out-Null
 }
 
-# g) NAT Port Forwarding actualizado al rango elegido (.101 y .102)
+# g) NAT Port Forwarding: RTSP (5541/5542) + Hora Chile ONVIF automatica (8081/8082)
 $nats = @()
 try { $nats = Invoke-Mt 'GET' '/ip/firewall/nat' } catch {}
 foreach ($rule in @(
-    @{ comment = 'GAMA-CAM1'; dstPort = '5541'; toAddr = $cam1Ip },
-    @{ comment = 'GAMA-CAM2'; dstPort = '5542'; toAddr = $cam2Ip }
+    @{ comment = 'GAMA-CAM1'; dstPort = '5541'; toAddr = $cam1Ip; toPort = '554' },
+    @{ comment = 'GAMA-CAM2'; dstPort = '5542'; toAddr = $cam2Ip; toPort = '554' },
+    @{ comment = 'GAMA-CAM1-HTTP'; dstPort = '8081'; toAddr = $cam1Ip; toPort = '80' },
+    @{ comment = 'GAMA-CAM2-HTTP'; dstPort = '8082'; toAddr = $cam2Ip; toPort = '80' }
 )) {
     $exists = $nats | Where-Object { $_.comment -eq $rule.comment } | Select-Object -First 1
     if ($exists) {
-        Invoke-Mt 'PATCH' "/ip/firewall/nat/$($exists.'.id')" @{ 'to-addresses' = $rule.toAddr } | Out-Null
+        Invoke-Mt 'PATCH' "/ip/firewall/nat/$($exists.'.id')" @{ 'to-addresses' = $rule.toAddr; 'to-ports' = $rule.toPort } | Out-Null
     } else {
         Invoke-Mt 'PUT' '/ip/firewall/nat' @{
             chain = 'dstnat'
@@ -186,7 +192,7 @@ foreach ($rule in @(
             'dst-port' = $rule.dstPort
             action = 'dst-nat'
             'to-addresses' = $rule.toAddr
-            'to-ports' = '554'
+            'to-ports' = $rule.toPort
             comment = $rule.comment
         } | Out-Null
     }
