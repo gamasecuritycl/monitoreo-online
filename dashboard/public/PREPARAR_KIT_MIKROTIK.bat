@@ -115,12 +115,13 @@ try {
     Invoke-Mt 'POST' '/system/ntp/client/set' @{ enabled = 'yes'; servers = 'pool.ntp.org,time.cloudflare.com' } | Out-Null
 } catch {}
 
-# b) Pool DHCP de solo 2 IPs sobre .100 para las 2 camaras (Puertos 2 y 3) + lease corto 2m
+# b) Pool DHCP abierto de 50 IPs (.101 a .150) en 192.168.88.1: las 2 camaras toman .101/.102 y cualquier PC/celular tiene IPs libres con Internet!
 try {
     $pools = Invoke-Mt 'GET' '/ip/pool'
     $defPool = $pools | Where-Object { $_.name -eq 'default-dhcp' } | Select-Object -First 1
     if ($defPool) {
-        Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-$cam2Ip" } | Out-Null
+        $poolEnd = [Math]::Min(254, $ipCam1Octet + 49)
+        Invoke-Mt 'PATCH' "/ip/pool/$($defPool.'.id')" @{ ranges = "$cam1Ip-192.168.88.$poolEnd" } | Out-Null
     }
     $dhcpServers = Invoke-Mt 'GET' '/ip/dhcp-server'
     foreach ($ds in $dhcpServers) {
