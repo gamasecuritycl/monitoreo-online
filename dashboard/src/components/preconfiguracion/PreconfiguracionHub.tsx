@@ -5,88 +5,13 @@ import Link from 'next/link'
 import { loadCloudIntegraState, saveCloudGarden } from '@/lib/integra-santiago/supabaseSync'
 import { INITIAL_INTEGRA_GARDENS } from '@/lib/integra-santiago/gardensData'
 import type { IntegraGarden } from '@/lib/integra-santiago/types'
-import {
-  DEFAULT_GAMA_VIDEO_SERVER,
-  loadPreconfigManagerCloud,
-  savePreconfigManagerCloud,
-  type GardenPreconfigEntry,
-  type PreconfigStage,
-} from '@/lib/video-verificacion/videoSync'
+import { DEFAULT_GAMA_VIDEO_SERVER } from '@/lib/video-verificacion/videoSync'
 
 const AUTH_STORAGE_KEY = 'gama_integra_santiago_auth_v1'
-const LOCAL_PRECONFIG_KEY = 'gama_mikrotik_preconfig_v1'
 const BRIDGE_URL = 'http://127.0.0.1:7788'
 const GAMA_API_TOKEN = 'GamaKit2027!AutoSecret99'
 
-type FilterMode =
-  | 'all'
-  | 'instalados_sin_kit'
-  | 'pendiente'
-  | 'router_programado'
-  | 'en_linea'
-  | 'zona_roja'
-
-interface ServerKitInfo {
-  numero: number
-  abonado: string
-}
-
-const STAGE_META: Record<
-  PreconfigStage,
-  { label: string; short: string; badgeClass: string; icon: string }
-> = {
-  pendiente: {
-    label: 'Pendiente Taller',
-    short: 'Pendiente',
-    badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
-    icon: '⏳',
-  },
-  router_programado: {
-    label: 'Kit Programado',
-    short: 'Programado',
-    badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
-    icon: '✅',
-  },
-  despachado: {
-    label: 'Despachado',
-    short: 'Despachado',
-    badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-    icon: '🚚',
-  },
-  en_linea: {
-    label: 'En Línea 24/7',
-    short: 'En Línea',
-    badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-    icon: '🟢',
-  },
-}
-
-function normText(s: string): string {
-  return (s || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-function buildDefaultEntry(garden: IntegraGarden): GardenPreconfigEntry {
-  const hasWg = Boolean((garden.mikrotikWgPubKey || '').trim())
-  const isAssociated = Boolean(garden.camarasAsociadas)
-  return {
-    gardenId: garden.id,
-    numero: garden.numero,
-    abonado: (garden.numeroAbonado || '').trim().toUpperCase(),
-    stage: isAssociated ? 'en_linea' : hasWg ? 'router_programado' : 'pendiente',
-    mikrotikMac: garden.mikrotikMac || '',
-    mikrotikSerial: '',
-    mikrotikWgPubKey: garden.mikrotikWgPubKey || '',
-    cam1Serial: garden.acta?.camara1Serial || '',
-    cam2Serial: garden.acta?.camara2Serial || '',
-    responsable: 'Andrés Alzamora',
-    notasTaller: '',
-    updatedAt: garden.updatedAt || '',
-  }
-}
+type WizardStep = 1 | 2 | 3 | 4
 
 export default function PreconfiguracionHub() {
   const [authorized, setAuthorized] = useState(false)
@@ -94,61 +19,35 @@ export default function PreconfiguracionHub() {
   const [authError, setAuthError] = useState('')
 
   const [gardens, setGardens] = useState<IntegraGarden[]>(INITIAL_INTEGRA_GARDENS)
-  const [entries, setEntries] = useState<Record<string, GardenPreconfigEntry>>({})
-  const [loading, setLoading] = useState(true)
-  const [toast, setToast] = useState('')
 
-  // Live Local Bridge status (http://127.0.0.1:7788)
+  // Live bridge & central server status
   const [bridgeOnline, setBridgeOnline] = useState(false)
   const [mikrotikReachable, setMikrotikReachable] = useState(false)
-
-  // Live DigitalOcean central registry (anti-duplicate brain)
   const [nextFreeKit, setNextFreeKit] = useState<number>(1)
-  const [serverUsedKits, setServerUsedKits] = useState<ServerKitInfo[]>([])
-  const [serverOnline, setServerOnline] = useState(false)
 
-  // Filters & selection
-  const [search, setSearch] = useState('')
-  const [filterMode, setFilterMode] = useState<FilterMode>('all')
-  const [selectedGardenId, setSelectedGardenId] = useState<string>(INITIAL_INTEGRA_GARDENS[0]?.id || 'IS-001')
+  // Wizard state (1 question per screen)
+  const [step, setStep] = useState<WizardStep>(1)
+  const [kitNumber, setKitNumber] = useState<string>('1')
+  const [abonado, setAbonado] = useState<string>('')
+  const [routerPass, setRouterPass] = useState<string>('')
 
-  // Simple 1-click form fields
-  const [kitNumberInput, setKitNumberInput] = useState<string>('1')
-  const [abonadoInput, setAbonadoInput] = useState<string>('')
-  const [routerPassInput, setRouterPassInput] = useState<string>('')
-  const [ipStartInput, setIpStartInput] = useState<string>('101')
-
-  // Live execution state
   const [configuring, setConfiguring] = useState(false)
-  const [configResult, setConfigResult] = useState<{
-    type: 'success' | 'error'
-    message: string
-    kitNum?: number
-    abonado?: string
-    mac?: string
+  const [errorMsg, setErrorMsg] = useState('')
+  const [doneInfo, setDoneInfo] = useState<{
+    kitNum: number
+    abonado: string
+    nombre: string
+    comuna: string
+    direccion: string
   } | null>(null)
 
-  const showToast = (msg: string) => {
-    setToast(msg)
-    setTimeout(() => setToast(''), 3600)
-  }
-
-  // Restore admin session
   useEffect(() => {
     try {
-      if (localStorage.getItem(AUTH_STORAGE_KEY) === 'ok') {
-        setAuthorized(true)
-      }
-      const cached = localStorage.getItem(LOCAL_PRECONFIG_KEY)
-      if (cached) {
-        const parsed = JSON.parse(cached)
-        if (parsed && typeof parsed === 'object') setEntries(parsed)
-      }
+      if (localStorage.getItem(AUTH_STORAGE_KEY) === 'ok') setAuthorized(true)
     } catch {}
   }, [])
 
-  // Fetch central DigitalOcean next-kit & used kits list
-  const refreshServerKits = useCallback(async () => {
+  const refreshNextKit = useCallback(async () => {
     try {
       const res = await fetch(`${DEFAULT_GAMA_VIDEO_SERVER}/gama-kit-api/next-kit`, {
         headers: { 'X-Gama-Token': GAMA_API_TOKEN },
@@ -156,27 +55,23 @@ export default function PreconfiguracionHub() {
       })
       if (res.ok) {
         const data = await res.json()
-        if (data?.ok) {
-          setServerOnline(true)
-          const nf = Number(data.nextFree) || 1
+        if (data?.ok && data.nextFree) {
+          const nf = Number(data.nextFree)
           setNextFreeKit(nf)
-          setServerUsedKits(Array.isArray(data.used) ? data.used : [])
-          setKitNumberInput((prev) => (prev ? prev : String(nf)))
+          setKitNumber(String(nf))
           return nf
         }
       }
     } catch {}
-    setServerOnline(false)
     return null
   }, [])
 
-  // Poll local workshop bridge (127.0.0.1:7788) every 4s
   const checkBridge = useCallback(async () => {
     try {
       const ctrl = new AbortController()
-      const timer = setTimeout(() => ctrl.abort(), 2500)
+      const t = setTimeout(() => ctrl.abort(), 2500)
       const res = await fetch(`${BRIDGE_URL}/status`, { signal: ctrl.signal, cache: 'no-store' })
-      clearTimeout(timer)
+      clearTimeout(t)
       if (res.ok) {
         const data = await res.json()
         setBridgeOnline(true)
@@ -191,91 +86,20 @@ export default function PreconfiguracionHub() {
   useEffect(() => {
     if (!authorized) return
     checkBridge()
-    refreshServerKits()
+    refreshNextKit()
+    loadCloudIntegraState().then((res) => {
+      if (res.gardens.length > 0) setGardens(res.gardens)
+    })
     const id = setInterval(checkBridge, 4000)
     return () => clearInterval(id)
-  }, [authorized, checkBridge, refreshServerKits])
+  }, [authorized, checkBridge, refreshNextKit])
 
-  // Load 102 gardens + cloud preconfig entries
-  useEffect(() => {
-    if (!authorized) return
-    let mounted = true
-    ;(async () => {
-      setLoading(true)
-      const [integraRes, preconfigRes] = await Promise.all([
-        loadCloudIntegraState(),
-        loadPreconfigManagerCloud(),
-      ])
-      if (!mounted) return
-      const loadedGardens = integraRes.gardens.length > 0 ? integraRes.gardens : INITIAL_INTEGRA_GARDENS
-      setGardens(loadedGardens)
-
-      const merged: Record<string, GardenPreconfigEntry> = {}
-      for (const g of loadedGardens) {
-        const base = buildDefaultEntry(g)
-        const saved = preconfigRes.entries[g.id]
-        merged[g.id] = saved ? { ...base, ...saved, abonado: saved.abonado || base.abonado } : base
-      }
-      setEntries(merged)
-      try {
-        localStorage.setItem(LOCAL_PRECONFIG_KEY, JSON.stringify(merged))
-      } catch {}
-
-      const firstPriority =
-        loadedGardens.find((g) => g.estado === 'instalado' && merged[g.id]?.stage === 'pendiente') ||
-        loadedGardens[0]
-      if (firstPriority) setSelectedGardenId(firstPriority.id)
-      setLoading(false)
-    })()
-    return () => {
-      mounted = false
-    }
-  }, [authorized])
-
-  const selectedGarden = useMemo(
-    () => gardens.find((g) => g.id === selectedGardenId) || gardens[0],
-    [gardens, selectedGardenId]
-  )
-
-  // Update simple form when selecting another garden
-  useEffect(() => {
-    if (!selectedGarden) return
-    const current = entries[selectedGarden.id] || buildDefaultEntry(selectedGarden)
-    setAbonadoInput((current.abonado || selectedGarden.numeroAbonado || '').trim().toUpperCase())
-    setKitNumberInput(String(nextFreeKit))
-    setConfigResult(null)
-  }, [selectedGarden, entries, nextFreeKit])
-
-  const stats = useMemo(() => {
-    let pendiente = 0
-    let programado = 0
-    let enLinea = 0
-    let instaladosSinKit = 0
-    for (const g of gardens) {
-      const e = entries[g.id] || buildDefaultEntry(g)
-      if (e.stage === 'pendiente') pendiente++
-      else if (e.stage === 'router_programado' || e.stage === 'despachado') programado++
-      else if (e.stage === 'en_linea') enLinea++
-      if (g.estado === 'instalado' && e.stage === 'pendiente') instaladosSinKit++
-    }
-    return { pendiente, programado, enLinea, instaladosSinKit }
-  }, [gardens, entries])
-
-  const filteredGardens = useMemo(() => {
-    const tokens = normText(search).split(/\s+/).filter(Boolean)
-    return gardens.filter((g) => {
-      const e = entries[g.id] || buildDefaultEntry(g)
-      if (filterMode === 'instalados_sin_kit' && !(g.estado === 'instalado' && e.stage === 'pendiente')) return false
-      if (filterMode === 'zona_roja' && g.prioridad !== 'zona_roja') return false
-      if (filterMode === 'pendiente' && e.stage !== 'pendiente') return false
-      if (filterMode === 'router_programado' && e.stage !== 'router_programado' && e.stage !== 'despachado')
-        return false
-      if (filterMode === 'en_linea' && e.stage !== 'en_linea') return false
-      if (tokens.length === 0) return true
-      const haystack = normText(`#${g.numero} ${g.nombre} ${g.comuna} ${g.direccion} ${e.abonado} ${g.numeroAbonado}`)
-      return tokens.every((t) => haystack.includes(t))
-    })
-  }, [gardens, entries, search, filterMode])
+  // Auto-match garden by typed abonado so user sees the garden name immediately
+  const matchedGarden = useMemo(() => {
+    const ab = abonado.trim().toUpperCase()
+    if (!ab) return null
+    return gardens.find((g) => (g.numeroAbonado || '').trim().toUpperCase() === ab) || null
+  }, [gardens, abonado])
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
@@ -290,150 +114,115 @@ export default function PreconfiguracionHub() {
     }
   }
 
-  const handleLogout = () => {
-    setAuthorized(false)
-    setPassword('')
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY)
-    } catch {}
-  }
-
-  // THE 1-CLICK GREEN BUTTON: configures MikroTik + DigitalOcean (with anti-duplicate) + Supabase!
-  const handleConfigureNow = async (e: React.FormEvent) => {
+  const handleRunConfigure = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!selectedGarden) return
-    const kitNum = parseInt(kitNumberInput.trim(), 10)
-    if (isNaN(kitNum) || kitNum < 1 || kitNum > 250) {
-      setConfigResult({ type: 'error', message: 'El número de Kit debe estar entre 1 y 250.' })
+    setErrorMsg('')
+    const kNum = parseInt(kitNumber.trim(), 10)
+    if (isNaN(kNum) || kNum < 1 || kNum > 250) {
+      setErrorMsg('Número de Kit inválido (debe ser entre 1 y 250).')
       return
     }
-    const abClean = abonadoInput.trim().toUpperCase() || `KIT${kitNum}`
-    const ipStart = parseInt(ipStartInput.trim(), 10) || 101
+    const abClean = abonado.trim().toUpperCase() || `KIT${kNum}`
+    const gardenName = matchedGarden ? matchedGarden.nombre : `Kit #${kNum} (${abClean})`
 
     if (!bridgeOnline) {
-      setConfigResult({
-        type: 'error',
-        message:
-          'Primero abre "GAMA_PUENTE_TALLER.bat" en este PC (botón azul arriba) para que la página pueda conectarse al MikroTik.',
-      })
+      setErrorMsg('Primero abre "GAMA_PUENTE_TALLER.bat" en este PC (botón azul arriba) y vuelve a intentar.')
       return
     }
 
     setConfiguring(true)
-    setConfigResult(null)
     try {
       const res = await fetch(`${BRIDGE_URL}/configure`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          numero: kitNum,
+          numero: kNum,
           abonado: abClean,
-          nombre: selectedGarden.nombre,
-          routerPass: routerPassInput.trim(),
-          ipStart,
+          nombre: gardenName,
+          routerPass: routerPass.trim(),
+          ipStart: 101,
         }),
       })
       const data = await res.json()
 
       if (!res.ok || !data?.ok) {
-        setConfigResult({
-          type: 'error',
-          message: data?.error || 'No se pudo configurar el MikroTik. Revisa la conexión y clave.',
-        })
+        setErrorMsg(data?.error || 'No se pudo configurar el MikroTik. Revisa la conexión y clave.')
         if (data?.nextFree) {
-          setKitNumberInput(String(data.nextFree))
+          setNextFreeKit(Number(data.nextFree))
+          setKitNumber(String(data.nextFree))
         }
         setConfiguring(false)
         return
       }
 
-      // Persist workshop state + garden record in Supabase
-      const now = new Date().toISOString()
-      const nextEntry: GardenPreconfigEntry = {
-        ...(entries[selectedGarden.id] || buildDefaultEntry(selectedGarden)),
-        abonado: abClean,
-        stage: 'router_programado',
-        mikrotikMac: data.mac || '',
-        mikrotikWgPubKey: data.wgPubKey || '',
-        updatedAt: now,
+      if (matchedGarden) {
+        await saveCloudGarden({
+          ...matchedGarden,
+          mikrotikMac: data.mac || '',
+          mikrotikWgPubKey: data.wgPubKey || '',
+          cam1StreamUrl: data.cam1 || '',
+          cam2StreamUrl: data.cam2 || '',
+          camarasAsociadas: true,
+          updatedAt: new Date().toISOString(),
+        })
       }
-      const nextEntries = { ...entries, [selectedGarden.id]: nextEntry }
-      setEntries(nextEntries)
-      try {
-        localStorage.setItem(LOCAL_PRECONFIG_KEY, JSON.stringify(nextEntries))
-      } catch {}
 
-      const updatedGarden: IntegraGarden = {
-        ...selectedGarden,
-        numeroAbonado: abClean || selectedGarden.numeroAbonado,
-        mikrotikMac: data.mac || '',
-        mikrotikWgPubKey: data.wgPubKey || '',
-        cam1StreamUrl: data.cam1 || '',
-        cam2StreamUrl: data.cam2 || '',
-        camarasAsociadas: true,
-        updatedAt: now,
-      }
-      setGardens((prev) => prev.map((g) => (g.id === updatedGarden.id ? updatedGarden : g)))
-
-      await Promise.all([savePreconfigManagerCloud(nextEntries), saveCloudGarden(updatedGarden)])
-
-      const nf = await refreshServerKits()
-      if (nf) setKitNumberInput(String(nf))
-
-      setConfigResult({
-        type: 'success',
-        kitNum,
+      setDoneInfo({
+        kitNum: kNum,
         abonado: abClean,
-        mac: data.mac,
-        message: `¡LISTO! KIT #${kitNum} (${abClean}) configurado, con hora oficial de Chile y asociado en Video Verificación 24/7. Ya puedes enchufar las 2 cámaras nuevas en Puertos 2 y 3.`,
+        nombre: gardenName,
+        comuna: matchedGarden?.comuna || 'Integra Santiago',
+        direccion: matchedGarden?.direccion || '',
       })
-      showToast(`✅ KIT #${kitNum} (${abClean}) listo!`)
+      setStep(4)
+      refreshNextKit()
     } catch {
-      setConfigResult({
-        type: 'error',
-        message: 'Se perdió la conexión con el Puente de Taller. Verifica que GAMA_PUENTE_TALLER.bat siga abierto.',
-      })
+      setErrorMsg('Se perdió conexión con el Puente Taller. Verifica que GAMA_PUENTE_TALLER.bat esté abierto.')
     }
     setConfiguring(false)
   }
 
+  const handleStartAnother = async () => {
+    setErrorMsg('')
+    setAbonado('')
+    setRouterPass('')
+    setDoneInfo(null)
+    await refreshNextKit()
+    setStep(1)
+  }
+
   const handlePrintSticker = () => {
-    if (!selectedGarden) return
-    const kNum = configResult?.kitNum || parseInt(kitNumberInput, 10) || nextFreeKit
-    const ab = (abonadoInput || selectedGarden.numeroAbonado || `KIT${kNum}`).trim().toUpperCase()
-    const ip1 = parseInt(ipStartInput, 10) || 101
-    const win = window.open('', '_blank', 'width=600,height=480')
+    if (!doneInfo) return
+    const win = window.open('', '_blank', 'width=560,height=440')
     if (!win) return
     win.document.write(`<!doctype html>
-<html lang="es"><head><meta charset="utf-8" /><title>Etiqueta KIT #${kNum} (${ab})</title>
+<html lang="es"><head><meta charset="utf-8" /><title>KIT #${doneInfo.kitNum} · ${doneInfo.abonado}</title>
 <style>
   * { box-sizing: border-box; font-family: Arial, sans-serif; }
   body { margin: 16px; color: #0f172a; }
-  .card { border: 3px solid #0f172a; border-radius: 12px; padding: 16px; max-width: 520px; }
+  .card { border: 3px solid #0f172a; border-radius: 12px; padding: 16px; max-width: 500px; }
   .top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 12px; }
   .badge { background: #0f172a; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 20px; font-weight: 900; }
   .ports { border: 2px solid #0284c7; background: #f0f9ff; border-radius: 8px; padding: 10px; margin: 10px 0; }
-  .warn { background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 8px; font-size: 12px; font-weight: 800; text-align: center; }
   @media print { .no-print { display: none; } }
 </style></head><body>
   <div class="card">
     <div class="top">
-      <div><b>GAMA SEGURIDAD · KIT CÁMARAS 24/7</b><br/><small>100% Plug &amp; Play · Clave Fábrica 123456</small></div>
-      <div class="badge">KIT #${kNum} · ${ab}</div>
+      <div><b>GAMA SEGURIDAD</b><br/><small>Kit Cámaras 24/7 (Fábrica 123456)</small></div>
+      <div class="badge">KIT #${doneInfo.kitNum} · ${doneInfo.abonado}</div>
     </div>
-    <h2 style="margin:0 0 4px;">${selectedGarden.nombre}</h2>
-    <div style="font-size:13px;color:#475569;margin-bottom:8px;">${selectedGarden.comuna} · ${selectedGarden.direccion}</div>
+    <h2 style="margin:0 0 4px;">${doneInfo.nombre}</h2>
+    <div style="font-size:13px;color:#475569;margin-bottom:8px;">${doneInfo.comuna} ${doneInfo.direccion ? '· ' + doneInfo.direccion : ''}</div>
     <div class="ports">
-      <b>Conexión en Terreno (30 segundos):</b>
+      <b>Conexión en Jardín:</b>
       <ul style="margin:6px 0 0;padding-left:18px;line-height:1.6;">
         <li><b>PUERTO 1:</b> Cable al Router de Integra (Internet)</li>
-        <li><b>PUERTO 2:</b> Cámara 1 (192.168.88.${ip1}) + Transformador 12V 2A</li>
-        <li><b>PUERTO 3:</b> Cámara 2 (192.168.88.${ip1 + 1}) + Transformador 12V 2A</li>
+        <li><b>PUERTO 2:</b> Cámara 1 + Transformador 12V 2A</li>
+        <li><b>PUERTO 3:</b> Cámara 2 + Transformador 12V 2A</li>
       </ul>
     </div>
-    <div class="warn">NO ABRIR NI CAMBIAR CLAVES DE CÁMARAS · ENCHUFAR Y LISTO</div>
   </div>
-  <div class="no-print" style="margin-top:12px;"><button onclick="window.print()" style="padding:10px 18px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir Etiqueta</button></div>
+  <div class="no-print" style="margin-top:12px;"><button onclick="window.print()" style="padding:10px 18px;background:#0f172a;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Imprimir</button></div>
 </body></html>`)
     win.document.close()
   }
@@ -441,20 +230,20 @@ export default function PreconfiguracionHub() {
   if (!authorized) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
-          <h1 className="text-xl font-extrabold text-white mb-1">⚙️ Preconfiguración 1-Clic</h1>
-          <p className="text-xs text-slate-400 mb-4">Plataforma de Taller Gama Seguridad (MikroTik + Cámaras 24/7)</p>
+        <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+          <h1 className="text-xl font-extrabold text-white mb-1">⚙️ Configurar MikroTik</h1>
+          <p className="text-xs text-slate-400 mb-4">Asistente paso a paso · Gama Seguridad</p>
           <form onSubmit={handleLogin} className="space-y-3">
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Clave Administrador"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none"
               autoFocus
             />
             {authError && <p className="text-xs text-rose-400 font-bold">{authError}</p>}
-            <button type="submit" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-extrabold text-white">
+            <button type="submit" className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-3 text-sm font-extrabold text-white">
               Ingresar
             </button>
           </form>
@@ -465,342 +254,270 @@ export default function PreconfiguracionHub() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
-        <div className="mx-auto max-w-[1440px] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg font-black text-white">⚡ Preconfiguración 1-Clic · MikroTik &amp; Cámaras</h1>
-            <p className="text-xs text-slate-400">
-              Sin código ni consola · Control central anti-duplicados · Cámaras selladas de fábrica (<code className="text-emerald-300">123456</code>)
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/integra-santiago"
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-bold text-slate-200"
-            >
-              🏫 Integra Santiago
-            </Link>
+      {/* Minimal Header */}
+      <header className="border-b border-slate-800 bg-slate-900/90">
+        <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-2">
+          <div className="text-sm font-black text-white">⚙️ Configurar MikroTik</div>
+          <div className="flex items-center gap-2">
             <Link
               href="/video-verificacion"
-              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-bold text-emerald-200"
+              className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1.5 text-xs font-bold text-emerald-200"
             >
-              📹 Video Verificación 24/7
+              📹 Ver Cámaras
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-rose-700 px-3 py-2 text-xs font-bold text-slate-200"
+            <Link
+              href="/integra-santiago"
+              className="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-slate-200"
             >
-              Salir
-            </button>
+              🏫 Jardines
+            </Link>
           </div>
         </div>
       </header>
 
-      {toast && (
-        <div className="fixed bottom-4 right-4 z-50 rounded-xl border border-emerald-500/40 bg-slate-900 px-4 py-3 text-xs font-bold text-emerald-200 shadow-2xl">
-          {toast}
-        </div>
-      )}
-
-      {/* Live Connection Status Bar */}
-      <section className="mx-auto w-full max-w-[1440px] px-4 pt-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold border ${
-                bridgeOnline
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-amber-500/40 bg-amber-500/15 text-amber-200'
-              }`}
-            >
-              {bridgeOnline ? '🟢 Puente Taller Conectado' : '🟡 Puente Taller Apagado'}
-            </span>
-            <span
-              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold border ${
-                mikrotikReachable
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-slate-700 bg-slate-800 text-slate-400'
-              }`}
-            >
-              {mikrotikReachable ? '🟢 MikroTik Detectado (192.168.88.1)' : '⚪ Conecta tu PC al MikroTik'}
-            </span>
-            <span
-              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold border ${
-                serverOnline
-                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-                  : 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-              }`}
-            >
-              {serverOnline
-                ? `☁️ Central: ${serverUsedKits.length} Kit(s) activos · Siguiente libre: #${nextFreeKit}`
-                : '⚠️ Sin conexión con Central'}
-            </span>
-          </div>
-
-          {!bridgeOnline && (
-            <a
-              href="/GAMA_PUENTE_TALLER.bat"
-              download
-              className="rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-extrabold text-white shadow"
-            >
-              ⬇️ Descargar Puente Taller (abrir 1 vez y minimizar)
-            </a>
-          )}
-        </div>
-      </section>
-
-      {/* Main 2 Columns */}
-      <main className="mx-auto w-full max-w-[1440px] px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Simple 102 Gardens List */}
-        <section className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900 flex flex-col max-h-[calc(100vh-210px)]">
-          <div className="p-3 border-b border-slate-800 space-y-2.5">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar jardín, comuna o abonado (ej. C871)..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
-            />
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ['all', `Todos (${gardens.length})`],
-                  ['instalados_sin_kit', `🔥 Alarma OK (${stats.instaladosSinKit})`],
-                  ['router_programado', `✅ Programados (${stats.programado})`],
-                  ['en_linea', `🟢 En Línea (${stats.enLinea})`],
-                  ['zona_roja', '🔴 Zona Roja'],
-                ] as [FilterMode, string][]
-              ).map(([mode, label]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setFilterMode(mode)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border ${
-                    filterMode === mode
-                      ? 'bg-sky-600 text-white border-sky-400'
-                      : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+      {/* Centered Single-Question Wizard */}
+      <main className="flex-1 flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-lg space-y-4">
+          {/* Compact Connection Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-xs font-bold">
+            <div className="flex items-center gap-3">
+              <span className={bridgeOnline ? 'text-emerald-300' : 'text-amber-300'}>
+                {bridgeOnline ? '🟢 Puente OK' : '🟡 Puente Apagado'}
+              </span>
+              <span className={mikrotikReachable ? 'text-emerald-300' : 'text-slate-400'}>
+                {mikrotikReachable ? '🟢 MikroTik Conectado' : '⚪ Conecta el MikroTik'}
+              </span>
             </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70">
-            {loading ? (
-              <div className="p-6 text-center text-xs text-slate-400">Cargando jardines...</div>
-            ) : (
-              filteredGardens.map((g) => {
-                const e = entries[g.id] || buildDefaultEntry(g)
-                const meta = STAGE_META[e.stage]
-                const active = selectedGarden?.id === g.id
-                const ab = (e.abonado || g.numeroAbonado || '').trim().toUpperCase()
-                return (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setSelectedGardenId(g.id)}
-                    className={`w-full text-left px-3 py-2.5 transition flex items-center justify-between gap-2 ${
-                      active
-                        ? 'bg-emerald-500/15 border-l-4 border-l-emerald-400'
-                        : 'hover:bg-slate-800/60 border-l-4 border-l-transparent'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-black text-sky-300">
-                          #{g.numero}
-                        </span>
-                        {ab && (
-                          <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-300">
-                            {ab}
-                          </span>
-                        )}
-                        {g.estado === 'instalado' && (
-                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                            Alarma OK
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-1 text-xs font-extrabold text-white truncate">{g.nombre}</div>
-                      <div className="text-[11px] text-slate-400 truncate">{g.comuna}</div>
-                    </div>
-                    <span className={`shrink-0 rounded-lg border px-2 py-1 text-[10px] font-bold ${meta.badgeClass}`}>
-                      {meta.icon} {meta.short}
-                    </span>
-                  </button>
-                )
-              })
+            {!bridgeOnline && (
+              <a
+                href="/GAMA_PUENTE_TALLER.bat"
+                download
+                className="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1 text-[11px] font-extrabold text-white"
+              >
+                ⬇️ Abrir Puente Taller
+              </a>
             )}
           </div>
-        </section>
 
-        {/* Right: 1-Click Zero-Code Configurator */}
-        <section className="lg:col-span-7 space-y-4">
-          {selectedGarden && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+          {/* Progress Dots */}
+          <div className="flex items-center justify-between px-2 text-xs font-bold text-slate-400">
+            <span className={step >= 1 ? 'text-emerald-300' : ''}>1. Kit</span>
+            <span className="h-px flex-1 mx-2 bg-slate-800" />
+            <span className={step >= 2 ? 'text-emerald-300' : ''}>2. Abonado</span>
+            <span className="h-px flex-1 mx-2 bg-slate-800" />
+            <span className={step >= 3 ? 'text-emerald-300' : ''}>3. Clave</span>
+            <span className="h-px flex-1 mx-2 bg-slate-800" />
+            <span className={step >= 4 ? 'text-emerald-300' : ''}>4. Listo</span>
+          </div>
+
+          {/* Wizard Card */}
+          <div className="rounded-3xl border border-slate-800 bg-slate-900 p-6 sm:p-8 shadow-2xl">
+            {/* PASO 1: Número de Kit */}
+            {step === 1 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  setErrorMsg('')
+                  setStep(2)
+                }}
+                className="space-y-5"
+              >
                 <div>
-                  <span className="rounded-lg bg-sky-500/20 border border-sky-500/40 px-2.5 py-1 text-xs font-black text-sky-300">
-                    JARDÍN #{selectedGarden.numero}
-                  </span>
-                  <h2 className="mt-2 text-2xl font-black text-white">{selectedGarden.nombre}</h2>
-                  <p className="text-xs text-slate-400">
-                    {selectedGarden.comuna} · {selectedGarden.direccion}
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-sky-400">Paso 1 de 3</div>
+                  <h2 className="mt-1 text-2xl font-black text-white">Número de Kit</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    La central te asignó automáticamente el siguiente número libre (sin duplicados).
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+
+                <input
+                  type="number"
+                  min={1}
+                  max={250}
+                  value={kitNumber}
+                  onChange={(e) => setKitNumber(e.target.value)}
+                  className="w-full rounded-2xl border-2 border-sky-500/60 bg-slate-950 px-4 py-4 text-center text-4xl font-black text-sky-300 focus:border-sky-400 focus:outline-none"
+                  autoFocus
+                  required
+                />
+                <p className="text-center text-xs text-slate-400">
+                  Siguiente libre en el servidor: <b className="text-emerald-300">KIT #{nextFreeKit}</b>
+                </p>
+
+                <button
+                  type="submit"
+                  className="w-full rounded-2xl bg-sky-600 hover:bg-sky-500 py-4 text-base font-black text-white shadow-lg"
+                >
+                  Continuar →
+                </button>
+              </form>
+            )}
+
+            {/* PASO 2: Número de Abonado */}
+            {step === 2 && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  if (!abonado.trim()) {
+                    setErrorMsg('Ingresa el número de abonado (ej. C871).')
+                    return
+                  }
+                  setErrorMsg('')
+                  setStep(3)
+                }}
+                className="space-y-5"
+              >
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                    Paso 2 de 3 · KIT #{kitNumber}
+                  </div>
+                  <h2 className="mt-1 text-2xl font-black text-white">Número de Abonado</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Escribe el código de abonado (ej. <code>C871</code>).
+                  </p>
+                </div>
+
+                <input
+                  type="text"
+                  value={abonado}
+                  onChange={(e) => {
+                    setAbonado(e.target.value.toUpperCase())
+                    setErrorMsg('')
+                  }}
+                  placeholder="Ej. C871"
+                  className="w-full rounded-2xl border-2 border-emerald-500/60 bg-slate-950 px-4 py-4 text-center text-3xl font-black text-emerald-300 uppercase focus:border-emerald-400 focus:outline-none"
+                  autoFocus
+                  required
+                />
+
+                {matchedGarden && (
+                  <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-xs font-bold text-emerald-200">
+                    ✅ Jardín #{matchedGarden.numero}: <b>{matchedGarden.nombre}</b> ({matchedGarden.comuna})
+                  </div>
+                )}
+
+                {errorMsg && <p className="text-center text-xs font-bold text-rose-400">{errorMsg}</p>}
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-5 py-4 text-sm font-bold text-slate-200"
+                  >
+                    ← Atrás
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 rounded-2xl bg-sky-600 hover:bg-sky-500 py-4 text-base font-black text-white shadow-lg"
+                  >
+                    Continuar →
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* PASO 3: Clave del MikroTik + Botón Configurar */}
+            {step === 3 && (
+              <form onSubmit={handleRunConfigure} className="space-y-5">
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+                    Paso 3 de 3 · KIT #{kitNumber} · {abonado}
+                  </div>
+                  <h2 className="mt-1 text-2xl font-black text-white">Clave del MikroTik</h2>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Ingresa el <b>&quot;Password&quot;</b> impreso en la etiqueta debajo del router (distinto a WiFi Key).
+                  </p>
+                </div>
+
+                <input
+                  type="text"
+                  value={routerPass}
+                  onChange={(e) => {
+                    setRouterPass(e.target.value)
+                    setErrorMsg('')
+                  }}
+                  placeholder="Ej. 3K4AY3LN6F"
+                  className="w-full rounded-2xl border-2 border-amber-500/60 bg-slate-950 px-4 py-4 text-center text-2xl font-mono font-black text-white focus:border-amber-400 focus:outline-none"
+                  autoFocus
+                  required
+                />
+
+                {errorMsg && (
+                  <div className="rounded-xl border border-rose-500/50 bg-rose-500/15 p-3 text-xs font-bold text-rose-200">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    disabled={configuring}
+                    onClick={() => {
+                      setErrorMsg('')
+                      setStep(2)
+                    }}
+                    className="rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-5 py-4 text-sm font-bold text-slate-200 disabled:opacity-50"
+                  >
+                    ← Atrás
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={configuring}
+                    className="flex-1 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 py-4 text-base font-black text-white shadow-xl"
+                  >
+                    {configuring ? '⏳ Configurando...' : '⚡ Configurar Ahora'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* PASO 4: ¡LISTO! */}
+            {step === 4 && doneInfo && (
+              <div className="space-y-5 text-center">
+                <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-3xl">
+                  ✅
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black text-emerald-300">
+                    ¡KIT #{doneInfo.kitNum} ({doneInfo.abonado}) LISTO!
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-300">{doneInfo.nombre}</p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-800 bg-slate-950 p-4 text-left text-xs text-slate-200 space-y-1.5">
+                  <div><b>Puerto 1:</b> Cable al Router de Integra (Internet)</div>
+                  <div><b>Puerto 2:</b> Cámara 1 nueva sellada (clave <code>123456</code>)</div>
+                  <div><b>Puerto 3:</b> Cámara 2 nueva sellada (clave <code>123456</code>)</div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={handlePrintSticker}
-                    className="rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-2 text-xs font-extrabold text-amber-200"
+                    className="rounded-2xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 py-3 text-xs font-extrabold text-amber-200"
                   >
                     🏷️ Imprimir Etiqueta
                   </button>
                   <Link
-                    href={`/video-verificacion?abonado=${encodeURIComponent(abonadoInput || selectedGarden.numeroAbonado || '')}`}
+                    href={`/video-verificacion?abonado=${encodeURIComponent(doneInfo.abonado)}`}
                     target="_blank"
-                    className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-2 text-xs font-extrabold text-emerald-200"
+                    className="rounded-2xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 py-3 text-xs font-extrabold text-emerald-200"
                   >
                     📹 Ver Cámaras
                   </Link>
                 </div>
-              </div>
-
-              <form onSubmit={handleConfigureNow} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      1. Número de Kit (Automático sin repetir)
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={250}
-                      value={kitNumberInput}
-                      onChange={(e) => setKitNumberInput(e.target.value)}
-                      className="w-full rounded-xl border border-sky-500/50 bg-slate-950 px-3.5 py-3 text-base font-black text-sky-300 focus:border-sky-400 focus:outline-none"
-                      required
-                    />
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      Siguiente número libre en la central: <b className="text-emerald-300">#{nextFreeKit}</b>
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      2. Número de Abonado (Scorpion)
-                    </label>
-                    <input
-                      type="text"
-                      value={abonadoInput}
-                      onChange={(e) => setAbonadoInput(e.target.value.toUpperCase())}
-                      placeholder="Ej. C871"
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-base font-black text-emerald-300 uppercase focus:border-emerald-400 focus:outline-none"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      3. Clave &quot;Password&quot; de la etiqueta del MikroTik
-                    </label>
-                    <input
-                      type="text"
-                      value={routerPassInput}
-                      onChange={(e) => setRouterPassInput(e.target.value)}
-                      placeholder="Ej. 3K4AY3LN6F (distinta a WiFi Key)"
-                      className="w-full rounded-xl border border-amber-500/50 bg-slate-950 px-3.5 py-3 text-sm font-mono font-bold text-white focus:border-amber-400 focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      4. IP inicial de cámaras (sobre .100)
-                    </label>
-                    <input
-                      type="number"
-                      min={100}
-                      max={253}
-                      value={ipStartInput}
-                      onChange={(e) => setIpStartInput(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-3 text-sm font-mono font-bold text-white focus:border-sky-400 focus:outline-none"
-                    />
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      Cámara 1 = <code>.88.{parseInt(ipStartInput, 10) || 101}</code> · Cámara 2 ={' '}
-                      <code>.88.{(parseInt(ipStartInput, 10) || 101) + 1}</code>
-                    </p>
-                  </div>
-                </div>
 
                 <button
-                  type="submit"
-                  disabled={configuring}
-                  className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 py-4 text-base font-black text-white shadow-xl transition"
+                  type="button"
+                  onClick={handleStartAnother}
+                  className="w-full rounded-2xl bg-sky-600 hover:bg-sky-500 py-4 text-base font-black text-white shadow-lg"
                 >
-                  {configuring
-                    ? '⏳ Configurando MikroTik, Reloj de Chile y Central 24/7...'
-                    : `⚡ CONFIGURAR MIKROTIK AHORA (KIT #${kitNumberInput || nextFreeKit})`}
+                  + Configurar Otro MikroTik
                 </button>
-              </form>
-
-              {configResult && (
-                <div
-                  className={`rounded-xl border p-4 text-sm font-bold ${
-                    configResult.type === 'success'
-                      ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
-                      : 'border-rose-500/50 bg-rose-500/15 text-rose-200'
-                  }`}
-                >
-                  {configResult.message}
-                </div>
-              )}
-
-              {/* Simple 3-step visual reminder */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5 text-xs text-slate-300 space-y-1">
-                <div className="font-extrabold text-white">📌 Orden rápido en taller (20 segundos):</div>
-                <div>1. Conecta Internet al <b>Puerto 1</b> del MikroTik nuevo y tu PC al MikroTik (Wi-Fi o cable).</div>
-                <div>2. Aprieta el botón verde <b>CONFIGURAR MIKROTIK AHORA</b> de arriba.</div>
-                <div>3. Al salir verde, enchufa las <b>2 cámaras nuevas selladas (123456)</b> en <b>Puertos 2 y 3</b> y pega la etiqueta.</div>
-              </div>
-            </div>
-          )}
-
-          {/* Central Active Kits Registry (Live from DigitalOcean) */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-extrabold text-white">
-                ☁️ Kits Activos en Servidor Central ({serverUsedKits.length})
-              </h3>
-              <button
-                type="button"
-                onClick={refreshServerKits}
-                className="rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-200"
-              >
-                🔄 Actualizar
-              </button>
-            </div>
-            {serverUsedKits.length === 0 ? (
-              <p className="text-xs text-slate-400">Aún no hay kits registrados en la central.</p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {serverUsedKits.map((k) => (
-                  <Link
-                    key={k.numero}
-                    href={`/video-verificacion?abonado=${encodeURIComponent(k.abonado)}`}
-                    target="_blank"
-                    className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-extrabold text-emerald-200"
-                  >
-                    🟢 KIT #{k.numero} · {k.abonado}
-                  </Link>
-                ))}
               </div>
             )}
           </div>
-        </section>
+        </div>
       </main>
     </div>
   )
