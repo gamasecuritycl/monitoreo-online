@@ -1723,7 +1723,37 @@ export default function IntegraSantiagoHub() {
                           <Camera size={13} /> Cámaras 24/7
                         </span>
                       )}
+                      {(['IS-060', 'IS-066', 'IS-072', 'IS-085'].includes(g.id) || (g.cuadrillaAsignada || '').includes('EN OBRA')) && (
+                        <span
+                          className="is-badge"
+                          style={{
+                            background: '#fef3c7',
+                            color: '#92400e',
+                            border: '1.5px solid #f59e0b',
+                            fontWeight: 900,
+                          }}
+                        >
+                          🚧 EN OBRA · POSPUESTO (NO VISITAR)
+                        </span>
+                      )}
                     </div>
+
+                    {(['IS-060', 'IS-066', 'IS-072', 'IS-085'].includes(g.id) || (g.cuadrillaAsignada || '').includes('EN OBRA')) && (
+                      <div
+                        style={{
+                          marginTop: '8px',
+                          padding: '7px 10px',
+                          borderRadius: '8px',
+                          background: '#fffbeb',
+                          border: '1.5px solid #f59e0b',
+                          color: '#92400e',
+                          fontSize: '12.5px',
+                          fontWeight: 800,
+                        }}
+                      >
+                        🚧 JARDÍN EN OBRA — POSPUESTO HASTA AVISO DE JUAN PABLO TORO ({g.id === 'IS-066' ? 'hasta 31-03-2027' : g.id === 'IS-072' ? 'hasta 15-02-2027' : g.id === 'IS-060' ? 'hasta 27-02-2027' : 'hasta 16-03-2027'}). NO INCLUIR EN RUTA.
+                      </div>
+                    )}
 
                     <p style={{ marginTop: '10px', fontSize: '15px', color: '#334155', fontWeight: 500 }}>
                       {g.direccion}

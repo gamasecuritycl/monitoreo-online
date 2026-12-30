@@ -3788,7 +3788,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "⛔ EN OBRA hasta 27-02-2027 (NO IR · Millaray)",
+    "cuadrillaAsignada": "🚧 EN OBRA · NO VISITAR (hasta 27-02-2027 · aviso Juan Pablo Toro)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4172,7 +4172,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "⛔ EN OBRA hasta 31-03-2027 (NO IR · Papelucho)",
+    "cuadrillaAsignada": "🚧 EN OBRA · NO VISITAR (hasta 31-03-2027 · aviso Juan Pablo Toro)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -4556,7 +4556,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "⛔ EN OBRA hasta 15-02-2027 (NO IR · Rayén)",
+    "cuadrillaAsignada": "🚧 EN OBRA · NO VISITAR (hasta 15-02-2027 · aviso Juan Pablo Toro)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
@@ -5388,7 +5388,7 @@ export const INITIAL_INTEGRA_GARDENS: IntegraGarden[] = [
     "numeroAbonado": "",
     "prioridad": "estandar",
     "estado": "pendiente",
-    "cuadrillaAsignada": "⛔ EN OBRA hasta 16-03-2027 (NO IR · Sagrada Familia)",
+    "cuadrillaAsignada": "🚧 EN OBRA · NO VISITAR (hasta 16-03-2027 · aviso Juan Pablo Toro)",
     "simTipo": "propia_1100",
     "simIccid": "",
     "zonas": [
